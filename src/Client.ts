@@ -10,7 +10,16 @@ import { Supplier } from './http/utils/supplier';
 import { makePassthroughRequest } from './http/utils/passthrough-request';
 import { resolveAuthHeaders } from './http/auth';
 import { RUNTIME } from './http/utils/runtime';
-import { ExampleClient } from './api/resources/example';
+import { ActionsClient } from './api/resources/actions';
+import { AutomationsClient } from './api/resources/automations';
+import { CapabilitiesClient } from './api/resources/capabilities';
+import { CommunicationRecordsClient } from './api/resources/communicationRecords';
+import { ConfiguredCapabilitiesClient } from './api/resources/configuredCapabilities';
+import { ConnectionsClient } from './api/resources/connections';
+import { PipedreamClient } from './api/resources/pipedream';
+import { RecipesClient } from './api/resources/recipes';
+import { RunGroupsClient } from './api/resources/runGroups';
+import { RunsClient } from './api/resources/runs';
 
 export declare namespace TremiApiClient {
   export type Options = BaseClientOptions;
@@ -20,14 +29,68 @@ export declare namespace TremiApiClient {
 export class TremiApiClient {
   protected readonly _options: NormalizedClientOptions<BaseClientOptions>;
 
-  protected _example: ExampleClient | undefined;
+  protected _actions: ActionsClient | undefined;
+
+  protected _automations: AutomationsClient | undefined;
+
+  protected _capabilities: CapabilitiesClient | undefined;
+
+  protected _communicationRecords: CommunicationRecordsClient | undefined;
+
+  protected _configuredCapabilities: ConfiguredCapabilitiesClient | undefined;
+
+  protected _connections: ConnectionsClient | undefined;
+
+  protected _pipedream: PipedreamClient | undefined;
+
+  protected _recipes: RecipesClient | undefined;
+
+  protected _runGroups: RunGroupsClient | undefined;
+
+  protected _runs: RunsClient | undefined;
 
   constructor(options: BaseClientOptions) {
     this._options = normalizeClientOptions(options);
   }
 
-  public get example(): ExampleClient {
-    return (this._example ??= new ExampleClient(this._options));
+  public get actions(): ActionsClient {
+    return (this._actions ??= new ActionsClient(this._options));
+  }
+
+  public get automations(): AutomationsClient {
+    return (this._automations ??= new AutomationsClient(this._options));
+  }
+
+  public get capabilities(): CapabilitiesClient {
+    return (this._capabilities ??= new CapabilitiesClient(this._options));
+  }
+
+  public get communicationRecords(): CommunicationRecordsClient {
+    return (this._communicationRecords ??= new CommunicationRecordsClient(this._options));
+  }
+
+  public get configuredCapabilities(): ConfiguredCapabilitiesClient {
+    return (this._configuredCapabilities ??= new ConfiguredCapabilitiesClient(this._options));
+  }
+
+  public get connections(): ConnectionsClient {
+    return (this._connections ??= new ConnectionsClient(this._options));
+  }
+
+  public get pipedream(): PipedreamClient {
+    return (this._pipedream ??= new PipedreamClient(this._options));
+  }
+
+  public get recipes(): RecipesClient {
+    return (this._recipes ??= new RecipesClient(this._options));
+  }
+
+  public get runGroups(): RunGroupsClient {
+    return (this._runGroups ??= new RunGroupsClient(this._options));
+  }
+
+  public get runs(): RunsClient {
+    return (this._runs ??= new RunsClient(this._options));
   }
 
   /**
@@ -48,8 +111,8 @@ export class TremiApiClient {
     const identityHeaders = {
       'X-Fern-Language': 'JavaScript',
       'X-Fern-SDK-Name': '@wattson-health/tremi-sdk',
-      'X-Fern-SDK-Version': '0.0.0',
-      'User-Agent': '@wattson-health/tremi-sdk/0.0.0',
+      'X-Fern-SDK-Version': '0.1.0',
+      'User-Agent': '@wattson-health/tremi-sdk/0.1.0',
       'X-Fern-Runtime': RUNTIME.type,
       ...(RUNTIME.version !== undefined ? { 'X-Fern-Runtime-Version': RUNTIME.version } : {}),
     };

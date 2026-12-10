@@ -1,0 +1,16 @@
+export type { PublicAutomationCreate } from './PublicAutomationCreate';
+export type { DraftSetupOptions } from './DraftSetupOptions';
+export type { StrategyValidationRequest } from './StrategyValidationRequest';
+export type { AutomationsCreateBadRequestResponse } from './AutomationsCreateBadRequestResponse';
+export type { AutomationsPartialUpdateBadRequestResponse } from './AutomationsPartialUpdateBadRequestResponse';
+export type { AutomationsActivationPreflightRetrieveBadRequestResponse } from './AutomationsActivationPreflightRetrieveBadRequestResponse';
+export type { AutomationsBulkRunsCreateBadRequestResponse } from './AutomationsBulkRunsCreateBadRequestResponse';
+export type { AutomationsBulkRunsValidateCreateBadRequestResponse } from './AutomationsBulkRunsValidateCreateBadRequestResponse';
+export type { AutomationsConfigurationUpdateBadRequestResponse } from './AutomationsConfigurationUpdateBadRequestResponse';
+export type { AutomationsConfigurationPreflightCreateBadRequestResponse } from './AutomationsConfigurationPreflightCreateBadRequestResponse';
+export type { AutomationsConfigurationPublishCreateBadRequestResponse } from './AutomationsConfigurationPublishCreateBadRequestResponse';
+export type { AutomationsDisableCreateBadRequestResponse } from './AutomationsDisableCreateBadRequestResponse';
+export type { AutomationsEnableCreateBadRequestResponse } from './AutomationsEnableCreateBadRequestResponse';
+export type { AutomationsRunsCreateBadRequestResponse } from './AutomationsRunsCreateBadRequestResponse';
+export type { AutomationsSetupOptionsCreateBadRequestResponse } from './AutomationsSetupOptionsCreateBadRequestResponse';
+export type { AutomationsValidateCreateBadRequestResponse } from './AutomationsValidateCreateBadRequestResponse';

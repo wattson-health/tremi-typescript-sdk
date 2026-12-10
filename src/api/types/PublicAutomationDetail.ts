@@ -1,0 +1,106 @@
+import * as core from '../../core';
+import { Status082Enum, status082Enum } from './Status082Enum';
+import {
+  PublicAutomationInput,
+  publicAutomationInput,
+  publicAutomationInputRequest,
+  publicAutomationInputResponse,
+} from './PublicAutomationInput';
+
+/**
+ * Expose published input metadata without disclosing draft configuration or values.
+ */
+export interface PublicAutomationDetail {
+  /** Stable UUID for this Strategy resource. */
+  id?: string;
+  /** Organization-visible name for this Strategy blueprint. */
+  name?: string;
+  /** Optional explanation of the objective and intended use. */
+  description?: string;
+  /** Report the runnable version when a publication exists. */
+  version?: number;
+  /** * `draft` - Draft
+   * `activating` - Activating
+   * `enabled` - Enabled
+   * `activation_failed` - Activation failed
+   * `archived` - Archived */
+  status: Status082Enum;
+  /** Number of the currently published configuration version. */
+  published_version?: number | null;
+  /** Values or declarations keyed by the automation's configured input names. */
+  inputs?: PublicAutomationInput[];
+}
+
+/**
+ * Cast schema for the PublicAutomationDetail model — a bare identity (see cast.ts): this
+ * export is never itself used for wire<->app rename, only referenced by name from other files.
+ */
+export const publicAutomationDetail = core.cast.identity<PublicAutomationDetail>();
+
+/**
+ * Cast schema for mapping API responses to the PublicAutomationDetail application shape.
+ * Renames wire keys to idiomatic property names; performs no validation (see cast.ts).
+ */
+export const publicAutomationDetailResponse = core.cast.object(
+  (raw: any): any => {
+    if (raw === null || raw === undefined) {
+      return raw;
+    }
+    const __declaredKeys = new Set<string>([
+      'id',
+      'name',
+      'description',
+      'version',
+      'status',
+      'published_version',
+      'inputs',
+    ]);
+    const __extras: { [key: string]: unknown } = {};
+    for (const __key of globalThis.Object.keys(raw as object)) {
+      if (!__declaredKeys.has(__key)) {
+        __extras[__key] = (raw as { [key: string]: unknown })[__key];
+      }
+    }
+    return {
+      ...__extras,
+      id: raw['id'],
+      name: raw['name'],
+      description: raw['description'],
+      version: raw['version'],
+      status: raw['status'],
+      published_version: raw['published_version'],
+      inputs: Array.isArray(raw['inputs'])
+        ? (raw['inputs'] as any[]).map((v: any) =>
+            v == null ? v : publicAutomationInputResponse.parse(v),
+          )
+        : (raw['inputs'] as any),
+    };
+  },
+  ['status'],
+);
+
+/**
+ * Cast schema for mapping the PublicAutomationDetail application shape to API requests.
+ * Renames idiomatic property names back to wire keys; performs no validation (see cast.ts).
+ */
+export const publicAutomationDetailRequest = core.cast.object(
+  (raw: any): any => {
+    if (raw === null || raw === undefined) {
+      return raw;
+    }
+    return {
+      id: raw['id'],
+      name: raw['name'],
+      description: raw['description'],
+      version: raw['version'],
+      status: raw['status'],
+      published_version: raw['published_version'],
+      inputs: Array.isArray(raw['inputs'])
+        ? (raw['inputs'] as any[]).map((v: any) =>
+            v == null ? v : publicAutomationInputRequest.parse(v),
+          )
+        : (raw['inputs'] as any),
+    };
+  },
+  ['status'],
+);

@@ -1,8 +1,8 @@
 # Reference
 
-## Example
+## Actions
 
-<details><summary><code>client.example.<a href="/src/api/resources/example/client/Client.ts">syntheticSdkProbe</a>() -> TremiApi.SyntheticSdkProbeResponse</code></summary>
+<details><summary><code>client.actions.<a href="/src/api/resources/actions/client/Client.ts">retrieve</a>({ ...params }) -> TremiApi.PublicActionExecution</code></summary>
 <dl>
 <dd>
 
@@ -13,6 +13,9 @@
 
 <dl>
 <dd>
+
+Retrieve one redacted manual or completion-action execution. Minimum key scope is **Read**.
+
 </dd>
 </dl>
 </dd>
@@ -27,7 +30,9 @@
 <dd>
 
 ```typescript
-await client.example.syntheticSdkProbe();
+await client.actions.retrieve({
+  action_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
+});
 ```
 
 </dd>
@@ -43,7 +48,4187 @@ await client.example.syntheticSdkProbe();
 <dl>
 <dd>
 
-**requestOptions:** `ExampleClient.RequestOptions`
+**request:** `TremiApi.ActionsRetrieveRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `ActionsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.actions.<a href="/src/api/resources/actions/client/Client.ts">rerunCreate</a>({ ...params }) -> TremiApi.PublicActionExecution</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Deliberately replay one eligible action. Each accepted request can execute again. Minimum key scope is **Read/Run**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.actions.rerunCreate({
+  action_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.ActionsRerunCreateRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `ActionsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.actions.<a href="/src/api/resources/actions/client/Client.ts">skipRetrieve</a>({ ...params }) -> TremiApi.PublicActionSkipContext</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Describe frozen dependent paths without contacting any external provider. Minimum key scope is **Read**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.actions.skipRetrieve({
+  action_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.ActionsSkipRetrieveRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `ActionsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.actions.<a href="/src/api/resources/actions/client/Client.ts">skipCreate</a>({ ...params }) -> TremiApi.PublicActionExecution</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Skip and continue only the eligible original chain, never independent work. Minimum key scope is **Read/Run**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.actions.skipCreate({
+  action_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
+  analysis_revision: 7,
+  acknowledgment_revision: 1,
+  observed_action_version: 'observed_action_version',
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.ActionSkipRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `ActionsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+## Automations
+
+<details><summary><code>client.automations.<a href="/src/api/resources/automations/client/Client.ts">list</a>({ ...params }) -> TremiApi.PaginatedPublicAutomationSummaryList</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List automations in the key's organization across all lifecycle statuses. Minimum key scope is **Read**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.automations.list({
+  limit: 2,
+  offset: 8,
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.AutomationsListRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `AutomationsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.automations.<a href="/src/api/resources/automations/client/Client.ts">create</a>({ ...params }) -> TremiApi.PublicAutomationSummary</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a draft from an automation configuration supplied as JSON. Minimum key scope is **Read/Run/Create**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.automations.create({
+  "name": "Send a follow-up email",
+  "config": {
+    "schema_version": 1,
+    "inputs": [
+      {
+        "key": "email",
+        "label": "Email address",
+        "type": "email"
+      }
+    ],
+    "trigger": {
+      "type": "manual"
+    },
+    "completion": {},
+    "pursuit": {
+      "destinations": {
+        "email_input": "email"
+      },
+      "steps": [
+        {
+          "key": "follow_up",
+          "channel": "email",
+          "subject": "Follow-up",
+          "body": "Thanks for your time."
+        }
+      ]
+    }
+  },
+  "status": "draft"
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.PublicAutomationCreate`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `AutomationsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.automations.<a href="/src/api/resources/automations/client/Client.ts">retrieve</a>({ ...params }) -> TremiApi.PublicAutomationDetail</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Retrieve or update one organization-owned Strategy. Minimum key scope is **Read**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.automations.retrieve({
+  automation_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.AutomationsRetrieveRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `AutomationsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.automations.<a href="/src/api/resources/automations/client/Client.ts">partialUpdate</a>({ ...params }) -> TremiApi.PublicAutomationMetadata</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Retrieve or update one organization-owned Strategy. Minimum key scope is **Read/Run/Create**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.automations.partialUpdate({
+  "automation_id": "9e87fed6-5634-4f62-b06c-f71f2c14463f",
+  "name": "Follow up with contacts"
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.PatchedPublicAutomationMetadata`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `AutomationsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.automations.<a href="/src/api/resources/automations/client/Client.ts">activationPreflightRetrieve</a>({ ...params }) -> TremiApi.StrategyActivationPreflight</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Scope the workflow before calculating its activation confirmation. Minimum key scope is **Read/Run/Create**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.automations.activationPreflightRetrieve({
+  automation_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
+  expected_draft_revision: 9,
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.AutomationsActivationPreflightRetrieveRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `AutomationsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.automations.<a href="/src/api/resources/automations/client/Client.ts">bulkRunsCreate</a>({ ...params }) -> TremiApi.PublicBulkRunResult</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Accept all selected rows together for one version of an enabled automation. Use the returned group ID and row-to-run mapping to inspect results. Top-level metadata belongs to the batch. Each row can save independent run metadata. Keep the same `Idempotency-Key` and batch data when retrying a submission. A newly accepted batch returns HTTP 201 with `Idempotent-Replay: false`. An exact retry returns the original group ID and row-to-run mapping with HTTP 200 and `Idempotent-Replay: true`. Reusing the key for a different batch returns HTTP 409. Minimum key scope is **Read/Run**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.automations.bulkRunsCreate({
+  "automation_id": "9e87fed6-5634-4f62-b06c-f71f2c14463f",
+  "Idempotency-Key": "96cc9dfc-e428-4b15-bb5f-cf552f50524f",
+  "body": {
+    "timezone": "UTC",
+    "spacing": {
+      "mode": "normal"
+    },
+    "rows": [
+      {
+        "row_id": "contact-1",
+        "position": 0,
+        "inputs": {
+          "email": "contact@example.test"
+        }
+      }
+    ],
+    "automation_version": 1
+  }
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.AutomationsBulkRunsCreateRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `AutomationsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.automations.<a href="/src/api/resources/automations/client/Client.ts">bulkRunsValidateCreate</a>({ ...params }) -> TremiApi.PublicBulkRunPreview</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Preview selected rows, row errors, and effective schedules before submission. Minimum key scope is **Read/Run**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.automations.bulkRunsValidateCreate({
+  "automation_id": "9e87fed6-5634-4f62-b06c-f71f2c14463f",
+  "body": {
+    "timezone": "UTC",
+    "spacing": {
+      "mode": "normal"
+    },
+    "rows": [
+      {
+        "row_id": "contact-1",
+        "position": 0,
+        "inputs": {
+          "email": "contact@example.test"
+        }
+      }
+    ],
+    "automation_version": 1
+  }
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.AutomationsBulkRunsValidateCreateRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `AutomationsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.automations.<a href="/src/api/resources/automations/client/Client.ts">configurationRetrieve</a>({ ...params }) -> TremiApi.StrategyConfigurationState</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Read published and draft views; secrets remain write-only. Minimum key scope is **Read/Run/Create**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.automations.configurationRetrieve({
+  automation_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.AutomationsConfigurationRetrieveRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `AutomationsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.automations.<a href="/src/api/resources/automations/client/Client.ts">configurationUpdate</a>({ ...params }) -> TremiApi.StrategyConfigurationState</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Save a shared draft after checking its optimistic authoring token. Minimum key scope is **Read/Run/Create**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.automations.configurationUpdate({
+  "automation_id": "9e87fed6-5634-4f62-b06c-f71f2c14463f",
+  "expected_draft_revision": 1,
+  "configuration": {
+    "config": {
+      "schema_version": 1,
+      "inputs": [
+        {
+          "key": "email",
+          "label": "Email address",
+          "type": "email"
+        }
+      ],
+      "trigger": {
+        "type": "manual"
+      },
+      "completion": {},
+      "pursuit": {
+        "destinations": {
+          "email_input": "email"
+        },
+        "steps": [
+          {
+            "key": "follow_up",
+            "channel": "email",
+            "subject": "Follow-up",
+            "body": "Thanks for your time."
+          }
+        ]
+      }
+    }
+  }
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.StrategyConfigurationSaveRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `AutomationsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.automations.<a href="/src/api/resources/automations/client/Client.ts">configurationPreflightCreate</a>({ ...params }) -> TremiApi.ConfigurationPreflight</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Return named publication blockers for the draft the user reviewed. Minimum key scope is **Read/Run/Create**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.automations.configurationPreflightCreate({
+  "automation_id": "9e87fed6-5634-4f62-b06c-f71f2c14463f",
+  "expected_draft_revision": 1
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.ConfigurationDraftToken`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `AutomationsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.automations.<a href="/src/api/resources/automations/client/Client.ts">configurationPublishCreate</a>({ ...params }) -> TremiApi.StrategyConfigurationState</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Publish the reviewed draft and optionally enable the automation. Minimum key scope is **Read/Run/Create**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.automations.configurationPublishCreate({
+  automation_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
+  expected_draft_revision: 7,
+  idempotency_key: '47efaba0-5dde-418e-956d-7a03bb715aa6',
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.ConfigurationPublicationRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `AutomationsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.automations.<a href="/src/api/resources/automations/client/Client.ts">configurationVersionsRetrieve</a>({ ...params }) -> TremiApi.StrategyConfigurationVersion</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Retrieve the exact published configuration of this automation in your organization. Published versions remain available after later edits or disabling. Minimum key scope is **Read/Run/Create**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.automations.configurationVersionsRetrieve({
+  automation_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
+  version: 1,
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.AutomationsConfigurationVersionsRetrieveRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `AutomationsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.automations.<a href="/src/api/resources/automations/client/Client.ts">disableCreate</a>({ ...params }) -> TremiApi.PublicAutomationDetail</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Apply a transition and return the updated safe Strategy view. Minimum key scope is **Read/Run/Create**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.automations.disableCreate({
+  automation_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.AutomationsDisableCreateRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `AutomationsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.automations.<a href="/src/api/resources/automations/client/Client.ts">enableCreate</a>({ ...params }) -> TremiApi.PublicAutomationDetail</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Activate only the saved workflow version the user reviewed. Minimum key scope is **Read/Run/Create**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.automations.enableCreate({
+  automation_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.StrategyActivationRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `AutomationsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.automations.<a href="/src/api/resources/automations/client/Client.ts">runsCreate</a>({ ...params }) -> TremiApi.PublicAutomationRunReceipt</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Start or schedule a run of an enabled automation. Supply inputs as a JSON object keyed by the automation's input names. Optional metadata saves string pairs with the run for matching in later reads. Keep the same `Idempotency-Key`, inputs, scheduled time, and metadata when retrying a submission. A newly accepted run returns HTTP 201 with `Idempotent-Replay: false`. An exact retry returns the original run receipt with HTTP 200 and `Idempotent-Replay: true`. Reusing the key for a different run request returns HTTP 409. Minimum key scope is **Read/Run**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.automations.runsCreate({
+  "automation_id": "9e87fed6-5634-4f62-b06c-f71f2c14463f",
+  "Idempotency-Key": "96cc9dfc-e428-4b15-bb5f-cf552f50524f",
+  "inputs": {
+    "email": "contact@example.test"
+  }
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.PublicAutomationRunRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `AutomationsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.automations.<a href="/src/api/resources/automations/client/Client.ts">setupOptionsCreate</a>({ ...params }) -> TremiApi.RecipeSlotOption[]</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Use the same scoped choices as recipe preparation for copied definitions. Minimum key scope is **Read/Run/Create**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.automations.setupOptionsCreate({
+  slot: {
+    key: 'key',
+    label: 'label',
+    kind: 'connection',
+  },
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.DraftSetupOptions`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `AutomationsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.automations.<a href="/src/api/resources/automations/client/Client.ts">validateCreate</a>({ ...params }) -> TremiApi.StrategyValidationResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Return canonical config or a structured HTTP 400 validation response. Minimum key scope is **Read/Run/Create**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.automations.validateCreate({
+  "config": {
+    "schema_version": 1,
+    "inputs": [
+      {
+        "key": "email",
+        "label": "Email address",
+        "type": "email"
+      }
+    ],
+    "trigger": {
+      "type": "manual"
+    },
+    "completion": {},
+    "pursuit": {
+      "destinations": {
+        "email_input": "email"
+      },
+      "steps": [
+        {
+          "key": "follow_up",
+          "channel": "email",
+          "subject": "Follow-up",
+          "body": "Thanks for your time."
+        }
+      ]
+    }
+  }
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.StrategyValidationRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `AutomationsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+## Capabilities
+
+<details><summary><code>client.capabilities.<a href="/src/api/resources/capabilities/client/Client.ts">appsRetrieve</a>({ ...params }) -> TremiApi.StrategyCapabilityAppListProjection</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Return one bounded provider application page. Minimum key scope is **Read/Run/Create**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.capabilities.appsRetrieve({
+  provider: 'provider',
+  connection: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
+  cursor: 'cursor',
+  limit: 5,
+  search: 'search',
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.CapabilitiesAppsRetrieveRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `CapabilitiesClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.capabilities.<a href="/src/api/resources/capabilities/client/Client.ts">componentsRetrieve</a>({ ...params }) -> TremiApi.StrategyCapabilityListProjection</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Return component choices filtered by direction and application. Minimum key scope is **Read/Run/Create**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.capabilities.componentsRetrieve({
+  kind: 'event',
+  provider: 'provider',
+  app_key: 'app_key',
+  connection: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
+  search: 'search',
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.CapabilitiesComponentsRetrieveRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `CapabilitiesClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.capabilities.<a href="/src/api/resources/capabilities/client/Client.ts">componentsConfigurationRetrieve</a>({ ...params }) -> TremiApi.StrategyCapabilityPropertyListProjection</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Return property metadata used to build the component form. Minimum key scope is **Read/Run/Create**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.capabilities.componentsConfigurationRetrieve({
+  component_key: 'component_key',
+  provider: 'provider',
+  version: 'version',
+  connection: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.CapabilitiesComponentsConfigurationRetrieveRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `CapabilitiesClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.capabilities.<a href="/src/api/resources/capabilities/client/Client.ts">componentsConfigurationBundleRetrieve</a>({ ...params }) -> TremiApi.StrategyCapabilityConfigurationBundleProjection</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Build one read-only component configuration response. Minimum key scope is **Read/Run/Create**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.capabilities.componentsConfigurationBundleRetrieve({
+  component_key: 'component_key',
+  connection: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
+  provider: 'provider',
+  version: 'version',
+  configuration_state_id: 'configuration_state_id',
+  configured_properties: 'configured_properties',
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.CapabilitiesComponentsConfigurationBundleRetrieveRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `CapabilitiesClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.capabilities.<a href="/src/api/resources/capabilities/client/Client.ts">componentsPropertiesOptionsRetrieve</a>({ ...params }) -> TremiApi.StrategyCapabilityOptionListProjection</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Return property choices using current upstream property selections. Minimum key scope is **Read/Run/Create**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.capabilities.componentsPropertiesOptionsRetrieve({
+  component_key: 'component_key',
+  property_key: 'property_key',
+  provider: 'provider',
+  version: 'version',
+  configuration_state_id: 'configuration_state_id',
+  configured_properties: 'configured_properties',
+  connection: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
+  search: 'search',
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.CapabilitiesComponentsPropertiesOptionsRetrieveRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `CapabilitiesClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.capabilities.<a href="/src/api/resources/capabilities/client/Client.ts">providersRetrieve</a>() -> TremiApi.StrategyCapabilityProviderListProjection</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Return safe provider metadata without requiring a provider account. Minimum key scope is **Read/Run/Create**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.capabilities.providersRetrieve();
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**requestOptions:** `CapabilitiesClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+## CommunicationRecords
+
+<details><summary><code>client.communicationRecords.<a href="/src/api/resources/communicationRecords/client/Client.ts">retrieve</a>({ ...params }) -> TremiApi.PublicCommunicationRecord</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Read one exact attempt, including earlier retries and standalone inbound communications. The channel determines whether content contains a call or chat transcript, SMS body, or email subject and bodies. Content is null until capture is available. Minimum key scope is **Read**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.communicationRecords.retrieve({
+  communication_record_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.CommunicationRecordsRetrieveRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `CommunicationRecordsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+## ConfiguredCapabilities
+
+<details><summary><code>client.configuredCapabilities.<a href="/src/api/resources/configuredCapabilities/client/Client.ts">list</a>({ ...params }) -> TremiApi.PaginatedPublicConfiguredCapabilityList</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List reusable capabilities or create an undeployed draft. Minimum key scope is **Read/Run/Create**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.configuredCapabilities.list({
+  app_key: 'app_key',
+  component_key: 'component_key',
+  connection: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
+  id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
+  include_archived: true,
+  kind: ['action'],
+  limit: 2,
+  offset: 10,
+  ordering: ['-created_at'],
+  provider: 'provider',
+  search: 'search',
+  status: ['active'],
+  strategy: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
+  strategy_run: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.ConfiguredCapabilitiesListRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `ConfiguredCapabilitiesClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.configuredCapabilities.<a href="/src/api/resources/configuredCapabilities/client/Client.ts">create</a>({ ...params }) -> TremiApi.PublicConfiguredCapability</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List reusable capabilities or create an undeployed draft. Minimum key scope is **Read/Run/Create**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.configuredCapabilities.create({
+  connection: '28223ad1-5890-4a0a-9ac4-1ba341b2406d',
+  name: 'name',
+  kind: 'event',
+  status: 'draft',
+  app_key: 'app_key',
+  app_name: 'app_name',
+  component_key: 'component_key',
+  component_name: 'component_name',
+  component_version: 'component_version',
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.PublicConfiguredCapability`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `ConfiguredCapabilitiesClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.configuredCapabilities.<a href="/src/api/resources/configuredCapabilities/client/Client.ts">retrieve</a>({ ...params }) -> TremiApi.PublicConfiguredCapability</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Retrieve or update one organization-owned configured capability. Minimum key scope is **Read/Run/Create**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.configuredCapabilities.retrieve({
+  configured_capability_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.ConfiguredCapabilitiesRetrieveRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `ConfiguredCapabilitiesClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.configuredCapabilities.<a href="/src/api/resources/configuredCapabilities/client/Client.ts">partialUpdate</a>({ ...params }) -> TremiApi.PublicConfiguredCapability</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Retrieve or update one organization-owned configured capability. Minimum key scope is **Read/Run/Create**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.configuredCapabilities.partialUpdate({
+  "configured_capability_id": "9e87fed6-5634-4f62-b06c-f71f2c14463f",
+  "name": "Incoming support ticket"
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.PatchedPublicConfiguredCapability`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `ConfiguredCapabilitiesClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.configuredCapabilities.<a href="/src/api/resources/configuredCapabilities/client/Client.ts">deployCreate</a>({ ...params }) -> TremiApi.PublicConfiguredCapability</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Activate only the dependency version the user confirmed. Minimum key scope is **Read/Run/Create**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.configuredCapabilities.deployCreate({
+  configured_capability_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.StrategyConfiguredCapabilityDeployRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `ConfiguredCapabilitiesClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+## Connections
+
+<details><summary><code>client.connections.<a href="/src/api/resources/connections/client/Client.ts">list</a>({ ...params }) -> TremiApi.PaginatedPublicConnectionList</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List named provider connections or create safe metadata. Minimum key scope is **Read/Run/Create**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.connections.list({
+  environment: ['production'],
+  id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
+  include_archived: true,
+  limit: 3,
+  offset: 2,
+  ordering: ['-created_at'],
+  provider: ['autotask'],
+  search: 'search',
+  status: ['active'],
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.ConnectionsListRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `ConnectionsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.connections.<a href="/src/api/resources/connections/client/Client.ts">create</a>({ ...params }) -> TremiApi.PublicConnection</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a pending Autotask, HTTP, Retell, SendGrid, or Twilio connection. Supply provider metadata here and the credential through the secret endpoint. Authorize Pipedream accounts with a Connect link. Minimum key scope is **Read/Run/Create**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.connections.create({
+  name: 'Service desk',
+  provider: 'autotask',
+  external_account_id: 'api@example.com',
+  external_app_key: 'tracking-identifier',
+  config: {
+    api_root_url: 'https://webservices.example.autotask.net/atservicesrest/',
+    api_config: {},
+  },
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.PublicConnectionCreate`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `ConnectionsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.connections.<a href="/src/api/resources/connections/client/Client.ts">retrieve</a>({ ...params }) -> TremiApi.PublicConnection</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Retrieve or update one organization-owned connection. Minimum key scope is **Read/Run/Create**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.connections.retrieve({
+  connection_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.ConnectionsRetrieveRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `ConnectionsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.connections.<a href="/src/api/resources/connections/client/Client.ts">secretUpdate</a>({ ...params }) -> TremiApi.PublicConnection</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Set a write-only credential on an existing native provider connection. Repeating the same value preserves the current validation. A different value requires revalidation. Archived connections must be restored first, and credentials in use cannot be replaced. Minimum key scope is **Read/Run/Create**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.connections.secretUpdate({
+  connection_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
+  secret: 'secret',
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.PublicConnectionSecret`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `ConnectionsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.connections.<a href="/src/api/resources/connections/client/Client.ts">validateCreate</a>({ ...params }) -> TremiApi.PublicConnection</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Validate saved credentials and discover provider resources. Retell and Twilio validate their accounts and import eligible numbers. SendGrid imports verified senders. HTTP validates the local HTTPS origin and authentication configuration. Check the returned status and error code for the outcome. Minimum key scope is **Read/Run/Create**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.connections.validateCreate({
+  connection_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.ConnectionsValidateCreateRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `ConnectionsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+## Pipedream
+
+<details><summary><code>client.pipedream.<a href="/src/api/resources/pipedream/client/Client.ts">accountsSyncCreate</a>({ ...params }) -> TremiApi.PublicConnection</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Complete a Connect session with an account verified in this organization. The call reuses the connection when Pipedream has already completed the session. Minimum key scope is **Read/Run/Create**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.pipedream.accountsSyncCreate({
+  account_id: 'account_id',
+  name: 'name',
+  session_id: '66cfe747-9df2-424a-aa8a-ed95ae705e26',
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.PublicPipedreamAccountSync`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `PipedreamClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.pipedream.<a href="/src/api/resources/pipedream/client/Client.ts">appsCatalogRetrieve</a>() -> TremiApi.PipedreamAppCatalog</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Browse the app catalog before starting a Connect session. Minimum key scope is **Read/Run/Create**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.pipedream.appsCatalogRetrieve();
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**requestOptions:** `PipedreamClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.pipedream.<a href="/src/api/resources/pipedream/client/Client.ts">connectSessionsRetrieve</a>({ ...params }) -> TremiApi.PipedreamConnectSessionStatus</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Read the status and resulting connection of a sign-in started by this key. Minimum key scope is **Read/Run/Create**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.pipedream.connectSessionsRetrieve({
+  session_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.PipedreamConnectSessionsRetrieveRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `PipedreamClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.pipedream.<a href="/src/api/resources/pipedream/client/Client.ts">connectTokenCreate</a>({ ...params }) -> TremiApi.PipedreamConnectTokenResult</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Start a short-lived sign-in session. Open the returned Connect link for the person authorizing the app. Poll the session to retrieve the resulting connection. Minimum key scope is **Read/Run/Create**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.pipedream.connectTokenCreate();
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.PublicPipedreamConnectTokenRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `PipedreamClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+## Recipes
+
+<details><summary><code>client.recipes.<a href="/src/api/resources/recipes/client/Client.ts">strategyRecipeList</a>() -> TremiApi.StrategyRecipeList</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Browse published recipes your organization can use to build an automation. Minimum key scope is **Read**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.recipes.strategyRecipeList();
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**requestOptions:** `RecipesClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.recipes.<a href="/src/api/resources/recipes/client/Client.ts">strategyRecipeRetrieve</a>({ ...params }) -> TremiApi.StrategyRecipe</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Never reveal historical or staff-only draft content. Minimum key scope is **Read**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.recipes.strategyRecipeRetrieve({
+  recipe_key: 'recipe_key',
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.StrategyRecipeRetrieveRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RecipesClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.recipes.<a href="/src/api/resources/recipes/client/Client.ts">create</a>({ ...params }) -> TremiApi.PublicAutomationDetail</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create an independent organization draft after binding validation. Minimum key scope is **Read/Run/Create**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.recipes.create({
+  recipe_key: 'recipe_key',
+  version: 9,
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.StrategyRecipeCopy`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RecipesClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.recipes.<a href="/src/api/resources/recipes/client/Client.ts">prepareCreate</a>({ ...params }) -> TremiApi.RecipePrepared</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Validate the selected version and every organization-owned binding. Minimum key scope is **Read/Run/Create**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.recipes.prepareCreate({
+  recipe_key: 'recipe_key',
+  version: 4,
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.StrategyRecipePrepare`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RecipesClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.recipes.<a href="/src/api/resources/recipes/client/Client.ts">slotOptionsCreate</a>({ ...params }) -> TremiApi.RecipeSlotOption[]</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Resolve dependencies using the same scoped choices as preparation. Minimum key scope is **Read/Run/Create**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.recipes.slotOptionsCreate({
+  recipe_key: 'recipe_key',
+  version: 8,
+  slot: 'slot',
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.RecipeSlotOptionsRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RecipesClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+## RunGroups
+
+<details><summary><code>client.runGroups.<a href="/src/api/resources/runGroups/client/Client.ts">list</a>({ ...params }) -> TremiApi.PaginatedPublicRunGroupList</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List paginated Strategy import groups. Minimum key scope is **Read**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.runGroups.list({
+  "limit": 25,
+  "metadata": {
+    "external_id": "group-001"
+  }
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.RunGroupsListRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RunGroupsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.runGroups.<a href="/src/api/resources/runGroups/client/Client.ts">retrieve</a>({ ...params }) -> TremiApi.PublicRunGroup</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Retrieve one group's summary; members use the existing workflows API. Minimum key scope is **Read**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.runGroups.retrieve({
+  group_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.RunGroupsRetrieveRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RunGroupsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.runGroups.<a href="/src/api/resources/runGroups/client/Client.ts">cancelCreate</a>({ ...params }) -> TremiApi.PublicRunGroupAction</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Cancel remaining workflows through their owning producer. Minimum key scope is **Read/Run**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.runGroups.cancelCreate({
+  group_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.RunGroupsCancelCreateRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RunGroupsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.runGroups.<a href="/src/api/resources/runGroups/client/Client.ts">pauseCreate</a>({ ...params }) -> TremiApi.PublicRunGroupAction</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Pause remaining scheduled and active workflows. Minimum key scope is **Read/Run**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.runGroups.pauseCreate({
+  group_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.RunGroupsPauseCreateRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RunGroupsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.runGroups.<a href="/src/api/resources/runGroups/client/Client.ts">resumeCreate</a>({ ...params }) -> TremiApi.PublicRunGroupAction</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Resume paused workflows while preserving their due times. Minimum key scope is **Read/Run**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.runGroups.resumeCreate({
+  group_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.RunGroupsResumeCreateRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RunGroupsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.runGroups.<a href="/src/api/resources/runGroups/client/Client.ts">rowsList</a>({ ...params }) -> TremiApi.PaginatedPublicRunGroupRowList</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Use each returned run ID to retrieve its current status, analysis, or actions. Minimum key scope is **Read**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.runGroups.rowsList({
+  group_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
+  limit: 2,
+  offset: 3,
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.RunGroupsRowsListRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RunGroupsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+## Runs
+
+<details><summary><code>client.runs.<a href="/src/api/resources/runs/client/Client.ts">list</a>({ ...params }) -> TremiApi.PaginatedPublicAutomationRunList</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List redacted Strategy runs for the current organization. Minimum key scope is **Read**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.runs.list({
+  "limit": 25,
+  "metadata": {
+    "external_id": "run-001"
+  },
+  "ordering": [
+    "-created_at"
+  ]
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.RunsListRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RunsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.runs.<a href="/src/api/resources/runs/client/Client.ts">retrieve</a>({ ...params }) -> TremiApi.PublicAutomationRun</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Retrieve a workflow's evidence with optional business-value reveal. Minimum key scope is **Read**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.runs.retrieve({
+  run_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.RunsRetrieveRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RunsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.runs.<a href="/src/api/resources/runs/client/Client.ts">acknowledgeCreate</a>({ ...params }) -> TremiApi.PublicAutomationRun</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Acknowledge or retry without allowing stale requests to release new work. Minimum key scope is **Read/Run**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.runs.acknowledgeCreate({
+  run_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
+  acknowledgment_revision: 4,
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.StrategyRunAcknowledge`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RunsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.runs.<a href="/src/api/resources/runs/client/Client.ts">actionsList</a>({ ...params }) -> TremiApi.PaginatedPublicActionExecutionList</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+View the status and available controls for manual and completion actions in a run. Minimum key scope is **Read**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.runs.actionsList({
+  run_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
+  limit: 2,
+  offset: 4,
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.RunsActionsListRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RunsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.runs.<a href="/src/api/resources/runs/client/Client.ts">analysisRetrieve</a>({ ...params }) -> TremiApi.StrategyAnalysisReview</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Read the run's analysis results, including current corrections and computed values. Minimum key scope is **Read**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.runs.analysisRetrieve({
+  run_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.RunsAnalysisRetrieveRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RunsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.runs.<a href="/src/api/resources/runs/client/Client.ts">analysisPartialUpdate</a>({ ...params }) -> TremiApi.StrategyAnalysisReview</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Save a writer's correction batch, or reject a stale revision with 409. Minimum key scope is **Read/Run**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.runs.analysisPartialUpdate({
+  run_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.PatchedStrategyAnalysisCorrection`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RunsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.runs.<a href="/src/api/resources/runs/client/Client.ts">cancelCreate</a>({ ...params }) -> TremiApi.PublicAutomationRun</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Cancel an active run while preserving already-started attempts. Minimum key scope is **Read/Run**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.runs.cancelCreate({
+  run_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.RunsCancelCreateRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RunsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.runs.<a href="/src/api/resources/runs/client/Client.ts">dispatchesList</a>({ ...params }) -> TremiApi.PaginatedPublicRunDispatchList</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Return outreach steps in execution order. Scheduled and paused steps appear before execution with a null dispatch ID and no attempts. Cancelled plans that never materialized and runs without outreach return an empty list. Once steps materialize, the list includes every recorded attempt, ordered by attempt number. Minimum key scope is **Read**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.runs.dispatchesList({
+  run_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
+  limit: 6,
+  offset: 3,
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.RunsDispatchesListRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RunsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.runs.<a href="/src/api/resources/runs/client/Client.ts">resumeReviewCreate</a>({ ...params }) -> TremiApi.PublicAutomationRun</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Resume the displayed gate without retrying earlier actions. Minimum key scope is **Read/Run**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.runs.resumeReviewCreate({
+  run_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
+  acknowledgment_revision: 3,
+  analysis_revision: 123,
+  review_action_id: 'e05bf396-c1fa-4c58-a867-bf9857f16171',
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.StrategyRunResumeReview`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RunsClient.RequestOptions`
 
 </dd>
 </dl>

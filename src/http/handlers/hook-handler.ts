@@ -2,6 +2,17 @@ import { Request } from '../transport/request';
 import { HttpResponse, RequestHandler } from '../types';
 import { TremiApiError } from '../errors/throwable-error';
 import { decodeErrorBody } from '../utils/content-type';
+import { BadRequestError } from '../../api/errors/BadRequestError';
+import { UnauthorizedError } from '../../api/errors/UnauthorizedError';
+import { ForbiddenError } from '../../api/errors/ForbiddenError';
+import { NotFoundError } from '../../api/errors/NotFoundError';
+import { NotAcceptableError } from '../../api/errors/NotAcceptableError';
+import { ConflictError } from '../../api/errors/ConflictError';
+import { UnsupportedMediaTypeError } from '../../api/errors/UnsupportedMediaTypeError';
+import { TooManyRequestsError } from '../../api/errors/TooManyRequestsError';
+import { ServiceUnavailableError } from '../../api/errors/ServiceUnavailableError';
+import { ActionReplacementError } from '../../api/types/ActionReplacementError';
+import { ApiErrorDetail } from '../../api/types/ApiErrorDetail';
 import { Hook } from '../hooks/hook';
 import { TransportHookAdapter } from '../transport/transport-hook-adapter';
 
@@ -60,6 +71,24 @@ export class HookHandler implements RequestHandler {
       request.declaredErrorStatuses.includes(statusCode)
     ) {
       switch (statusCode) {
+        case 400:
+          throw new BadRequestError(body as ActionReplacementError, response.rawResponse!);
+        case 401:
+          throw new UnauthorizedError(body as ApiErrorDetail, response.rawResponse!);
+        case 403:
+          throw new ForbiddenError(body as ApiErrorDetail, response.rawResponse!);
+        case 404:
+          throw new NotFoundError(body as ApiErrorDetail, response.rawResponse!);
+        case 406:
+          throw new NotAcceptableError(body as ApiErrorDetail, response.rawResponse!);
+        case 409:
+          throw new ConflictError(body as ApiErrorDetail, response.rawResponse!);
+        case 415:
+          throw new UnsupportedMediaTypeError(body as ApiErrorDetail, response.rawResponse!);
+        case 429:
+          throw new TooManyRequestsError(body as ApiErrorDetail, response.rawResponse!);
+        case 503:
+          throw new ServiceUnavailableError(body, response.rawResponse!);
       }
     }
 

@@ -1,0 +1,14 @@
+export type { AutomationsListRequest } from './AutomationsListRequest';
+export type { AutomationsRetrieveRequest } from './AutomationsRetrieveRequest';
+export type { PatchedPublicAutomationMetadata } from './PatchedPublicAutomationMetadata';
+export type { AutomationsActivationPreflightRetrieveRequest } from './AutomationsActivationPreflightRetrieveRequest';
+export type { AutomationsBulkRunsCreateRequest } from './AutomationsBulkRunsCreateRequest';
+export type { AutomationsBulkRunsValidateCreateRequest } from './AutomationsBulkRunsValidateCreateRequest';
+export type { AutomationsConfigurationRetrieveRequest } from './AutomationsConfigurationRetrieveRequest';
+export type { StrategyConfigurationSaveRequest } from './StrategyConfigurationSaveRequest';
+export type { ConfigurationDraftToken } from './ConfigurationDraftToken';
+export type { ConfigurationPublicationRequest } from './ConfigurationPublicationRequest';
+export type { AutomationsConfigurationVersionsRetrieveRequest } from './AutomationsConfigurationVersionsRetrieveRequest';
+export type { AutomationsDisableCreateRequest } from './AutomationsDisableCreateRequest';
+export type { StrategyActivationRequest } from './StrategyActivationRequest';
+export type { PublicAutomationRunRequest } from './PublicAutomationRunRequest';

@@ -15,6 +15,17 @@ export { HttpResponsePromise } from './response-promise';
 export { Page } from './page';
 export { TremiApiEnvironment } from './environment';
 export { TremiApiError, TremiApiTimeoutError } from './errors';
+export {
+  BadRequestError,
+  UnauthorizedError,
+  ForbiddenError,
+  NotFoundError,
+  NotAcceptableError,
+  ConflictError,
+  UnsupportedMediaTypeError,
+  TooManyRequestsError,
+  ServiceUnavailableError,
+} from '../api/errors';
 export type { LogConfig, ILogger } from './utils/logger';
 export { LogLevel, ConsoleLogger, createLogger } from './utils/logger';
 export type {

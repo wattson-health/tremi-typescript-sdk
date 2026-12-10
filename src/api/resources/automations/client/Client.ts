@@ -1,0 +1,1663 @@
+import * as core from '../../../../core';
+import type * as TremiApi from '../../..';
+import { BaseService } from '../../../../services/base-service';
+import {
+  BaseClientOptions,
+  BaseRequestOptions,
+  ContentType,
+  HttpResponse,
+} from '../../../../http/types';
+import { RequestBuilder } from '../../../../http/transport/request-builder';
+import { SerializationStyle } from '../../../../http/serialization/base-serializer';
+import { TremiApiError } from '../../../../http/errors/throwable-error';
+import { requireCredential, resolveAuthHeaders } from '../../../../http/auth';
+import { HttpResponsePromise, WithRawResponse } from '../../../../http/response-promise';
+import { Supplier, resolveHeaders } from '../../../../http/utils/supplier';
+import { TremiApiEnvironment } from '../../../../http/environment';
+import {
+  PaginatedPublicAutomationSummaryList,
+  paginatedPublicAutomationSummaryListResponse,
+} from '../../../types/PaginatedPublicAutomationSummaryList';
+import { ApiErrorDetail } from '../../../types/ApiErrorDetail';
+import {
+  AutomationsActivationPreflightRetrieveRequest,
+  AutomationsBulkRunsCreateRequest,
+  AutomationsBulkRunsValidateCreateRequest,
+  AutomationsConfigurationRetrieveRequest,
+  AutomationsConfigurationVersionsRetrieveRequest,
+  AutomationsDisableCreateRequest,
+  AutomationsListRequest,
+  AutomationsRetrieveRequest,
+  ConfigurationDraftToken,
+  ConfigurationPublicationRequest,
+  PatchedPublicAutomationMetadata,
+  PublicAutomationRunRequest,
+  StrategyActivationRequest,
+  StrategyConfigurationSaveRequest,
+} from './requests';
+import {
+  PublicAutomationCreate,
+  publicAutomationCreateRequest,
+} from '../types/PublicAutomationCreate';
+import {
+  PublicAutomationSummary,
+  publicAutomationSummaryResponse,
+} from '../../../types/PublicAutomationSummary';
+import { AutomationsCreateBadRequestResponse } from '../types/AutomationsCreateBadRequestResponse';
+import {
+  PublicAutomationDetail,
+  publicAutomationDetailResponse,
+} from '../../../types/PublicAutomationDetail';
+import { patchedPublicAutomationMetadataRequest } from '../types/PatchedPublicAutomationMetadata';
+import {
+  PublicAutomationMetadata,
+  publicAutomationMetadataResponse,
+} from '../../../types/PublicAutomationMetadata';
+import { AutomationsPartialUpdateBadRequestResponse } from '../types/AutomationsPartialUpdateBadRequestResponse';
+import {
+  StrategyActivationPreflight,
+  strategyActivationPreflightResponse,
+} from '../../../types/StrategyActivationPreflight';
+import { AutomationsActivationPreflightRetrieveBadRequestResponse } from '../types/AutomationsActivationPreflightRetrieveBadRequestResponse';
+import {
+  PublicBulkRunRequest,
+  publicBulkRunRequestRequest,
+} from '../../../types/PublicBulkRunRequest';
+import {
+  PublicBulkRunResult,
+  publicBulkRunResultResponse,
+} from '../../../types/PublicBulkRunResult';
+import { AutomationsBulkRunsCreateBadRequestResponse } from '../types/AutomationsBulkRunsCreateBadRequestResponse';
+import {
+  PublicBulkRunPreview,
+  publicBulkRunPreviewResponse,
+} from '../../../types/PublicBulkRunPreview';
+import { AutomationsBulkRunsValidateCreateBadRequestResponse } from '../types/AutomationsBulkRunsValidateCreateBadRequestResponse';
+import {
+  StrategyConfigurationState,
+  strategyConfigurationStateResponse,
+} from '../../../types/StrategyConfigurationState';
+import { strategyConfigurationSaveRequestRequest } from '../types/StrategyConfigurationSaveRequest';
+import { AutomationsConfigurationUpdateBadRequestResponse } from '../types/AutomationsConfigurationUpdateBadRequestResponse';
+import { configurationDraftTokenRequest } from '../types/ConfigurationDraftToken';
+import {
+  ConfigurationPreflight,
+  configurationPreflightResponse,
+} from '../../../types/ConfigurationPreflight';
+import { AutomationsConfigurationPreflightCreateBadRequestResponse } from '../types/AutomationsConfigurationPreflightCreateBadRequestResponse';
+import { configurationPublicationRequestRequest } from '../types/ConfigurationPublicationRequest';
+import { AutomationsConfigurationPublishCreateBadRequestResponse } from '../types/AutomationsConfigurationPublishCreateBadRequestResponse';
+import {
+  StrategyConfigurationVersion,
+  strategyConfigurationVersionResponse,
+} from '../../../types/StrategyConfigurationVersion';
+import { AutomationsDisableCreateBadRequestResponse } from '../types/AutomationsDisableCreateBadRequestResponse';
+import { strategyActivationRequestRequest } from '../types/StrategyActivationRequest';
+import { AutomationsEnableCreateBadRequestResponse } from '../types/AutomationsEnableCreateBadRequestResponse';
+import { publicAutomationRunRequestRequest } from '../types/PublicAutomationRunRequest';
+import {
+  PublicAutomationRunReceipt,
+  publicAutomationRunReceiptResponse,
+} from '../../../types/PublicAutomationRunReceipt';
+import { AutomationsRunsCreateBadRequestResponse } from '../types/AutomationsRunsCreateBadRequestResponse';
+import { DraftSetupOptions, draftSetupOptionsRequest } from '../types/DraftSetupOptions';
+import { RecipeSlotOption, recipeSlotOptionResponse } from '../../../types/RecipeSlotOption';
+import { AutomationsSetupOptionsCreateBadRequestResponse } from '../types/AutomationsSetupOptionsCreateBadRequestResponse';
+import {
+  StrategyValidationRequest,
+  strategyValidationRequestRequest,
+} from '../types/StrategyValidationRequest';
+import {
+  StrategyValidationResponse,
+  strategyValidationResponseResponse,
+} from '../../../types/StrategyValidationResponse';
+import { AutomationsValidateCreateBadRequestResponse } from '../types/AutomationsValidateCreateBadRequestResponse';
+
+export declare namespace AutomationsClient {
+  export type Options = Partial<BaseClientOptions>;
+  export interface RequestOptions extends BaseRequestOptions {}
+}
+
+/**
+ * Client for Automations operations.
+ * Provides methods to interact with Automations-related API endpoints.
+ * All methods return promises and handle request/response serialization automatically.
+ */
+export class AutomationsClient extends BaseService {
+  protected listConfig?: Partial<BaseClientOptions>;
+
+  protected createConfig?: Partial<BaseClientOptions>;
+
+  protected retrieveConfig?: Partial<BaseClientOptions>;
+
+  protected partialUpdateConfig?: Partial<BaseClientOptions>;
+
+  protected activationPreflightRetrieveConfig?: Partial<BaseClientOptions>;
+
+  protected bulkRunsCreateConfig?: Partial<BaseClientOptions>;
+
+  protected bulkRunsValidateCreateConfig?: Partial<BaseClientOptions>;
+
+  protected configurationRetrieveConfig?: Partial<BaseClientOptions>;
+
+  protected configurationUpdateConfig?: Partial<BaseClientOptions>;
+
+  protected configurationPreflightCreateConfig?: Partial<BaseClientOptions>;
+
+  protected configurationPublishCreateConfig?: Partial<BaseClientOptions>;
+
+  protected configurationVersionsRetrieveConfig?: Partial<BaseClientOptions>;
+
+  protected disableCreateConfig?: Partial<BaseClientOptions>;
+
+  protected enableCreateConfig?: Partial<BaseClientOptions>;
+
+  protected runsCreateConfig?: Partial<BaseClientOptions>;
+
+  protected setupOptionsCreateConfig?: Partial<BaseClientOptions>;
+
+  protected validateCreateConfig?: Partial<BaseClientOptions>;
+
+  /**
+   * Sets method-level configuration for list.
+   * @param config - Partial configuration to override service-level defaults
+   * @returns This service instance for method chaining
+   */
+  protected setListConfig(config: Partial<BaseClientOptions>): this {
+    this.listConfig = config;
+    return this;
+  }
+
+  /**
+   * Sets method-level configuration for create.
+   * @param config - Partial configuration to override service-level defaults
+   * @returns This service instance for method chaining
+   */
+  protected setCreateConfig(config: Partial<BaseClientOptions>): this {
+    this.createConfig = config;
+    return this;
+  }
+
+  /**
+   * Sets method-level configuration for retrieve.
+   * @param config - Partial configuration to override service-level defaults
+   * @returns This service instance for method chaining
+   */
+  protected setRetrieveConfig(config: Partial<BaseClientOptions>): this {
+    this.retrieveConfig = config;
+    return this;
+  }
+
+  /**
+   * Sets method-level configuration for partialUpdate.
+   * @param config - Partial configuration to override service-level defaults
+   * @returns This service instance for method chaining
+   */
+  protected setPartialUpdateConfig(config: Partial<BaseClientOptions>): this {
+    this.partialUpdateConfig = config;
+    return this;
+  }
+
+  /**
+   * Sets method-level configuration for activationPreflightRetrieve.
+   * @param config - Partial configuration to override service-level defaults
+   * @returns This service instance for method chaining
+   */
+  protected setActivationPreflightRetrieveConfig(config: Partial<BaseClientOptions>): this {
+    this.activationPreflightRetrieveConfig = config;
+    return this;
+  }
+
+  /**
+   * Sets method-level configuration for bulkRunsCreate.
+   * @param config - Partial configuration to override service-level defaults
+   * @returns This service instance for method chaining
+   */
+  protected setBulkRunsCreateConfig(config: Partial<BaseClientOptions>): this {
+    this.bulkRunsCreateConfig = config;
+    return this;
+  }
+
+  /**
+   * Sets method-level configuration for bulkRunsValidateCreate.
+   * @param config - Partial configuration to override service-level defaults
+   * @returns This service instance for method chaining
+   */
+  protected setBulkRunsValidateCreateConfig(config: Partial<BaseClientOptions>): this {
+    this.bulkRunsValidateCreateConfig = config;
+    return this;
+  }
+
+  /**
+   * Sets method-level configuration for configurationRetrieve.
+   * @param config - Partial configuration to override service-level defaults
+   * @returns This service instance for method chaining
+   */
+  protected setConfigurationRetrieveConfig(config: Partial<BaseClientOptions>): this {
+    this.configurationRetrieveConfig = config;
+    return this;
+  }
+
+  /**
+   * Sets method-level configuration for configurationUpdate.
+   * @param config - Partial configuration to override service-level defaults
+   * @returns This service instance for method chaining
+   */
+  protected setConfigurationUpdateConfig(config: Partial<BaseClientOptions>): this {
+    this.configurationUpdateConfig = config;
+    return this;
+  }
+
+  /**
+   * Sets method-level configuration for configurationPreflightCreate.
+   * @param config - Partial configuration to override service-level defaults
+   * @returns This service instance for method chaining
+   */
+  protected setConfigurationPreflightCreateConfig(config: Partial<BaseClientOptions>): this {
+    this.configurationPreflightCreateConfig = config;
+    return this;
+  }
+
+  /**
+   * Sets method-level configuration for configurationPublishCreate.
+   * @param config - Partial configuration to override service-level defaults
+   * @returns This service instance for method chaining
+   */
+  protected setConfigurationPublishCreateConfig(config: Partial<BaseClientOptions>): this {
+    this.configurationPublishCreateConfig = config;
+    return this;
+  }
+
+  /**
+   * Sets method-level configuration for configurationVersionsRetrieve.
+   * @param config - Partial configuration to override service-level defaults
+   * @returns This service instance for method chaining
+   */
+  protected setConfigurationVersionsRetrieveConfig(config: Partial<BaseClientOptions>): this {
+    this.configurationVersionsRetrieveConfig = config;
+    return this;
+  }
+
+  /**
+   * Sets method-level configuration for disableCreate.
+   * @param config - Partial configuration to override service-level defaults
+   * @returns This service instance for method chaining
+   */
+  protected setDisableCreateConfig(config: Partial<BaseClientOptions>): this {
+    this.disableCreateConfig = config;
+    return this;
+  }
+
+  /**
+   * Sets method-level configuration for enableCreate.
+   * @param config - Partial configuration to override service-level defaults
+   * @returns This service instance for method chaining
+   */
+  protected setEnableCreateConfig(config: Partial<BaseClientOptions>): this {
+    this.enableCreateConfig = config;
+    return this;
+  }
+
+  /**
+   * Sets method-level configuration for runsCreate.
+   * @param config - Partial configuration to override service-level defaults
+   * @returns This service instance for method chaining
+   */
+  protected setRunsCreateConfig(config: Partial<BaseClientOptions>): this {
+    this.runsCreateConfig = config;
+    return this;
+  }
+
+  /**
+   * Sets method-level configuration for setupOptionsCreate.
+   * @param config - Partial configuration to override service-level defaults
+   * @returns This service instance for method chaining
+   */
+  protected setSetupOptionsCreateConfig(config: Partial<BaseClientOptions>): this {
+    this.setupOptionsCreateConfig = config;
+    return this;
+  }
+
+  /**
+   * Sets method-level configuration for validateCreate.
+   * @param config - Partial configuration to override service-level defaults
+   * @returns This service instance for method chaining
+   */
+  protected setValidateCreateConfig(config: Partial<BaseClientOptions>): this {
+    this.validateCreateConfig = config;
+    return this;
+  }
+
+  /**
+ * List automations in the key's organization across all lifecycle statuses.
+Minimum key scope is **Read**.
+ * @param {TremiApi.AutomationsListRequest} request
+ * @param {AutomationsClient.RequestOptions} [requestOptions] - Request-specific configuration.
+ * @returns {HttpResponsePromise<TremiApi.PaginatedPublicAutomationSummaryList>} - Paginated automation summaries.
+ *
+ * @throws {@link TremiApi.UnauthorizedError}
+ * @throws {@link TremiApi.ForbiddenError}
+ * @throws {@link TremiApi.NotFoundError}
+ * @throws {@link TremiApi.NotAcceptableError}
+ * @throws {@link TremiApi.TooManyRequestsError}
+ * @throws {@link errors.TremiApiError}
+ * @throws {@link errors.TremiApiTimeoutError}
+ *
+ * @example
+ *     await client.automations.list()
+ */
+  list(
+    request: TremiApi.AutomationsListRequest = {},
+    requestOptions?: AutomationsClient.RequestOptions,
+  ): HttpResponsePromise<TremiApi.PaginatedPublicAutomationSummaryList> {
+    return HttpResponsePromise.fromPromise(this.__list(request, requestOptions));
+  }
+  private async __list(
+    request: TremiApi.AutomationsListRequest = {},
+    requestOptions?: AutomationsClient.RequestOptions,
+  ): Promise<WithRawResponse<TremiApi.PaginatedPublicAutomationSummaryList>> {
+    const resolvedConfig = this.getResolvedConfig(this.listConfig, requestOptions);
+    const resolvedBaseUrl = await Supplier.get(
+      resolvedConfig.baseUrl ?? resolvedConfig.environment,
+    );
+    const resolvedHeaders = await resolveHeaders(resolvedConfig.headers);
+    const _request = new RequestBuilder()
+      .setConfig({ ...resolvedConfig, headers: resolvedHeaders })
+      .setBaseUrl(resolvedBaseUrl)
+      .setMethod('GET')
+      .setPath('/api/public/v1/automations/')
+      .setRequestSchema(core.cast.identity<unknown>())
+      .addAuthHeaders(
+        await resolveAuthHeaders(
+          resolvedConfig,
+          async () =>
+            requireCredential(
+              await Supplier.get(resolvedConfig?.token),
+              "Please provide 'token' when initializing the client",
+            ),
+          'Bearer',
+        ),
+      )
+      .setRequestContentType(ContentType.Json)
+      .addResponse({
+        schema: paginatedPublicAutomationSummaryListResponse,
+        contentType: ContentType.Json,
+        status: 200,
+      })
+      .setDeclaredErrorStatuses([401, 403, 404, 406, 429])
+      .addQueryParam({
+        key: 'limit',
+        value: request.limit,
+      })
+      .addQueryParam({
+        key: 'offset',
+        value: request.offset,
+      })
+      .build();
+    return this.client.callWithRawResponse<TremiApi.PaginatedPublicAutomationSummaryList>(_request);
+  }
+
+  /**
+ * Create a draft from an automation configuration supplied as JSON.
+Minimum key scope is **Read/Run/Create**.
+ * @param {TremiApi.PublicAutomationCreate} request
+ * @param {AutomationsClient.RequestOptions} [requestOptions] - Request-specific configuration.
+ * @returns {HttpResponsePromise<TremiApi.PublicAutomationSummary>} - 
+ *
+ * @throws {@link TremiApi.BadRequestError}
+ * @throws {@link TremiApi.UnauthorizedError}
+ * @throws {@link TremiApi.ForbiddenError}
+ * @throws {@link TremiApi.NotFoundError}
+ * @throws {@link TremiApi.NotAcceptableError}
+ * @throws {@link TremiApi.ConflictError}
+ * @throws {@link TremiApi.UnsupportedMediaTypeError}
+ * @throws {@link TremiApi.TooManyRequestsError}
+ * @throws {@link TremiApi.ServiceUnavailableError}
+ * @throws {@link errors.TremiApiError}
+ * @throws {@link errors.TremiApiTimeoutError}
+ *
+ * @example
+ *     await client.automations.create({
+ *         name: "name",
+ *         status: "draft",
+ *         config: {
+ *             inputs: [{
+ *                 key: "key",
+ *                 label: "label",
+ *                 type: "string"
+ *             }],
+ *             trigger: {},
+ *             pursuit: {
+ *                 destinations: {},
+ *                 steps: [{}]
+ *             },
+ *             completion: {}
+ *         }
+ *     })
+ */
+  create(
+    request: TremiApi.PublicAutomationCreate,
+    requestOptions?: AutomationsClient.RequestOptions,
+  ): HttpResponsePromise<TremiApi.PublicAutomationSummary> {
+    return HttpResponsePromise.fromPromise(this.__create(request, requestOptions));
+  }
+  private async __create(
+    request: TremiApi.PublicAutomationCreate,
+    requestOptions?: AutomationsClient.RequestOptions,
+  ): Promise<WithRawResponse<TremiApi.PublicAutomationSummary>> {
+    const resolvedConfig = this.getResolvedConfig(this.createConfig, requestOptions);
+    const resolvedBaseUrl = await Supplier.get(
+      resolvedConfig.baseUrl ?? resolvedConfig.environment,
+    );
+    const resolvedHeaders = await resolveHeaders(resolvedConfig.headers);
+    const _request = new RequestBuilder()
+      .setConfig({ ...resolvedConfig, headers: resolvedHeaders })
+      .setBaseUrl(resolvedBaseUrl)
+      .setMethod('POST')
+      .setPath('/api/public/v1/automations/')
+      .setRequestSchema(publicAutomationCreateRequest)
+      .addAuthHeaders(
+        await resolveAuthHeaders(
+          resolvedConfig,
+          async () =>
+            requireCredential(
+              await Supplier.get(resolvedConfig?.token),
+              "Please provide 'token' when initializing the client",
+            ),
+          'Bearer',
+        ),
+      )
+      .setRequestContentType(ContentType.Json)
+      .addResponse({
+        schema: publicAutomationSummaryResponse,
+        contentType: ContentType.Json,
+        status: 201,
+      })
+      .addHeaderParam({ key: 'Content-Type', value: 'application/json' })
+      .addBody(request)
+      .build();
+    return this.client.callWithRawResponse<TremiApi.PublicAutomationSummary>(_request);
+  }
+
+  /**
+ * Retrieve or update one organization-owned Strategy.
+Minimum key scope is **Read**.
+ * @param {TremiApi.AutomationsRetrieveRequest} request
+ * @param {AutomationsClient.RequestOptions} [requestOptions] - Request-specific configuration.
+ * @returns {HttpResponsePromise<TremiApi.PublicAutomationDetail>} - 
+ *
+ * @throws {@link TremiApi.UnauthorizedError}
+ * @throws {@link TremiApi.NotFoundError}
+ * @throws {@link TremiApi.NotAcceptableError}
+ * @throws {@link TremiApi.TooManyRequestsError}
+ * @throws {@link errors.TremiApiError}
+ * @throws {@link errors.TremiApiTimeoutError}
+ *
+ * @example
+ *     await client.automations.retrieve({
+ *         automation_id: "automation_id"
+ *     })
+ */
+  retrieve(
+    request: TremiApi.AutomationsRetrieveRequest,
+    requestOptions?: AutomationsClient.RequestOptions,
+  ): HttpResponsePromise<TremiApi.PublicAutomationDetail> {
+    return HttpResponsePromise.fromPromise(this.__retrieve(request, requestOptions));
+  }
+  private async __retrieve(
+    request: TremiApi.AutomationsRetrieveRequest,
+    requestOptions?: AutomationsClient.RequestOptions,
+  ): Promise<WithRawResponse<TremiApi.PublicAutomationDetail>> {
+    const resolvedConfig = this.getResolvedConfig(this.retrieveConfig, requestOptions);
+    const resolvedBaseUrl = await Supplier.get(
+      resolvedConfig.baseUrl ?? resolvedConfig.environment,
+    );
+    const resolvedHeaders = await resolveHeaders(resolvedConfig.headers);
+    const _request = new RequestBuilder()
+      .setConfig({ ...resolvedConfig, headers: resolvedHeaders })
+      .setBaseUrl(resolvedBaseUrl)
+      .setMethod('GET')
+      .setPath('/api/public/v1/automations/{automation_id}/')
+      .setRequestSchema(core.cast.identity<unknown>())
+      .addAuthHeaders(
+        await resolveAuthHeaders(
+          resolvedConfig,
+          async () =>
+            requireCredential(
+              await Supplier.get(resolvedConfig?.token),
+              "Please provide 'token' when initializing the client",
+            ),
+          'Bearer',
+        ),
+      )
+      .setRequestContentType(ContentType.Json)
+      .addResponse({
+        schema: publicAutomationDetailResponse,
+        contentType: ContentType.Json,
+        status: 200,
+      })
+      .setDeclaredErrorStatuses([401, 404, 406, 429])
+      .addPathParam({
+        key: 'automation_id',
+        value: request.automation_id,
+      })
+      .build();
+    return this.client.callWithRawResponse<TremiApi.PublicAutomationDetail>(_request);
+  }
+
+  /**
+ * Retrieve or update one organization-owned Strategy.
+Minimum key scope is **Read/Run/Create**.
+ * @param {TremiApi.PatchedPublicAutomationMetadata} request
+ * @param {AutomationsClient.RequestOptions} [requestOptions] - Request-specific configuration.
+ * @returns {HttpResponsePromise<TremiApi.PublicAutomationMetadata>} - 
+ *
+ * @throws {@link TremiApi.BadRequestError}
+ * @throws {@link TremiApi.UnauthorizedError}
+ * @throws {@link TremiApi.ForbiddenError}
+ * @throws {@link TremiApi.NotFoundError}
+ * @throws {@link TremiApi.NotAcceptableError}
+ * @throws {@link TremiApi.UnsupportedMediaTypeError}
+ * @throws {@link TremiApi.TooManyRequestsError}
+ * @throws {@link errors.TremiApiError}
+ * @throws {@link errors.TremiApiTimeoutError}
+ *
+ * @example
+ *     await client.automations.partialUpdate({
+ *         automation_id: "automation_id"
+ *     })
+ */
+  partialUpdate(
+    request: TremiApi.PatchedPublicAutomationMetadata,
+    requestOptions?: AutomationsClient.RequestOptions,
+  ): HttpResponsePromise<TremiApi.PublicAutomationMetadata> {
+    return HttpResponsePromise.fromPromise(this.__partialUpdate(request, requestOptions));
+  }
+  private async __partialUpdate(
+    request: TremiApi.PatchedPublicAutomationMetadata,
+    requestOptions?: AutomationsClient.RequestOptions,
+  ): Promise<WithRawResponse<TremiApi.PublicAutomationMetadata>> {
+    const resolvedConfig = this.getResolvedConfig(this.partialUpdateConfig, requestOptions);
+    const resolvedBaseUrl = await Supplier.get(
+      resolvedConfig.baseUrl ?? resolvedConfig.environment,
+    );
+    const resolvedHeaders = await resolveHeaders(resolvedConfig.headers);
+    const _request = new RequestBuilder()
+      .setConfig({ ...resolvedConfig, headers: resolvedHeaders })
+      .setBaseUrl(resolvedBaseUrl)
+      .setMethod('PATCH')
+      .setPath('/api/public/v1/automations/{automation_id}/')
+      .setRequestSchema(patchedPublicAutomationMetadataRequest)
+      .addAuthHeaders(
+        await resolveAuthHeaders(
+          resolvedConfig,
+          async () =>
+            requireCredential(
+              await Supplier.get(resolvedConfig?.token),
+              "Please provide 'token' when initializing the client",
+            ),
+          'Bearer',
+        ),
+      )
+      .setRequestContentType(ContentType.Json)
+      .addResponse({
+        schema: publicAutomationMetadataResponse,
+        contentType: ContentType.Json,
+        status: 200,
+      })
+      .setDeclaredErrorStatuses([400, 401, 403, 404, 406, 415, 429])
+      .addPathParam({
+        key: 'automation_id',
+        value: request.automation_id,
+      })
+      .addHeaderParam({ key: 'Content-Type', value: 'application/json' })
+      .addBody({
+        id: request.id,
+        name: request.name,
+        description: request.description,
+        status: request.status,
+        version: request.version,
+      })
+      .build();
+    return this.client.callWithRawResponse<TremiApi.PublicAutomationMetadata>(_request);
+  }
+
+  /**
+ * Scope the workflow before calculating its activation confirmation.
+Minimum key scope is **Read/Run/Create**.
+ * @param {TremiApi.AutomationsActivationPreflightRetrieveRequest} request
+ * @param {AutomationsClient.RequestOptions} [requestOptions] - Request-specific configuration.
+ * @returns {HttpResponsePromise<TremiApi.StrategyActivationPreflight>} - 
+ *
+ * @throws {@link TremiApi.BadRequestError}
+ * @throws {@link TremiApi.UnauthorizedError}
+ * @throws {@link TremiApi.ForbiddenError}
+ * @throws {@link TremiApi.NotFoundError}
+ * @throws {@link TremiApi.NotAcceptableError}
+ * @throws {@link TremiApi.TooManyRequestsError}
+ * @throws {@link errors.TremiApiError}
+ * @throws {@link errors.TremiApiTimeoutError}
+ *
+ * @example
+ *     await client.automations.activationPreflightRetrieve({
+ *         automation_id: "automation_id"
+ *     })
+ */
+  activationPreflightRetrieve(
+    request: TremiApi.AutomationsActivationPreflightRetrieveRequest,
+    requestOptions?: AutomationsClient.RequestOptions,
+  ): HttpResponsePromise<TremiApi.StrategyActivationPreflight> {
+    return HttpResponsePromise.fromPromise(
+      this.__activationPreflightRetrieve(request, requestOptions),
+    );
+  }
+  private async __activationPreflightRetrieve(
+    request: TremiApi.AutomationsActivationPreflightRetrieveRequest,
+    requestOptions?: AutomationsClient.RequestOptions,
+  ): Promise<WithRawResponse<TremiApi.StrategyActivationPreflight>> {
+    const resolvedConfig = this.getResolvedConfig(
+      this.activationPreflightRetrieveConfig,
+      requestOptions,
+    );
+    const resolvedBaseUrl = await Supplier.get(
+      resolvedConfig.baseUrl ?? resolvedConfig.environment,
+    );
+    const resolvedHeaders = await resolveHeaders(resolvedConfig.headers);
+    const _request = new RequestBuilder()
+      .setConfig({ ...resolvedConfig, headers: resolvedHeaders })
+      .setBaseUrl(resolvedBaseUrl)
+      .setMethod('GET')
+      .setPath('/api/public/v1/automations/{automation_id}/activation-preflight/')
+      .setRequestSchema(core.cast.identity<unknown>())
+      .addAuthHeaders(
+        await resolveAuthHeaders(
+          resolvedConfig,
+          async () =>
+            requireCredential(
+              await Supplier.get(resolvedConfig?.token),
+              "Please provide 'token' when initializing the client",
+            ),
+          'Bearer',
+        ),
+      )
+      .setRequestContentType(ContentType.Json)
+      .addResponse({
+        schema: strategyActivationPreflightResponse,
+        contentType: ContentType.Json,
+        status: 200,
+      })
+      .setDeclaredErrorStatuses([400, 401, 403, 404, 406, 429])
+      .addPathParam({
+        key: 'automation_id',
+        value: request.automation_id,
+      })
+      .addQueryParam({
+        key: 'expected_draft_revision',
+        value: request.expected_draft_revision,
+      })
+      .build();
+    return this.client.callWithRawResponse<TremiApi.StrategyActivationPreflight>(_request);
+  }
+
+  /**
+ * Accept all selected rows together for one version of an enabled automation. Use the returned group ID and row-to-run mapping to inspect results. Top-level metadata belongs to the batch. Each row can save independent run metadata.
+Keep the same `Idempotency-Key` and batch data when retrying a submission. A newly accepted batch returns HTTP 201 with `Idempotent-Replay: false`. An exact retry returns the original group ID and row-to-run mapping with HTTP 200 and `Idempotent-Replay: true`. Reusing the key for a different batch returns HTTP 409.
+
+Minimum key scope is **Read/Run**.
+ * @param {TremiApi.AutomationsBulkRunsCreateRequest} request
+ * @param {AutomationsClient.RequestOptions} [requestOptions] - Request-specific configuration.
+ * @returns {HttpResponsePromise<TremiApi.PublicBulkRunResult>} - The batch receipt includes its group ID and row-to-run mapping. A replay returns the original receipt.
+ *
+ * @throws {@link TremiApi.BadRequestError}
+ * @throws {@link TremiApi.UnauthorizedError}
+ * @throws {@link TremiApi.ForbiddenError}
+ * @throws {@link TremiApi.NotFoundError}
+ * @throws {@link TremiApi.NotAcceptableError}
+ * @throws {@link TremiApi.ConflictError}
+ * @throws {@link TremiApi.UnsupportedMediaTypeError}
+ * @throws {@link TremiApi.TooManyRequestsError}
+ * @throws {@link errors.TremiApiError}
+ * @throws {@link errors.TremiApiTimeoutError}
+ *
+ * @example
+ *     await client.automations.bulkRunsCreate({
+ *         automation_id: "automation_id",
+ *         "Idempotency-Key": "Idempotency-Key",
+ *         body: {
+ *             timezone: "timezone",
+ *             spacing: {},
+ *             rows: [{
+ *                 row_id: "row_id",
+ *                 position: 1,
+ *                 inputs: {
+ *                     inputs: {}
+ *                 }
+ *             }],
+ *             automation_version: 1
+ *         }
+ *     })
+ */
+  bulkRunsCreate(
+    request: TremiApi.AutomationsBulkRunsCreateRequest,
+    requestOptions?: AutomationsClient.RequestOptions,
+  ): HttpResponsePromise<TremiApi.PublicBulkRunResult> {
+    return HttpResponsePromise.fromPromise(this.__bulkRunsCreate(request, requestOptions));
+  }
+  private async __bulkRunsCreate(
+    request: TremiApi.AutomationsBulkRunsCreateRequest,
+    requestOptions?: AutomationsClient.RequestOptions,
+  ): Promise<WithRawResponse<TremiApi.PublicBulkRunResult>> {
+    const resolvedConfig = this.getResolvedConfig(this.bulkRunsCreateConfig, requestOptions);
+    const resolvedBaseUrl = await Supplier.get(
+      resolvedConfig.baseUrl ?? resolvedConfig.environment,
+    );
+    const resolvedHeaders = await resolveHeaders(resolvedConfig.headers);
+    const _request = new RequestBuilder()
+      .setConfig({ ...resolvedConfig, headers: resolvedHeaders })
+      .setBaseUrl(resolvedBaseUrl)
+      .setMethod('POST')
+      .setPath('/api/public/v1/automations/{automation_id}/bulk-runs/')
+      .setRequestSchema(publicBulkRunRequestRequest)
+      .addAuthHeaders(
+        await resolveAuthHeaders(
+          resolvedConfig,
+          async () =>
+            requireCredential(
+              await Supplier.get(resolvedConfig?.token),
+              "Please provide 'token' when initializing the client",
+            ),
+          'Bearer',
+        ),
+      )
+      .setRequestContentType(ContentType.Json)
+      .addResponse({
+        schema: publicBulkRunResultResponse,
+        contentType: ContentType.Json,
+        status: 200,
+      })
+      .addResponse({
+        schema: publicBulkRunResultResponse,
+        contentType: ContentType.Json,
+        status: 201,
+      })
+      .setDeclaredErrorStatuses([400, 401, 403, 404, 406, 409, 415, 429])
+      .addPathParam({
+        key: 'automation_id',
+        value: request.automation_id,
+      })
+      .addHeaderParam({
+        key: 'Idempotency-Key',
+        value: request['Idempotency-Key'],
+      })
+      .addHeaderParam({ key: 'Content-Type', value: 'application/json' })
+      .addBody(request.body)
+      .build();
+    return this.client.callWithRawResponse<TremiApi.PublicBulkRunResult>(_request);
+  }
+
+  /**
+ * Preview selected rows, row errors, and effective schedules before submission.
+Minimum key scope is **Read/Run**.
+ * @param {TremiApi.AutomationsBulkRunsValidateCreateRequest} request
+ * @param {AutomationsClient.RequestOptions} [requestOptions] - Request-specific configuration.
+ * @returns {HttpResponsePromise<TremiApi.PublicBulkRunPreview>} - 
+ *
+ * @throws {@link TremiApi.BadRequestError}
+ * @throws {@link TremiApi.UnauthorizedError}
+ * @throws {@link TremiApi.ForbiddenError}
+ * @throws {@link TremiApi.NotFoundError}
+ * @throws {@link TremiApi.NotAcceptableError}
+ * @throws {@link TremiApi.UnsupportedMediaTypeError}
+ * @throws {@link TremiApi.TooManyRequestsError}
+ * @throws {@link errors.TremiApiError}
+ * @throws {@link errors.TremiApiTimeoutError}
+ *
+ * @example
+ *     await client.automations.bulkRunsValidateCreate({
+ *         automation_id: "automation_id",
+ *         body: {
+ *             timezone: "timezone",
+ *             spacing: {},
+ *             rows: [{
+ *                 row_id: "row_id",
+ *                 position: 1,
+ *                 inputs: {
+ *                     inputs: {}
+ *                 }
+ *             }],
+ *             automation_version: 1
+ *         }
+ *     })
+ */
+  bulkRunsValidateCreate(
+    request: TremiApi.AutomationsBulkRunsValidateCreateRequest,
+    requestOptions?: AutomationsClient.RequestOptions,
+  ): HttpResponsePromise<TremiApi.PublicBulkRunPreview> {
+    return HttpResponsePromise.fromPromise(this.__bulkRunsValidateCreate(request, requestOptions));
+  }
+  private async __bulkRunsValidateCreate(
+    request: TremiApi.AutomationsBulkRunsValidateCreateRequest,
+    requestOptions?: AutomationsClient.RequestOptions,
+  ): Promise<WithRawResponse<TremiApi.PublicBulkRunPreview>> {
+    const resolvedConfig = this.getResolvedConfig(
+      this.bulkRunsValidateCreateConfig,
+      requestOptions,
+    );
+    const resolvedBaseUrl = await Supplier.get(
+      resolvedConfig.baseUrl ?? resolvedConfig.environment,
+    );
+    const resolvedHeaders = await resolveHeaders(resolvedConfig.headers);
+    const _request = new RequestBuilder()
+      .setConfig({ ...resolvedConfig, headers: resolvedHeaders })
+      .setBaseUrl(resolvedBaseUrl)
+      .setMethod('POST')
+      .setPath('/api/public/v1/automations/{automation_id}/bulk-runs/validate/')
+      .setRequestSchema(publicBulkRunRequestRequest)
+      .addAuthHeaders(
+        await resolveAuthHeaders(
+          resolvedConfig,
+          async () =>
+            requireCredential(
+              await Supplier.get(resolvedConfig?.token),
+              "Please provide 'token' when initializing the client",
+            ),
+          'Bearer',
+        ),
+      )
+      .setRequestContentType(ContentType.Json)
+      .addResponse({
+        schema: publicBulkRunPreviewResponse,
+        contentType: ContentType.Json,
+        status: 200,
+      })
+      .setDeclaredErrorStatuses([400, 401, 403, 404, 406, 415, 429])
+      .addPathParam({
+        key: 'automation_id',
+        value: request.automation_id,
+      })
+      .addHeaderParam({ key: 'Content-Type', value: 'application/json' })
+      .addBody(request.body)
+      .build();
+    return this.client.callWithRawResponse<TremiApi.PublicBulkRunPreview>(_request);
+  }
+
+  /**
+ * Read published and draft views; secrets remain write-only.
+Minimum key scope is **Read/Run/Create**.
+ * @param {TremiApi.AutomationsConfigurationRetrieveRequest} request
+ * @param {AutomationsClient.RequestOptions} [requestOptions] - Request-specific configuration.
+ * @returns {HttpResponsePromise<TremiApi.StrategyConfigurationState>} - 
+ *
+ * @throws {@link TremiApi.UnauthorizedError}
+ * @throws {@link TremiApi.ForbiddenError}
+ * @throws {@link TremiApi.NotFoundError}
+ * @throws {@link TremiApi.NotAcceptableError}
+ * @throws {@link TremiApi.TooManyRequestsError}
+ * @throws {@link errors.TremiApiError}
+ * @throws {@link errors.TremiApiTimeoutError}
+ *
+ * @example
+ *     await client.automations.configurationRetrieve({
+ *         automation_id: "automation_id"
+ *     })
+ */
+  configurationRetrieve(
+    request: TremiApi.AutomationsConfigurationRetrieveRequest,
+    requestOptions?: AutomationsClient.RequestOptions,
+  ): HttpResponsePromise<TremiApi.StrategyConfigurationState> {
+    return HttpResponsePromise.fromPromise(this.__configurationRetrieve(request, requestOptions));
+  }
+  private async __configurationRetrieve(
+    request: TremiApi.AutomationsConfigurationRetrieveRequest,
+    requestOptions?: AutomationsClient.RequestOptions,
+  ): Promise<WithRawResponse<TremiApi.StrategyConfigurationState>> {
+    const resolvedConfig = this.getResolvedConfig(this.configurationRetrieveConfig, requestOptions);
+    const resolvedBaseUrl = await Supplier.get(
+      resolvedConfig.baseUrl ?? resolvedConfig.environment,
+    );
+    const resolvedHeaders = await resolveHeaders(resolvedConfig.headers);
+    const _request = new RequestBuilder()
+      .setConfig({ ...resolvedConfig, headers: resolvedHeaders })
+      .setBaseUrl(resolvedBaseUrl)
+      .setMethod('GET')
+      .setPath('/api/public/v1/automations/{automation_id}/configuration/')
+      .setRequestSchema(core.cast.identity<unknown>())
+      .addAuthHeaders(
+        await resolveAuthHeaders(
+          resolvedConfig,
+          async () =>
+            requireCredential(
+              await Supplier.get(resolvedConfig?.token),
+              "Please provide 'token' when initializing the client",
+            ),
+          'Bearer',
+        ),
+      )
+      .setRequestContentType(ContentType.Json)
+      .addResponse({
+        schema: strategyConfigurationStateResponse,
+        contentType: ContentType.Json,
+        status: 200,
+      })
+      .setDeclaredErrorStatuses([401, 403, 404, 406, 429])
+      .addPathParam({
+        key: 'automation_id',
+        value: request.automation_id,
+      })
+      .build();
+    return this.client.callWithRawResponse<TremiApi.StrategyConfigurationState>(_request);
+  }
+
+  /**
+ * Save a shared draft after checking its optimistic authoring token.
+Minimum key scope is **Read/Run/Create**.
+ * @param {TremiApi.StrategyConfigurationSaveRequest} request
+ * @param {AutomationsClient.RequestOptions} [requestOptions] - Request-specific configuration.
+ * @returns {HttpResponsePromise<TremiApi.StrategyConfigurationState>} - 
+ *
+ * @throws {@link TremiApi.BadRequestError}
+ * @throws {@link TremiApi.UnauthorizedError}
+ * @throws {@link TremiApi.ForbiddenError}
+ * @throws {@link TremiApi.NotFoundError}
+ * @throws {@link TremiApi.NotAcceptableError}
+ * @throws {@link TremiApi.ConflictError}
+ * @throws {@link TremiApi.UnsupportedMediaTypeError}
+ * @throws {@link TremiApi.TooManyRequestsError}
+ * @throws {@link errors.TremiApiError}
+ * @throws {@link errors.TremiApiTimeoutError}
+ *
+ * @example
+ *     await client.automations.configurationUpdate({
+ *         automation_id: "automation_id",
+ *         expected_draft_revision: 1,
+ *         configuration: {
+ *             config: {
+ *                 inputs: [{
+ *                     key: "key",
+ *                     label: "label",
+ *                     type: "string"
+ *                 }],
+ *                 trigger: {},
+ *                 pursuit: {
+ *                     destinations: {},
+ *                     steps: [{}]
+ *                 },
+ *                 completion: {}
+ *             }
+ *         }
+ *     })
+ */
+  configurationUpdate(
+    request: TremiApi.StrategyConfigurationSaveRequest,
+    requestOptions?: AutomationsClient.RequestOptions,
+  ): HttpResponsePromise<TremiApi.StrategyConfigurationState> {
+    return HttpResponsePromise.fromPromise(this.__configurationUpdate(request, requestOptions));
+  }
+  private async __configurationUpdate(
+    request: TremiApi.StrategyConfigurationSaveRequest,
+    requestOptions?: AutomationsClient.RequestOptions,
+  ): Promise<WithRawResponse<TremiApi.StrategyConfigurationState>> {
+    const resolvedConfig = this.getResolvedConfig(this.configurationUpdateConfig, requestOptions);
+    const resolvedBaseUrl = await Supplier.get(
+      resolvedConfig.baseUrl ?? resolvedConfig.environment,
+    );
+    const resolvedHeaders = await resolveHeaders(resolvedConfig.headers);
+    const _request = new RequestBuilder()
+      .setConfig({ ...resolvedConfig, headers: resolvedHeaders })
+      .setBaseUrl(resolvedBaseUrl)
+      .setMethod('PUT')
+      .setPath('/api/public/v1/automations/{automation_id}/configuration/')
+      .setRequestSchema(strategyConfigurationSaveRequestRequest)
+      .addAuthHeaders(
+        await resolveAuthHeaders(
+          resolvedConfig,
+          async () =>
+            requireCredential(
+              await Supplier.get(resolvedConfig?.token),
+              "Please provide 'token' when initializing the client",
+            ),
+          'Bearer',
+        ),
+      )
+      .setRequestContentType(ContentType.Json)
+      .addResponse({
+        schema: strategyConfigurationStateResponse,
+        contentType: ContentType.Json,
+        status: 200,
+      })
+      .setDeclaredErrorStatuses([400, 401, 403, 404, 406, 409, 415, 429])
+      .addPathParam({
+        key: 'automation_id',
+        value: request.automation_id,
+      })
+      .addHeaderParam({ key: 'Content-Type', value: 'application/json' })
+      .addBody({
+        expected_draft_revision: request.expected_draft_revision,
+        configuration: request.configuration,
+      })
+      .build();
+    return this.client.callWithRawResponse<TremiApi.StrategyConfigurationState>(_request);
+  }
+
+  /**
+ * Return named publication blockers for the draft the user reviewed.
+Minimum key scope is **Read/Run/Create**.
+ * @param {TremiApi.ConfigurationDraftToken} request
+ * @param {AutomationsClient.RequestOptions} [requestOptions] - Request-specific configuration.
+ * @returns {HttpResponsePromise<TremiApi.ConfigurationPreflight>} - 
+ *
+ * @throws {@link TremiApi.BadRequestError}
+ * @throws {@link TremiApi.UnauthorizedError}
+ * @throws {@link TremiApi.ForbiddenError}
+ * @throws {@link TremiApi.NotFoundError}
+ * @throws {@link TremiApi.NotAcceptableError}
+ * @throws {@link TremiApi.UnsupportedMediaTypeError}
+ * @throws {@link TremiApi.TooManyRequestsError}
+ * @throws {@link errors.TremiApiError}
+ * @throws {@link errors.TremiApiTimeoutError}
+ *
+ * @example
+ *     await client.automations.configurationPreflightCreate({
+ *         automation_id: "automation_id",
+ *         expected_draft_revision: 1
+ *     })
+ */
+  configurationPreflightCreate(
+    request: TremiApi.ConfigurationDraftToken,
+    requestOptions?: AutomationsClient.RequestOptions,
+  ): HttpResponsePromise<TremiApi.ConfigurationPreflight> {
+    return HttpResponsePromise.fromPromise(
+      this.__configurationPreflightCreate(request, requestOptions),
+    );
+  }
+  private async __configurationPreflightCreate(
+    request: TremiApi.ConfigurationDraftToken,
+    requestOptions?: AutomationsClient.RequestOptions,
+  ): Promise<WithRawResponse<TremiApi.ConfigurationPreflight>> {
+    const resolvedConfig = this.getResolvedConfig(
+      this.configurationPreflightCreateConfig,
+      requestOptions,
+    );
+    const resolvedBaseUrl = await Supplier.get(
+      resolvedConfig.baseUrl ?? resolvedConfig.environment,
+    );
+    const resolvedHeaders = await resolveHeaders(resolvedConfig.headers);
+    const _request = new RequestBuilder()
+      .setConfig({ ...resolvedConfig, headers: resolvedHeaders })
+      .setBaseUrl(resolvedBaseUrl)
+      .setMethod('POST')
+      .setPath('/api/public/v1/automations/{automation_id}/configuration/preflight/')
+      .setRequestSchema(configurationDraftTokenRequest)
+      .addAuthHeaders(
+        await resolveAuthHeaders(
+          resolvedConfig,
+          async () =>
+            requireCredential(
+              await Supplier.get(resolvedConfig?.token),
+              "Please provide 'token' when initializing the client",
+            ),
+          'Bearer',
+        ),
+      )
+      .setRequestContentType(ContentType.Json)
+      .addResponse({
+        schema: configurationPreflightResponse,
+        contentType: ContentType.Json,
+        status: 200,
+      })
+      .setDeclaredErrorStatuses([400, 401, 403, 404, 406, 415, 429])
+      .addPathParam({
+        key: 'automation_id',
+        value: request.automation_id,
+      })
+      .addHeaderParam({ key: 'Content-Type', value: 'application/json' })
+      .addBody({ expected_draft_revision: request.expected_draft_revision })
+      .build();
+    return this.client.callWithRawResponse<TremiApi.ConfigurationPreflight>(_request);
+  }
+
+  /**
+ * Publish the reviewed draft and optionally enable the automation.
+Minimum key scope is **Read/Run/Create**.
+ * @param {TremiApi.ConfigurationPublicationRequest} request
+ * @param {AutomationsClient.RequestOptions} [requestOptions] - Request-specific configuration.
+ * @returns {HttpResponsePromise<TremiApi.StrategyConfigurationState>} - 
+ *
+ * @throws {@link TremiApi.BadRequestError}
+ * @throws {@link TremiApi.UnauthorizedError}
+ * @throws {@link TremiApi.ForbiddenError}
+ * @throws {@link TremiApi.NotFoundError}
+ * @throws {@link TremiApi.NotAcceptableError}
+ * @throws {@link TremiApi.UnsupportedMediaTypeError}
+ * @throws {@link TremiApi.TooManyRequestsError}
+ * @throws {@link errors.TremiApiError}
+ * @throws {@link errors.TremiApiTimeoutError}
+ *
+ * @example
+ *     await client.automations.configurationPublishCreate({
+ *         automation_id: "automation_id",
+ *         expected_draft_revision: 1,
+ *         idempotency_key: "idempotency_key"
+ *     })
+ */
+  configurationPublishCreate(
+    request: TremiApi.ConfigurationPublicationRequest,
+    requestOptions?: AutomationsClient.RequestOptions,
+  ): HttpResponsePromise<TremiApi.StrategyConfigurationState> {
+    return HttpResponsePromise.fromPromise(
+      this.__configurationPublishCreate(request, requestOptions),
+    );
+  }
+  private async __configurationPublishCreate(
+    request: TremiApi.ConfigurationPublicationRequest,
+    requestOptions?: AutomationsClient.RequestOptions,
+  ): Promise<WithRawResponse<TremiApi.StrategyConfigurationState>> {
+    const resolvedConfig = this.getResolvedConfig(
+      this.configurationPublishCreateConfig,
+      requestOptions,
+    );
+    const resolvedBaseUrl = await Supplier.get(
+      resolvedConfig.baseUrl ?? resolvedConfig.environment,
+    );
+    const resolvedHeaders = await resolveHeaders(resolvedConfig.headers);
+    const _request = new RequestBuilder()
+      .setConfig({ ...resolvedConfig, headers: resolvedHeaders })
+      .setBaseUrl(resolvedBaseUrl)
+      .setMethod('POST')
+      .setPath('/api/public/v1/automations/{automation_id}/configuration/publish/')
+      .setRequestSchema(configurationPublicationRequestRequest)
+      .addAuthHeaders(
+        await resolveAuthHeaders(
+          resolvedConfig,
+          async () =>
+            requireCredential(
+              await Supplier.get(resolvedConfig?.token),
+              "Please provide 'token' when initializing the client",
+            ),
+          'Bearer',
+        ),
+      )
+      .setRequestContentType(ContentType.Json)
+      .addResponse({
+        schema: strategyConfigurationStateResponse,
+        contentType: ContentType.Json,
+        status: 200,
+      })
+      .setDeclaredErrorStatuses([400, 401, 403, 404, 406, 415, 429])
+      .addPathParam({
+        key: 'automation_id',
+        value: request.automation_id,
+      })
+      .addHeaderParam({ key: 'Content-Type', value: 'application/json' })
+      .addBody({
+        expected_draft_revision: request.expected_draft_revision,
+        idempotency_key: request.idempotency_key,
+        activate: request.activate,
+        dependency_versions: request.dependency_versions,
+      })
+      .build();
+    return this.client.callWithRawResponse<TremiApi.StrategyConfigurationState>(_request);
+  }
+
+  /**
+ * Retrieve the exact published configuration of this automation in your organization. Published versions remain available after later edits or disabling.
+Minimum key scope is **Read/Run/Create**.
+ * @param {TremiApi.AutomationsConfigurationVersionsRetrieveRequest} request
+ * @param {AutomationsClient.RequestOptions} [requestOptions] - Request-specific configuration.
+ * @returns {HttpResponsePromise<TremiApi.StrategyConfigurationVersion>} - 
+ *
+ * @throws {@link TremiApi.UnauthorizedError}
+ * @throws {@link TremiApi.ForbiddenError}
+ * @throws {@link TremiApi.NotFoundError}
+ * @throws {@link TremiApi.NotAcceptableError}
+ * @throws {@link TremiApi.TooManyRequestsError}
+ * @throws {@link errors.TremiApiError}
+ * @throws {@link errors.TremiApiTimeoutError}
+ *
+ * @example
+ *     await client.automations.configurationVersionsRetrieve({
+ *         automation_id: "automation_id",
+ *         version: 1
+ *     })
+ */
+  configurationVersionsRetrieve(
+    request: TremiApi.AutomationsConfigurationVersionsRetrieveRequest,
+    requestOptions?: AutomationsClient.RequestOptions,
+  ): HttpResponsePromise<TremiApi.StrategyConfigurationVersion> {
+    return HttpResponsePromise.fromPromise(
+      this.__configurationVersionsRetrieve(request, requestOptions),
+    );
+  }
+  private async __configurationVersionsRetrieve(
+    request: TremiApi.AutomationsConfigurationVersionsRetrieveRequest,
+    requestOptions?: AutomationsClient.RequestOptions,
+  ): Promise<WithRawResponse<TremiApi.StrategyConfigurationVersion>> {
+    const resolvedConfig = this.getResolvedConfig(
+      this.configurationVersionsRetrieveConfig,
+      requestOptions,
+    );
+    const resolvedBaseUrl = await Supplier.get(
+      resolvedConfig.baseUrl ?? resolvedConfig.environment,
+    );
+    const resolvedHeaders = await resolveHeaders(resolvedConfig.headers);
+    const _request = new RequestBuilder()
+      .setConfig({ ...resolvedConfig, headers: resolvedHeaders })
+      .setBaseUrl(resolvedBaseUrl)
+      .setMethod('GET')
+      .setPath('/api/public/v1/automations/{automation_id}/configuration/versions/{version}/')
+      .setRequestSchema(core.cast.identity<unknown>())
+      .addAuthHeaders(
+        await resolveAuthHeaders(
+          resolvedConfig,
+          async () =>
+            requireCredential(
+              await Supplier.get(resolvedConfig?.token),
+              "Please provide 'token' when initializing the client",
+            ),
+          'Bearer',
+        ),
+      )
+      .setRequestContentType(ContentType.Json)
+      .addResponse({
+        schema: strategyConfigurationVersionResponse,
+        contentType: ContentType.Json,
+        status: 200,
+      })
+      .setDeclaredErrorStatuses([401, 403, 404, 406, 429])
+      .addPathParam({
+        key: 'automation_id',
+        value: request.automation_id,
+      })
+      .addPathParam({
+        key: 'version',
+        value: request.version,
+      })
+      .build();
+    return this.client.callWithRawResponse<TremiApi.StrategyConfigurationVersion>(_request);
+  }
+
+  /**
+ * Apply a transition and return the updated safe Strategy view.
+Minimum key scope is **Read/Run/Create**.
+ * @param {TremiApi.AutomationsDisableCreateRequest} request
+ * @param {AutomationsClient.RequestOptions} [requestOptions] - Request-specific configuration.
+ * @returns {HttpResponsePromise<TremiApi.PublicAutomationDetail>} - 
+ *
+ * @throws {@link TremiApi.BadRequestError}
+ * @throws {@link TremiApi.UnauthorizedError}
+ * @throws {@link TremiApi.ForbiddenError}
+ * @throws {@link TremiApi.NotFoundError}
+ * @throws {@link TremiApi.NotAcceptableError}
+ * @throws {@link TremiApi.TooManyRequestsError}
+ * @throws {@link errors.TremiApiError}
+ * @throws {@link errors.TremiApiTimeoutError}
+ *
+ * @example
+ *     await client.automations.disableCreate({
+ *         automation_id: "automation_id"
+ *     })
+ */
+  disableCreate(
+    request: TremiApi.AutomationsDisableCreateRequest,
+    requestOptions?: AutomationsClient.RequestOptions,
+  ): HttpResponsePromise<TremiApi.PublicAutomationDetail> {
+    return HttpResponsePromise.fromPromise(this.__disableCreate(request, requestOptions));
+  }
+  private async __disableCreate(
+    request: TremiApi.AutomationsDisableCreateRequest,
+    requestOptions?: AutomationsClient.RequestOptions,
+  ): Promise<WithRawResponse<TremiApi.PublicAutomationDetail>> {
+    const resolvedConfig = this.getResolvedConfig(this.disableCreateConfig, requestOptions);
+    const resolvedBaseUrl = await Supplier.get(
+      resolvedConfig.baseUrl ?? resolvedConfig.environment,
+    );
+    const resolvedHeaders = await resolveHeaders(resolvedConfig.headers);
+    const _request = new RequestBuilder()
+      .setConfig({ ...resolvedConfig, headers: resolvedHeaders })
+      .setBaseUrl(resolvedBaseUrl)
+      .setMethod('POST')
+      .setPath('/api/public/v1/automations/{automation_id}/disable/')
+      .setRequestSchema(core.cast.identity<unknown>())
+      .addAuthHeaders(
+        await resolveAuthHeaders(
+          resolvedConfig,
+          async () =>
+            requireCredential(
+              await Supplier.get(resolvedConfig?.token),
+              "Please provide 'token' when initializing the client",
+            ),
+          'Bearer',
+        ),
+      )
+      .setRequestContentType(ContentType.Json)
+      .addResponse({
+        schema: publicAutomationDetailResponse,
+        contentType: ContentType.Json,
+        status: 200,
+      })
+      .setDeclaredErrorStatuses([400, 401, 403, 404, 406, 429])
+      .addPathParam({
+        key: 'automation_id',
+        value: request.automation_id,
+      })
+      .build();
+    return this.client.callWithRawResponse<TremiApi.PublicAutomationDetail>(_request);
+  }
+
+  /**
+ * Activate only the saved workflow version the user reviewed.
+Minimum key scope is **Read/Run/Create**.
+ * @param {TremiApi.StrategyActivationRequest} request
+ * @param {AutomationsClient.RequestOptions} [requestOptions] - Request-specific configuration.
+ * @returns {HttpResponsePromise<TremiApi.PublicAutomationDetail>} - 
+ *
+ * @throws {@link TremiApi.BadRequestError}
+ * @throws {@link TremiApi.UnauthorizedError}
+ * @throws {@link TremiApi.ForbiddenError}
+ * @throws {@link TremiApi.NotFoundError}
+ * @throws {@link TremiApi.NotAcceptableError}
+ * @throws {@link TremiApi.UnsupportedMediaTypeError}
+ * @throws {@link TremiApi.TooManyRequestsError}
+ * @throws {@link errors.TremiApiError}
+ * @throws {@link errors.TremiApiTimeoutError}
+ *
+ * @example
+ *     await client.automations.enableCreate({
+ *         automation_id: "automation_id"
+ *     })
+ */
+  enableCreate(
+    request: TremiApi.StrategyActivationRequest,
+    requestOptions?: AutomationsClient.RequestOptions,
+  ): HttpResponsePromise<TremiApi.PublicAutomationDetail> {
+    return HttpResponsePromise.fromPromise(this.__enableCreate(request, requestOptions));
+  }
+  private async __enableCreate(
+    request: TremiApi.StrategyActivationRequest,
+    requestOptions?: AutomationsClient.RequestOptions,
+  ): Promise<WithRawResponse<TremiApi.PublicAutomationDetail>> {
+    const resolvedConfig = this.getResolvedConfig(this.enableCreateConfig, requestOptions);
+    const resolvedBaseUrl = await Supplier.get(
+      resolvedConfig.baseUrl ?? resolvedConfig.environment,
+    );
+    const resolvedHeaders = await resolveHeaders(resolvedConfig.headers);
+    const _request = new RequestBuilder()
+      .setConfig({ ...resolvedConfig, headers: resolvedHeaders })
+      .setBaseUrl(resolvedBaseUrl)
+      .setMethod('POST')
+      .setPath('/api/public/v1/automations/{automation_id}/enable/')
+      .setRequestSchema(strategyActivationRequestRequest)
+      .addAuthHeaders(
+        await resolveAuthHeaders(
+          resolvedConfig,
+          async () =>
+            requireCredential(
+              await Supplier.get(resolvedConfig?.token),
+              "Please provide 'token' when initializing the client",
+            ),
+          'Bearer',
+        ),
+      )
+      .setRequestContentType(ContentType.Json)
+      .addResponse({
+        schema: publicAutomationDetailResponse,
+        contentType: ContentType.Json,
+        status: 200,
+      })
+      .setDeclaredErrorStatuses([400, 401, 403, 404, 406, 415, 429])
+      .addPathParam({
+        key: 'automation_id',
+        value: request.automation_id,
+      })
+      .addHeaderParam({ key: 'Content-Type', value: 'application/json' })
+      .addBody({
+        expected_version: request.expected_version,
+        dependency_versions: request.dependency_versions,
+      })
+      .build();
+    return this.client.callWithRawResponse<TremiApi.PublicAutomationDetail>(_request);
+  }
+
+  /**
+ * Start or schedule a run of an enabled automation. Supply inputs as a JSON object keyed by the automation's input names. Optional metadata saves string pairs with the run for matching in later reads.
+Keep the same `Idempotency-Key`, inputs, scheduled time, and metadata when retrying a submission. A newly accepted run returns HTTP 201 with `Idempotent-Replay: false`. An exact retry returns the original run receipt with HTTP 200 and `Idempotent-Replay: true`. Reusing the key for a different run request returns HTTP 409.
+
+Minimum key scope is **Read/Run**.
+ * @param {TremiApi.PublicAutomationRunRequest} request
+ * @param {AutomationsClient.RequestOptions} [requestOptions] - Request-specific configuration.
+ * @returns {HttpResponsePromise<TremiApi.PublicAutomationRunReceipt>} - The automation run receipt. A replay returns the original receipt.
+ *
+ * @throws {@link TremiApi.BadRequestError}
+ * @throws {@link TremiApi.UnauthorizedError}
+ * @throws {@link TremiApi.ForbiddenError}
+ * @throws {@link TremiApi.NotFoundError}
+ * @throws {@link TremiApi.NotAcceptableError}
+ * @throws {@link TremiApi.ConflictError}
+ * @throws {@link TremiApi.UnsupportedMediaTypeError}
+ * @throws {@link TremiApi.TooManyRequestsError}
+ * @throws {@link errors.TremiApiError}
+ * @throws {@link errors.TremiApiTimeoutError}
+ *
+ * @example
+ *     await client.automations.runsCreate({
+ *         automation_id: "automation_id",
+ *         "Idempotency-Key": "Idempotency-Key",
+ *         inputs: {
+ *             inputs: {}
+ *         }
+ *     })
+ */
+  runsCreate(
+    request: TremiApi.PublicAutomationRunRequest,
+    requestOptions?: AutomationsClient.RequestOptions,
+  ): HttpResponsePromise<TremiApi.PublicAutomationRunReceipt> {
+    return HttpResponsePromise.fromPromise(this.__runsCreate(request, requestOptions));
+  }
+  private async __runsCreate(
+    request: TremiApi.PublicAutomationRunRequest,
+    requestOptions?: AutomationsClient.RequestOptions,
+  ): Promise<WithRawResponse<TremiApi.PublicAutomationRunReceipt>> {
+    const resolvedConfig = this.getResolvedConfig(this.runsCreateConfig, requestOptions);
+    const resolvedBaseUrl = await Supplier.get(
+      resolvedConfig.baseUrl ?? resolvedConfig.environment,
+    );
+    const resolvedHeaders = await resolveHeaders(resolvedConfig.headers);
+    const _request = new RequestBuilder()
+      .setConfig({ ...resolvedConfig, headers: resolvedHeaders })
+      .setBaseUrl(resolvedBaseUrl)
+      .setMethod('POST')
+      .setPath('/api/public/v1/automations/{automation_id}/runs/')
+      .setRequestSchema(publicAutomationRunRequestRequest)
+      .addAuthHeaders(
+        await resolveAuthHeaders(
+          resolvedConfig,
+          async () =>
+            requireCredential(
+              await Supplier.get(resolvedConfig?.token),
+              "Please provide 'token' when initializing the client",
+            ),
+          'Bearer',
+        ),
+      )
+      .setRequestContentType(ContentType.Json)
+      .addResponse({
+        schema: publicAutomationRunReceiptResponse,
+        contentType: ContentType.Json,
+        status: 200,
+      })
+      .addResponse({
+        schema: publicAutomationRunReceiptResponse,
+        contentType: ContentType.Json,
+        status: 201,
+      })
+      .setDeclaredErrorStatuses([400, 401, 403, 404, 406, 409, 415, 429])
+      .addPathParam({
+        key: 'automation_id',
+        value: request.automation_id,
+      })
+      .addHeaderParam({
+        key: 'Idempotency-Key',
+        value: request['Idempotency-Key'],
+      })
+      .addHeaderParam({ key: 'Content-Type', value: 'application/json' })
+      .addBody({
+        inputs: request.inputs,
+        metadata: request.metadata,
+        scheduled_at: request.scheduled_at,
+      })
+      .build();
+    return this.client.callWithRawResponse<TremiApi.PublicAutomationRunReceipt>(_request);
+  }
+
+  /**
+ * Use the same scoped choices as recipe preparation for copied definitions.
+Minimum key scope is **Read/Run/Create**.
+ * @param {TremiApi.DraftSetupOptions} request
+ * @param {AutomationsClient.RequestOptions} [requestOptions] - Request-specific configuration.
+ * @returns {HttpResponsePromise<TremiApi.RecipeSlotOption[]>} - 
+ *
+ * @throws {@link TremiApi.BadRequestError}
+ * @throws {@link TremiApi.UnauthorizedError}
+ * @throws {@link TremiApi.ForbiddenError}
+ * @throws {@link TremiApi.NotFoundError}
+ * @throws {@link TremiApi.NotAcceptableError}
+ * @throws {@link TremiApi.UnsupportedMediaTypeError}
+ * @throws {@link TremiApi.TooManyRequestsError}
+ * @throws {@link TremiApi.ServiceUnavailableError}
+ * @throws {@link errors.TremiApiError}
+ * @throws {@link errors.TremiApiTimeoutError}
+ *
+ * @example
+ *     await client.automations.setupOptionsCreate({
+ *         slot: {
+ *             key: "key",
+ *             label: "label",
+ *             kind: "connection"
+ *         }
+ *     })
+ */
+  setupOptionsCreate(
+    request: TremiApi.DraftSetupOptions,
+    requestOptions?: AutomationsClient.RequestOptions,
+  ): HttpResponsePromise<TremiApi.RecipeSlotOption[]> {
+    return HttpResponsePromise.fromPromise(this.__setupOptionsCreate(request, requestOptions));
+  }
+  private async __setupOptionsCreate(
+    request: TremiApi.DraftSetupOptions,
+    requestOptions?: AutomationsClient.RequestOptions,
+  ): Promise<WithRawResponse<TremiApi.RecipeSlotOption[]>> {
+    const resolvedConfig = this.getResolvedConfig(this.setupOptionsCreateConfig, requestOptions);
+    const resolvedBaseUrl = await Supplier.get(
+      resolvedConfig.baseUrl ?? resolvedConfig.environment,
+    );
+    const resolvedHeaders = await resolveHeaders(resolvedConfig.headers);
+    const _request = new RequestBuilder()
+      .setConfig({ ...resolvedConfig, headers: resolvedHeaders })
+      .setBaseUrl(resolvedBaseUrl)
+      .setMethod('POST')
+      .setPath('/api/public/v1/automations/setup-options/')
+      .setRequestSchema(draftSetupOptionsRequest)
+      .addAuthHeaders(
+        await resolveAuthHeaders(
+          resolvedConfig,
+          async () =>
+            requireCredential(
+              await Supplier.get(resolvedConfig?.token),
+              "Please provide 'token' when initializing the client",
+            ),
+          'Bearer',
+        ),
+      )
+      .setRequestContentType(ContentType.Json)
+      .addResponse({
+        schema: core.cast.list(recipeSlotOptionResponse),
+        contentType: ContentType.Json,
+        status: 200,
+      })
+      .setDeclaredErrorStatuses([400, 401, 403, 404, 406, 415, 429, 503])
+      .addHeaderParam({ key: 'Content-Type', value: 'application/json' })
+      .addBody(request)
+      .build();
+    return this.client.callWithRawResponse<TremiApi.RecipeSlotOption[]>(_request);
+  }
+
+  /**
+ * Return canonical config or a structured HTTP 400 validation response.
+Minimum key scope is **Read/Run/Create**.
+ * @param {TremiApi.StrategyValidationRequest} request
+ * @param {AutomationsClient.RequestOptions} [requestOptions] - Request-specific configuration.
+ * @returns {HttpResponsePromise<TremiApi.StrategyValidationResponse>} - 
+ *
+ * @throws {@link TremiApi.BadRequestError}
+ * @throws {@link TremiApi.UnauthorizedError}
+ * @throws {@link TremiApi.ForbiddenError}
+ * @throws {@link TremiApi.NotFoundError}
+ * @throws {@link TremiApi.NotAcceptableError}
+ * @throws {@link TremiApi.UnsupportedMediaTypeError}
+ * @throws {@link TremiApi.TooManyRequestsError}
+ * @throws {@link TremiApi.ServiceUnavailableError}
+ * @throws {@link errors.TremiApiError}
+ * @throws {@link errors.TremiApiTimeoutError}
+ *
+ * @example
+ *     await client.automations.validateCreate({
+ *         config: {
+ *             inputs: [{
+ *                 key: "key",
+ *                 label: "label",
+ *                 type: "string"
+ *             }],
+ *             trigger: {},
+ *             pursuit: {
+ *                 destinations: {},
+ *                 steps: [{}]
+ *             },
+ *             completion: {}
+ *         }
+ *     })
+ */
+  validateCreate(
+    request: TremiApi.StrategyValidationRequest,
+    requestOptions?: AutomationsClient.RequestOptions,
+  ): HttpResponsePromise<TremiApi.StrategyValidationResponse> {
+    return HttpResponsePromise.fromPromise(this.__validateCreate(request, requestOptions));
+  }
+  private async __validateCreate(
+    request: TremiApi.StrategyValidationRequest,
+    requestOptions?: AutomationsClient.RequestOptions,
+  ): Promise<WithRawResponse<TremiApi.StrategyValidationResponse>> {
+    const resolvedConfig = this.getResolvedConfig(this.validateCreateConfig, requestOptions);
+    const resolvedBaseUrl = await Supplier.get(
+      resolvedConfig.baseUrl ?? resolvedConfig.environment,
+    );
+    const resolvedHeaders = await resolveHeaders(resolvedConfig.headers);
+    const _request = new RequestBuilder()
+      .setConfig({ ...resolvedConfig, headers: resolvedHeaders })
+      .setBaseUrl(resolvedBaseUrl)
+      .setMethod('POST')
+      .setPath('/api/public/v1/automations/validate/')
+      .setRequestSchema(strategyValidationRequestRequest)
+      .addAuthHeaders(
+        await resolveAuthHeaders(
+          resolvedConfig,
+          async () =>
+            requireCredential(
+              await Supplier.get(resolvedConfig?.token),
+              "Please provide 'token' when initializing the client",
+            ),
+          'Bearer',
+        ),
+      )
+      .setRequestContentType(ContentType.Json)
+      .addResponse({
+        schema: strategyValidationResponseResponse,
+        contentType: ContentType.Json,
+        status: 200,
+      })
+      .setDeclaredErrorStatuses([400, 401, 403, 404, 406, 415, 429, 503])
+      .addHeaderParam({ key: 'Content-Type', value: 'application/json' })
+      .addBody(request)
+      .build();
+    return this.client.callWithRawResponse<TremiApi.StrategyValidationResponse>(_request);
+  }
+}
