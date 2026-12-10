@@ -1,0 +1,85 @@
+import * as core from '../../core';
+import {
+  StrategyAnalysisParameterConditionSchemaOperatorEnum,
+  strategyAnalysisParameterConditionSchemaOperatorEnum,
+} from './StrategyAnalysisParameterConditionSchemaOperatorEnum';
+import { ComparisonModeEnum, comparisonModeEnum } from './ComparisonModeEnum';
+
+/**
+ * Compare one scalar result from a terminal Call or Chat attempt.
+
+The exact parameter key is provider-owned. Missing fields never match,
+including negative comparisons; booleans remain distinct from text/numbers.
+``comparison_mode`` optionally recognizes explicit Boolean-like text aliases.
+Truthiness operators do not take a comparison value.
+ */
+export interface StrategyAnalysisParameterConditionSchema {
+  /** Stable key for the outreach step that owns this attempt or rule. */
+  step_key: string;
+  /** Configured identifier of the analysis field to read. */
+  parameter_key: string;
+  operator?: StrategyAnalysisParameterConditionSchemaOperatorEnum;
+  value?: unknown;
+  comparison_mode?: ComparisonModeEnum;
+}
+
+/**
+ * Cast schema for the StrategyAnalysisParameterConditionSchema model — a bare identity (see cast.ts): this
+ * export is never itself used for wire<->app rename, only referenced by name from other files.
+ */
+export const strategyAnalysisParameterConditionSchema =
+  core.cast.identity<StrategyAnalysisParameterConditionSchema>();
+
+/**
+ * Cast schema for mapping API responses to the StrategyAnalysisParameterConditionSchema application shape.
+ * Renames wire keys to idiomatic property names; performs no validation (see cast.ts).
+ */
+export const strategyAnalysisParameterConditionSchemaResponse = core.cast.object(
+  (raw: any): any => {
+    if (raw === null || raw === undefined) {
+      return raw;
+    }
+    const __declaredKeys = new Set<string>([
+      'step_key',
+      'parameter_key',
+      'operator',
+      'value',
+      'comparison_mode',
+    ]);
+    const __extras: { [key: string]: unknown } = {};
+    for (const __key of globalThis.Object.keys(raw as object)) {
+      if (!__declaredKeys.has(__key)) {
+        __extras[__key] = (raw as { [key: string]: unknown })[__key];
+      }
+    }
+    return {
+      ...__extras,
+      step_key: raw['step_key'],
+      parameter_key: raw['parameter_key'],
+      operator: raw['operator'],
+      value: raw['value'],
+      comparison_mode: raw['comparison_mode'],
+    };
+  },
+  ['step_key', 'parameter_key'],
+);
+
+/**
+ * Cast schema for mapping the StrategyAnalysisParameterConditionSchema application shape to API requests.
+ * Renames idiomatic property names back to wire keys; performs no validation (see cast.ts).
+ */
+export const strategyAnalysisParameterConditionSchemaRequest = core.cast.object(
+  (raw: any): any => {
+    if (raw === null || raw === undefined) {
+      return raw;
+    }
+    return {
+      step_key: raw['step_key'],
+      parameter_key: raw['parameter_key'],
+      operator: raw['operator'],
+      value: raw['value'],
+      comparison_mode: raw['comparison_mode'],
+    };
+  },
+  ['step_key', 'parameter_key'],
+);

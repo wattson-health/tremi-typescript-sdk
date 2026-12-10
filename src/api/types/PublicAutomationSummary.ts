@@ -1,0 +1,76 @@
+import * as core from '../../core';
+import { Status082Enum, status082Enum } from './Status082Enum';
+
+/**
+ * Expose a compact automation summary across all lifecycle statuses.
+ */
+export interface PublicAutomationSummary {
+  /** Stable UUID for this Strategy resource. */
+  id?: string;
+  /** Organization-visible name for this Strategy blueprint. */
+  name?: string;
+  /** Optional explanation of the objective and intended use. */
+  description?: string;
+  /** Report the runnable version when a publication exists. */
+  version?: number;
+  /** * `draft` - Draft
+   * `activating` - Activating
+   * `enabled` - Enabled
+   * `activation_failed` - Activation failed
+   * `archived` - Archived */
+  status: Status082Enum;
+}
+
+/**
+ * Cast schema for the PublicAutomationSummary model — a bare identity (see cast.ts): this
+ * export is never itself used for wire<->app rename, only referenced by name from other files.
+ */
+export const publicAutomationSummary = core.cast.identity<PublicAutomationSummary>();
+
+/**
+ * Cast schema for mapping API responses to the PublicAutomationSummary application shape.
+ * Renames wire keys to idiomatic property names; performs no validation (see cast.ts).
+ */
+export const publicAutomationSummaryResponse = core.cast.object(
+  (raw: any): any => {
+    if (raw === null || raw === undefined) {
+      return raw;
+    }
+    const __declaredKeys = new Set<string>(['id', 'name', 'description', 'version', 'status']);
+    const __extras: { [key: string]: unknown } = {};
+    for (const __key of globalThis.Object.keys(raw as object)) {
+      if (!__declaredKeys.has(__key)) {
+        __extras[__key] = (raw as { [key: string]: unknown })[__key];
+      }
+    }
+    return {
+      ...__extras,
+      id: raw['id'],
+      name: raw['name'],
+      description: raw['description'],
+      version: raw['version'],
+      status: raw['status'],
+    };
+  },
+  ['status'],
+);
+
+/**
+ * Cast schema for mapping the PublicAutomationSummary application shape to API requests.
+ * Renames idiomatic property names back to wire keys; performs no validation (see cast.ts).
+ */
+export const publicAutomationSummaryRequest = core.cast.object(
+  (raw: any): any => {
+    if (raw === null || raw === undefined) {
+      return raw;
+    }
+    return {
+      id: raw['id'],
+      name: raw['name'],
+      description: raw['description'],
+      version: raw['version'],
+      status: raw['status'],
+    };
+  },
+  ['status'],
+);

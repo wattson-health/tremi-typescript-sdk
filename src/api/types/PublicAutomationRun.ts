@@ -1,0 +1,196 @@
+import * as core from '../../core';
+import { Status572Enum, status572Enum } from './Status572Enum';
+import { PursuitStatusEnum, pursuitStatusEnum } from './PursuitStatusEnum';
+import {
+  StrategyRunAcknowledgmentState,
+  strategyRunAcknowledgmentState,
+  strategyRunAcknowledgmentStateRequest,
+  strategyRunAcknowledgmentStateResponse,
+} from './StrategyRunAcknowledgmentState';
+import {
+  PublicRunReviewControls,
+  publicRunReviewControls,
+  publicRunReviewControlsRequest,
+  publicRunReviewControlsResponse,
+} from './PublicRunReviewControls';
+
+/**
+ * Expose a stable run outcome and review controls with masked values.
+ */
+export interface PublicAutomationRun {
+  /** Stable UUID for this Strategy resource. */
+  id?: string;
+  /** UUID of the automation that owns this resource or configuration. */
+  automation_id?: string;
+  /** Numbered, published automation configuration to execute or inspect. */
+  automation_version?: number;
+  /** UUID of the batch associated with these runs. */
+  group_id?: string;
+  /** String keys and values supplied by the caller for this run. Batch metadata is stored separately on the group. */
+  metadata?: Record<string, string>;
+  /** * `pending` - Pending
+   * `active` - Active
+   * `completed` - Completed
+   * `unsatisfied` - Unsatisfied
+   * `cancelling` - Cancelling
+   * `cancelled` - Cancelled
+   * `failed` - Failed
+   * `expired` - Expired */
+  status: Status572Enum;
+  /** * `pending` - Pending
+   * `active` - Active
+   * `stopping` - Stopping
+   * `stopped` - Stopped
+   * `exhausted` - Exhausted
+   * `cancelled` - Cancelled
+   * `failed` - Failed */
+  pursuit_status: PursuitStatusEnum;
+  /** Requested first-outreach time, before applying allowed hours. */
+  scheduled_at?: string | null;
+  /** First-outreach time after applying the frozen hours policy. */
+  effective_scheduled_at?: string | null;
+  /** Recorded conclusion of the run, including the reason it stopped. */
+  outcome?: unknown;
+  /** Stable non-secret code for an unrecoverable run failure. */
+  failure_code?: string;
+  /** Time Tremi first saved this record. */
+  created_at?: string;
+  /** When the run entered active objective pursuit. */
+  started_at?: string | null;
+  /** When the overall run became completed. */
+  completed_at?: string | null;
+  /** When cancellation reached its terminal state. */
+  cancelled_at?: string | null;
+  /** When an unrecoverable run failure occurred. */
+  failed_at?: string | null;
+  /** When the objective remained unmet past its completion deadline. */
+  expired_at?: string | null;
+  /** Revision of captured analysis and user corrections. */
+  analysis_revision?: number;
+  /** Monotonic release revision protecting against stale acknowledgments. */
+  acknowledgment_revision?: number;
+  /** Safe release eligibility and the confirmation required for a manual retry. */
+  acknowledgment: StrategyRunAcknowledgmentState;
+  /** Expose the waiting checkpoint and whether its review can continue. */
+  action_controls: PublicRunReviewControls;
+}
+
+/**
+ * Cast schema for the PublicAutomationRun model — a bare identity (see cast.ts): this
+ * export is never itself used for wire<->app rename, only referenced by name from other files.
+ */
+export const publicAutomationRun = core.cast.identity<PublicAutomationRun>();
+
+/**
+ * Cast schema for mapping API responses to the PublicAutomationRun application shape.
+ * Renames wire keys to idiomatic property names; performs no validation (see cast.ts).
+ */
+export const publicAutomationRunResponse = core.cast.object(
+  (raw: any): any => {
+    if (raw === null || raw === undefined) {
+      return raw;
+    }
+    const __declaredKeys = new Set<string>([
+      'id',
+      'automation_id',
+      'automation_version',
+      'group_id',
+      'metadata',
+      'status',
+      'pursuit_status',
+      'scheduled_at',
+      'effective_scheduled_at',
+      'outcome',
+      'failure_code',
+      'created_at',
+      'started_at',
+      'completed_at',
+      'cancelled_at',
+      'failed_at',
+      'expired_at',
+      'analysis_revision',
+      'acknowledgment_revision',
+      'acknowledgment',
+      'action_controls',
+    ]);
+    const __extras: { [key: string]: unknown } = {};
+    for (const __key of globalThis.Object.keys(raw as object)) {
+      if (!__declaredKeys.has(__key)) {
+        __extras[__key] = (raw as { [key: string]: unknown })[__key];
+      }
+    }
+    return {
+      ...__extras,
+      id: raw['id'],
+      automation_id: raw['automation_id'],
+      automation_version: raw['automation_version'],
+      group_id: raw['group_id'],
+      metadata: raw['metadata'],
+      status: raw['status'],
+      pursuit_status: raw['pursuit_status'],
+      scheduled_at: raw['scheduled_at'],
+      effective_scheduled_at: raw['effective_scheduled_at'],
+      outcome: raw['outcome'],
+      failure_code: raw['failure_code'],
+      created_at: raw['created_at'],
+      started_at: raw['started_at'],
+      completed_at: raw['completed_at'],
+      cancelled_at: raw['cancelled_at'],
+      failed_at: raw['failed_at'],
+      expired_at: raw['expired_at'],
+      analysis_revision: raw['analysis_revision'],
+      acknowledgment_revision: raw['acknowledgment_revision'],
+      acknowledgment:
+        raw['acknowledgment'] == null
+          ? raw['acknowledgment']
+          : strategyRunAcknowledgmentStateResponse.parse(raw['acknowledgment']),
+      action_controls:
+        raw['action_controls'] == null
+          ? raw['action_controls']
+          : publicRunReviewControlsResponse.parse(raw['action_controls']),
+    };
+  },
+  ['status', 'pursuit_status', 'acknowledgment', 'action_controls'],
+);
+
+/**
+ * Cast schema for mapping the PublicAutomationRun application shape to API requests.
+ * Renames idiomatic property names back to wire keys; performs no validation (see cast.ts).
+ */
+export const publicAutomationRunRequest1 = core.cast.object(
+  (raw: any): any => {
+    if (raw === null || raw === undefined) {
+      return raw;
+    }
+    return {
+      id: raw['id'],
+      automation_id: raw['automation_id'],
+      automation_version: raw['automation_version'],
+      group_id: raw['group_id'],
+      metadata: raw['metadata'],
+      status: raw['status'],
+      pursuit_status: raw['pursuit_status'],
+      scheduled_at: raw['scheduled_at'],
+      effective_scheduled_at: raw['effective_scheduled_at'],
+      outcome: raw['outcome'],
+      failure_code: raw['failure_code'],
+      created_at: raw['created_at'],
+      started_at: raw['started_at'],
+      completed_at: raw['completed_at'],
+      cancelled_at: raw['cancelled_at'],
+      failed_at: raw['failed_at'],
+      expired_at: raw['expired_at'],
+      analysis_revision: raw['analysis_revision'],
+      acknowledgment_revision: raw['acknowledgment_revision'],
+      acknowledgment:
+        raw['acknowledgment'] == null
+          ? raw['acknowledgment']
+          : strategyRunAcknowledgmentStateRequest.parse(raw['acknowledgment']),
+      action_controls:
+        raw['action_controls'] == null
+          ? raw['action_controls']
+          : publicRunReviewControlsRequest.parse(raw['action_controls']),
+    };
+  },
+  ['status', 'pursuit_status', 'acknowledgment', 'action_controls'],
+);
