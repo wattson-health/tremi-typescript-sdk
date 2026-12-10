@@ -8,8 +8,23 @@ import ts from "typescript";
 import { parse } from "yaml";
 
 export const root = fileURLToPath(new URL("../", import.meta.url));
-const methods = new Set(["get", "put", "post", "delete", "options", "head", "patch", "trace"]);
-const annotations = new Set(["example", "examples", "enum", "const", "default"]);
+const methods = new Set([
+  "get",
+  "put",
+  "post",
+  "delete",
+  "options",
+  "head",
+  "patch",
+  "trace",
+]);
+const annotations = new Set([
+  "example",
+  "examples",
+  "enum",
+  "const",
+  "default",
+]);
 const snapshot = resolve(root, "openapi.yml");
 const provenancePath = resolve(root, "provenance.json");
 
@@ -33,19 +48,29 @@ function queryEncodings(document) {
     for (const [method, operation] of Object.entries(item)) {
       if (!methods.has(method)) continue;
       const encoding = {};
-      for (const parameter of [...(item.parameters ?? []), ...(operation.parameters ?? [])]) {
+      for (const parameter of [
+        ...(item.parameters ?? []),
+        ...(operation.parameters ?? []),
+      ]) {
         if (parameter.in !== "query") continue;
         const style = parameter.style ?? "form";
         const explode = parameter.explode ?? style === "form";
-        if (style === "form" && !explode && parameter.schema?.type === "array") {
+        if (
+          style === "form" &&
+          !explode &&
+          parameter.schema?.type === "array"
+        ) {
           encoding[parameter.name] = "commaSeparated";
         } else if (!explode || !["form", "deepObject"].includes(style)) {
-          throw new Error(`Unsupported query parameter style: ${method} ${path} ${parameter.name}`);
+          throw new Error(
+            `Unsupported query parameter style: ${method} ${path} ${parameter.name}`,
+          );
         } else {
           delete encoding[parameter.name];
         }
       }
-      if (Object.keys(encoding).length) routes[`${method.toUpperCase()} ${path}`] = encoding;
+      if (Object.keys(encoding).length)
+        routes[`${method.toUpperCase()} ${path}`] = encoding;
     }
   }
   return routes;
@@ -53,15 +78,27 @@ function queryEncodings(document) {
 
 export function checkProvenance(schema, provenance, requireProduction = false) {
   const { source_commit, source_ref, schema_sha256 } = provenance;
-  const bootstrap = source_commit === null && source_ref === "bootstrap" && !requireProduction;
-  const branch = typeof source_ref === "string" && /^refs\/heads\/.+$/.test(source_ref);
-  const commit = typeof source_commit === "string" && /^[0-9a-f]{40}$/.test(source_commit);
+  const bootstrap =
+    source_commit === null && source_ref === "bootstrap" && !requireProduction;
+  const branch =
+    typeof source_ref === "string" && /^refs\/heads\/.+$/.test(source_ref);
+  const commit =
+    typeof source_commit === "string" && /^[0-9a-f]{40}$/.test(source_commit);
 
-  if (!bootstrap && (!branch || !commit || (requireProduction && source_ref !== "refs/heads/main"))) {
-    throw new Error("SDK provenance must identify the WattsonHealth source branch and commit.");
+  if (
+    !bootstrap &&
+    (!branch ||
+      !commit ||
+      (requireProduction && source_ref !== "refs/heads/main"))
+  ) {
+    throw new Error(
+      "SDK provenance must identify the WattsonHealth source branch and commit.",
+    );
   }
   if (createHash("sha256").update(schema).digest("hex") !== schema_sha256) {
-    throw new Error("OpenAPI schema digest differs from the recorded SDK provenance.");
+    throw new Error(
+      "OpenAPI schema digest differs from the recorded SDK provenance.",
+    );
   }
 }
 
@@ -83,20 +120,28 @@ async function generate(schemaPath, sourceCommit, sourceRef) {
   checkProvenance(schema, provenance);
   const document = parse(schema.toString());
   const operationIds = Object.values(document.paths).flatMap((path) =>
-    Object.entries(path).filter(([method]) => methods.has(method)).map(([, operation]) => operation.operationId),
+    Object.entries(path)
+      .filter(([method]) => methods.has(method))
+      .map(([, operation]) => operation.operationId),
   );
-  if (operationIds.length === 0 || !operationIds.every(Boolean) ||
-      new Set(operationIds).size !== operationIds.length) {
+  if (
+    operationIds.length === 0 ||
+    !operationIds.every(Boolean) ||
+    new Set(operationIds).size !== operationIds.length
+  ) {
     throw new Error("The schema must have unique operation IDs.");
   }
   normalizeSchema(document);
 
   const declarations = await openapiTS(document, { readWriteMarkers: true });
   const operations = declarations.find(
-    (node) => ts.isInterfaceDeclaration(node) && node.name.text === "operations",
+    (node) =>
+      ts.isInterfaceDeclaration(node) && node.name.text === "operations",
   );
   if (operations?.members.length !== operationIds.length) {
-    throw new Error(`Generated ${operations?.members.length ?? 0} of ${operationIds.length} SDK operations.`);
+    throw new Error(
+      `Generated ${operations?.members.length ?? 0} of ${operationIds.length} SDK operations.`,
+    );
   }
 
   await mkdir(resolve(root, "src"), { recursive: true });
@@ -104,8 +149,11 @@ async function generate(schemaPath, sourceCommit, sourceRef) {
     header: "/* Generated by ./scripts/build.sh generate. */",
   });
   const queryRules = JSON.stringify(queryEncodings(document), null, 2);
-  await writeFile(resolve(root, "src/schema.ts"),
-    types + `\nexport const queryStyles: Record<string, Record<string, "commaSeparated">> = ${queryRules};\n`);
+  await writeFile(
+    resolve(root, "src/schema.ts"),
+    types +
+      `\nexport const queryStyles: Record<string, Record<string, "commaSeparated">> = ${queryRules};\n`,
+  );
   await writeFile(snapshot, schema);
   await writeFile(provenancePath, JSON.stringify(provenance, null, 2) + "\n");
 }

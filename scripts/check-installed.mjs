@@ -16,13 +16,19 @@ const fetch = async (input, options) => {
   if (path === `/api/public/v1/automations/${automation}/runs/`) {
     assert.equal(request.headers.get("Idempotency-Key"), "tremi-test");
     if ((await request.json()).inputs.required_field === null) {
-      return Response.json({ inputs: { required_field: ["Required"] } }, { status: 400 });
+      return Response.json(
+        { inputs: { required_field: ["Required"] } },
+        { status: 400 },
+      );
     }
     attempts += 1;
-    return Response.json({ id: run }, {
-      status: attempts === 1 ? 201 : 200,
-      headers: { "Idempotent-Replay": attempts === 1 ? "false" : "true" },
-    });
+    return Response.json(
+      { id: run },
+      {
+        status: attempts === 1 ? 201 : 200,
+        headers: { "Idempotent-Replay": attempts === 1 ? "false" : "true" },
+      },
+    );
   }
   if (path === "/api/public/v1/runs/") {
     assert.deepEqual([...new URL(request.url).searchParams].sort(), [
@@ -37,7 +43,11 @@ const fetch = async (input, options) => {
   return Response.json({ count: 0, next: null, previous: null, results: [] });
 };
 
-const client = createTremiClient({ apiKey: "test-key", baseUrl: "https://example.invalid", fetch });
+const client = createTremiClient({
+  apiKey: "test-key",
+  baseUrl: "https://example.invalid",
+  fetch,
+});
 if (provenance.source_ref === "bootstrap") {
   const { data, response } = await client.GET("/__tremi_sdk_example__/");
   assert.equal(response.status, 200);
@@ -55,16 +65,28 @@ if (provenance.source_ref === "bootstrap") {
   assert.equal(filtered.response.status, 200);
   const listed = await client.GET("/api/public/v1/automations/");
   assert.equal(listed.response.status, 200);
-  assert.deepEqual(listed.data, { count: 0, next: null, previous: null, results: [] });
-
-  const startRun = (inputs) => client.POST("/api/public/v1/automations/{automation_id}/runs/", {
-    params: { path: { automation_id: automation }, header: { "Idempotency-Key": "tremi-test" } },
-    body: { inputs },
+  assert.deepEqual(listed.data, {
+    count: 0,
+    next: null,
+    previous: null,
+    results: [],
   });
+
+  const startRun = (inputs) =>
+    client.POST("/api/public/v1/automations/{automation_id}/runs/", {
+      params: {
+        path: { automation_id: automation },
+        header: { "Idempotency-Key": "tremi-test" },
+      },
+      body: { inputs },
+    });
   const invalid = await startRun({ required_field: null });
   assert.equal(invalid.response.status, 400);
   assert.deepEqual(invalid.error, { inputs: { required_field: ["Required"] } });
-  for (const [status, replay] of [[201, "false"], [200, "true"]]) {
+  for (const [status, replay] of [
+    [201, "false"],
+    [200, "true"],
+  ]) {
     const accepted = await startRun({});
     assert.equal(accepted.response.status, status);
     assert.equal(accepted.response.headers.get("Idempotent-Replay"), replay);
