@@ -64,3 +64,5 @@ export interface operations {
         };
     };
 }
+
+export const queryStyles: Record<string, Record<string, "commaSeparated">> = {};

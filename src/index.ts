@@ -1,5 +1,5 @@
 import createClient, { type ClientOptions } from "openapi-fetch";
-import type { paths } from "./schema.js";
+import { queryStyles, type paths } from "./schema.js";
 
 export type { components, operations, paths } from "./schema.js";
 
@@ -17,5 +17,23 @@ export function createTremiClient({
 }: TremiClientOptions) {
   const headers = new Headers(options.headers);
   headers.set("Authorization", `Bearer ${apiKey}`);
-  return createClient<paths>({ ...options, baseUrl, headers });
+  const client = createClient<paths>({ ...options, baseUrl, headers });
+  client.use({
+    onRequest({ request, schemaPath, params }) {
+      const styles = queryStyles[`${request.method} ${schemaPath}`];
+      if (!styles) return;
+
+      // openapi-fetch already sends repeated arrays and deep objects by default.
+      // Rewrite the fields that instead require a single comma-separated value.
+      const url = new URL(request.url);
+      for (const name of Object.keys(styles)) {
+        const value = (params.query as Record<string, unknown> | undefined)?.[name];
+        if (Array.isArray(value) && value.length > 0) {
+          url.searchParams.set(name, value.join(","));
+        }
+      }
+      if (url.href !== request.url) return new Request(url, request);
+    },
+  });
+  return client;
 }

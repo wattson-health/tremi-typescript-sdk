@@ -24,7 +24,16 @@ const fetch = async (input, options) => {
       headers: { "Idempotent-Replay": attempts === 1 ? "false" : "true" },
     });
   }
-  assert.equal(path, "/api/public/v1/automations/");
+  if (path === "/api/public/v1/runs/") {
+    assert.deepEqual([...new URL(request.url).searchParams].sort(), [
+      ["metadata[external_id]", "0012"],
+      ["ordering", "-created_at,updated_at"],
+      ["status", "active"],
+      ["status", "completed"],
+    ]);
+  } else {
+    assert.equal(path, "/api/public/v1/automations/");
+  }
   return Response.json({ count: 0, next: null, previous: null, results: [] });
 };
 
@@ -34,6 +43,16 @@ if (provenance.source_ref === "bootstrap") {
   assert.equal(response.status, 200);
   assert.deepEqual(data, { status: "ok" });
 } else {
+  const filtered = await client.GET("/api/public/v1/runs/", {
+    params: {
+      query: {
+        metadata: { external_id: "0012" },
+        ordering: ["-created_at", "updated_at"],
+        status: ["active", "completed"],
+      },
+    },
+  });
+  assert.equal(filtered.response.status, 200);
   const listed = await client.GET("/api/public/v1/automations/");
   assert.equal(listed.response.status, 200);
   assert.deepEqual(listed.data, { count: 0, next: null, previous: null, results: [] });
