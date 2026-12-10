@@ -1,5 +1,10 @@
 #!/usr/bin/env node
 
+// npm run build:esm passes its compiled output directory (build/esm) to
+// this script. It updates relative imports and renames emitted JavaScript and
+// declaration files so Node and TypeScript can load the packaged ESM variant.
+// It rewrites that build directory in place. Maintainers should use the npm
+// build command to rebuild the output from checked-in source.
 const fs = require("fs").promises;
 const fsSync = require("fs");
 const path = require("path");

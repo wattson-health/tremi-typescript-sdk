@@ -1,3 +1,7 @@
+// The SDK packager calls this helper with the checked-in OpenAPI bytes,
+// provenance.json, and whether a release is being built. It validates that
+// the digest matches and that releases use a production WattsonHealth ref.
+// It throws on invalid data and leaves the checkout unchanged.
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 

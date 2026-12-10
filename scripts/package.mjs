@@ -1,3 +1,8 @@
+// Invoked by build.sh, SDK CI, and the WattsonHealth preview workflow after
+// npm ci. An optional X.Y.Z argument requests a release from synced main
+// source. Checks provenance, compiles both module formats, stamps package
+// metadata on a copy, and installs and tests the tarball in a fresh Node
+// project. Writes the verified tarball and provenance to dist/.
 import { execFileSync } from "node:child_process";
 import {
   cp,

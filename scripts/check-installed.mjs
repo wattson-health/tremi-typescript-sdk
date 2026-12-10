@@ -1,3 +1,8 @@
+// The packager copies this smoke test into a temporary Node project and
+// runs it after installing the tarball. It takes no arguments. The installed
+// package and its bundled provenance select the production or bootstrap
+// contract. A mock fetch checks authentication and request/response behavior
+// without calling a Tremi deployment.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 

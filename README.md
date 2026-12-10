@@ -73,10 +73,10 @@ React can fetch your route with `fetch` or its data-fetching library. Keep the T
 From a checkout with Node.js 22 or newer and Bash:
 
 ```bash
-npm ci
-./scripts/build.sh package
+npm ci --ignore-scripts
+./scripts/build.sh
 ```
 
-The build uses the checked-in client source and writes and install-tests the tarball under `dist/`. Pull requests run the same package checks. To refresh the SDK source, a maintainer runs **Sync production SDKs** from WattsonHealth `main` and merges its generated-code PR. To release, run **Release SDK** from this repository's `main` with an unused `X.Y.Z` version. The tagged GitHub Release attaches the tested tarball and provenance.
+The command builds and install-tests the preview tarball from the checked-in client, then writes it and `provenance.json` under `dist/`. Pull requests run the same build with `./scripts/build.sh check`. Use `./scripts/build.sh --help` for version rules and command examples. To refresh the SDK source, a maintainer runs **Sync production SDKs** from WattsonHealth `main` and merges its generated-code PR. To test a versioned package locally after a production sync, use `./scripts/build.sh package 0.1.0` with your chosen version. To publish it on GitHub, run **Release SDK** from this repository's `main` with an unused version in the same `X.Y.Z` format. The tagged GitHub Release attaches the tested tarball and provenance.
 
 [Apache 2.0 license](LICENSE)
