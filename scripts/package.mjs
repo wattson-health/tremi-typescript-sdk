@@ -1,0 +1,61 @@
+import { execFileSync } from "node:child_process";
+import { cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { resolve } from "node:path";
+
+import { checkProvenance, root } from "./generate.mjs";
+
+const [, , version = "0.0.0"] = process.argv;
+if (!/^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/.test(version)) {
+  throw new Error("Use a version in X.Y.Z format.");
+}
+
+const provenance = JSON.parse(await readFile(resolve(root, "provenance.json"), "utf8"));
+checkProvenance(await readFile(resolve(root, "openapi.yml")), provenance, version !== "0.0.0");
+
+const npm = process.platform === "win32" ? "npm.cmd" : "npm";
+execFileSync(npm, ["run", "build"], { cwd: root, stdio: "inherit" });
+
+const temp = await mkdtemp(resolve(tmpdir(), "tremi-typescript-package-"));
+try {
+  const packageDir = resolve(temp, "package");
+  const artifacts = resolve(temp, "artifacts");
+  const consumer = resolve(temp, "consumer");
+  await Promise.all([packageDir, artifacts, consumer].map((dir) => mkdir(dir)));
+  for (const file of ["build", "README.md", "LICENSE", "provenance.json"]) {
+    await cp(resolve(root, file), resolve(packageDir, file), { recursive: true });
+  }
+  const manifest = JSON.parse(await readFile(resolve(root, "package.json"), "utf8"));
+  manifest.version = version;
+  await writeFile(resolve(packageDir, "package.json"), JSON.stringify(manifest, null, 2) + "\n");
+  execFileSync(npm, ["pack", "--ignore-scripts", "--pack-destination", artifacts], {
+    cwd: packageDir, stdio: "inherit",
+  });
+  const [tarball] = (await readdir(artifacts)).filter((file) => file.endsWith(".tgz"));
+
+  await writeFile(resolve(consumer, "package.json"), '{"private":true,"type":"module"}\n');
+  await cp(resolve(root, "scripts/check-installed.mjs"), resolve(consumer, "check-installed.mjs"));
+  execFileSync(npm, [
+    "install", "--ignore-scripts", "--no-package-lock", "--no-audit", "--no-fund", resolve(artifacts, tarball),
+  ], { cwd: consumer, stdio: "inherit" });
+  execFileSync(process.execPath, [resolve(consumer, "check-installed.mjs")], { cwd: consumer, stdio: "inherit" });
+  const moduleImport = 'import { createTremiClient } from "@wattson-health/tremi-sdk";';
+  const route = provenance.source_ref === "bootstrap" ? "/__tremi_sdk_example__/" : "/api/public/v1/automations/";
+  await writeFile(resolve(consumer, "check-types.ts"), `${moduleImport}
+const client = createTremiClient({ apiKey: "test-key" });
+void client.GET(${JSON.stringify(route)});
+// @ts-expect-error The generated client only accepts schema paths.
+void client.GET("/not-a-tremi-operation/");
+`);
+  execFileSync(process.execPath, [
+    resolve(root, "node_modules/typescript/bin/tsc"),
+    "--noEmit", "--strict", "--target", "ES2022", "--module", "NodeNext", "check-types.ts",
+  ], { cwd: consumer, stdio: "inherit" });
+
+  const output = resolve(root, "dist");
+  await mkdir(output, { recursive: true });
+  await cp(resolve(artifacts, tarball), resolve(output, tarball));
+  await cp(resolve(root, "provenance.json"), resolve(output, "provenance.json"));
+} finally {
+  await rm(temp, { recursive: true, force: true });
+}
