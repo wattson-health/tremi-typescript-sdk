@@ -5,13 +5,17 @@ import { resolve } from "node:path";
 
 import { checkProvenance, root } from "./generate.mjs";
 
-const [, , version = "0.0.0"] = process.argv;
-if (!/^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/.test(version)) {
-  throw new Error("Use a version in X.Y.Z format.");
+const [, , releaseVersion] = process.argv;
+if (releaseVersion !== undefined && (
+  !/^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/.test(releaseVersion)
+  || releaseVersion === "0.0.0"
+)) {
+  throw new Error("Use a release version in X.Y.Z format greater than 0.0.0.");
 }
 
 const provenance = JSON.parse(await readFile(resolve(root, "provenance.json"), "utf8"));
-checkProvenance(await readFile(resolve(root, "openapi.yml")), provenance, version !== "0.0.0");
+checkProvenance(await readFile(resolve(root, "openapi.yml")), provenance, releaseVersion !== undefined);
+const version = releaseVersion ?? (provenance.source_commit ? `0.0.0-preview.g${provenance.source_commit}` : "0.0.0");
 
 const npm = process.platform === "win32" ? "npm.cmd" : "npm";
 execFileSync(npm, ["run", "build"], { cwd: root, stdio: "inherit" });

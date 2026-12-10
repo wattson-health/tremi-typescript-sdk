@@ -12,7 +12,7 @@ npm install ./wattson-health-tremi-sdk-0.1.0.tgz
 
 Replace the filename with your downloaded tarball. While this repository is private, sign in with an account that has read access. To download from a terminal, run `gh auth login`, then use `gh release download v0.1.0 --repo wattson-health/tremi-typescript-sdk --pattern '*.tgz'` with the desired tag.
 
-For a preview, open the **Build SDK preview** run in [WattsonHealth Actions](https://github.com/wattson-health/WattsonHealth/actions) with your app repository access. Download and unzip the TypeScript artifact, or run `gh run download RUN_ID --repo wattson-health/WattsonHealth`. Install the extracted tarball with the same npm command. Check its bundled `provenance.json` for the source branch, commit, and schema digest. The bootstrap checkout contains a synthetic test client until the first production sync.
+For a preview, open the **Build SDK preview** run in [WattsonHealth Actions](https://github.com/wattson-health/WattsonHealth/actions) with your app repository access. Download and unzip the TypeScript artifact, or run `gh run download RUN_ID --repo wattson-health/WattsonHealth`. Install the extracted tarball with the same npm command. The preview filename and package version include the source commit. Check its bundled `provenance.json` for the source branch, commit, and schema digest. The bootstrap checkout contains a synthetic test client until the first production sync.
 
 ## First API call
 
