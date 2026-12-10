@@ -79,4 +79,63 @@ npm ci --ignore-scripts
 
 The command builds and install-tests the preview tarball from the checked-in client, then writes it and `provenance.json` under `dist/`. Pull requests run the same build with `./scripts/build.sh check`. Use `./scripts/build.sh --help` for version rules and command examples. To refresh the SDK source, a maintainer runs **Sync production SDKs** from WattsonHealth `main` and merges its generated-code PR. To test a versioned package locally after a production sync, use `./scripts/build.sh package 0.1.0` with your chosen version. To publish it on GitHub, run **Release SDK** from this repository's `main` with an unused version in the same `X.Y.Z` format. The tagged GitHub Release attaches the tested tarball and provenance.
 
+## npm publishing
+
+**Publish to npm** promotes an existing stable GitHub Release. For version
+`0.1.0` it downloads the tarball attached to `v0.1.0`, verifies its digest
+and metadata against the tagged SDK commit, and uses those exact bytes. With
+repository read access, download and install the private GitHub Release as
+described above. Publishing the package to npm makes the package public.
+
+### Verify a release
+
+From **Actions → Publish to npm**, select `main`, enter the release version
+without the `v` prefix, and leave mode set to `verify`. This runs an offline
+npm publish dry run without using npm credentials.
+
+```bash
+gh workflow run publish-npm.yml -R wattson-health/tremi-typescript-sdk --ref main -f version=0.1.0
+```
+
+### Publish the first version
+
+1. Create or sign in to an npm account with two-factor authentication and
+   permission to create packages under the npm `@wattson-health` scope.
+2. In the SDK repo's Actions settings, create the `npm` environment and
+   restrict its deployment branch to `main`. In that environment, set the
+   variable `REGISTRY_PUBLISH_ENABLED` to `true` only when ready to publish.
+3. Create a short-lived granular access token with read/write access limited
+   to that npm scope and **Bypass two-factor authentication** enabled for
+   automated publishing. Add it as the environment secret `NPM_TOKEN`.
+4. Run the workflow with `mode=publish-bootstrap` and the desired release
+   version. The workflow publishes `@wattson-health/tremi-sdk` with public
+   access. Check the public package version and tarball integrity.
+
+```bash
+gh workflow run publish-npm.yml -R wattson-health/tremi-typescript-sdk --ref main -f version=0.1.0 -f mode=publish-bootstrap
+```
+
+See [npm scoped package publishing](https://docs.npmjs.com/creating-and-publishing-scoped-public-packages/) and
+[npm granular access tokens](https://docs.npmjs.com/creating-and-viewing-access-tokens/).
+
+### Publish later versions with OpenID Connect
+
+In the npm package's trusted publisher settings, choose GitHub Actions and
+enter owner `wattson-health`, repository `tremi-typescript-sdk`, workflow
+`publish-npm.yml`, and environment `npm`. Select the `npm publish` permission.
+Configure the connection close to the next release so npm can validate it
+within its two-day window. Once the first release finishes, remove the
+`NPM_TOKEN` secret and revoke the token.
+
+```bash
+gh workflow run publish-npm.yml -R wattson-health/tremi-typescript-sdk --ref main -f version=0.2.0 -f mode=publish
+```
+
+The workflow uses GitHub's short-lived identity to authenticate. The npm
+provenance feature requires a public repository. This workflow retains the SDK
+provenance inside the tarball and omits the npm attestation. Turn the
+environment variable off when public publishing should be disabled.
+
+See [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/).
+
 [Apache 2.0 license](LICENSE)
