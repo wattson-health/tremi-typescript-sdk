@@ -11,7 +11,7 @@ import {
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 
-import { checkProvenance, root } from "./generate.mjs";
+import { checkProvenance, root } from "./provenance.mjs";
 
 const [, , releaseVersion] = process.argv;
 if (
@@ -39,6 +39,7 @@ const version =
     : "0.0.0");
 
 const npm = process.platform === "win32" ? "npm.cmd" : "npm";
+await rm(resolve(root, "build"), { recursive: true, force: true });
 execFileSync(npm, ["run", "build"], { cwd: root, stdio: "inherit" });
 
 const temp = await mkdtemp(resolve(tmpdir(), "tremi-typescript-package-"));
@@ -47,7 +48,13 @@ try {
   const artifacts = resolve(temp, "artifacts");
   const consumer = resolve(temp, "consumer");
   await Promise.all([packageDir, artifacts, consumer].map((dir) => mkdir(dir)));
-  for (const file of ["build", "README.md", "LICENSE", "provenance.json"]) {
+  for (const file of [
+    "build",
+    "README.md",
+    "LICENSE",
+    "provenance.json",
+    "reference.md",
+  ]) {
     await cp(resolve(root, file), resolve(packageDir, file), {
       recursive: true,
     });
@@ -96,19 +103,27 @@ try {
     cwd: consumer,
     stdio: "inherit",
   });
+  execFileSync(
+    process.execPath,
+    [
+      "-e",
+      'if (!require("@wattson-health/tremi-sdk").TremiApiClient) process.exit(1)',
+    ],
+    { cwd: consumer, stdio: "inherit" },
+  );
   const moduleImport =
-    'import { createTremiClient } from "@wattson-health/tremi-sdk";';
-  const route =
+    'import { TremiApiClient } from "@wattson-health/tremi-sdk";';
+  const sample =
     provenance.source_ref === "bootstrap"
-      ? "/__tremi_sdk_example__/"
-      : "/api/public/v1/automations/";
+      ? "client.example.syntheticSdkProbe()"
+      : "client.automations.list({ limit: 2 })";
   await writeFile(
     resolve(consumer, "check-types.ts"),
     `${moduleImport}
-const client = createTremiClient({ apiKey: "test-key" });
-void client.GET(${JSON.stringify(route)});
-// @ts-expect-error The generated client only accepts schema paths.
-void client.GET("/not-a-tremi-operation/");
+const client = new TremiApiClient({ token: "test-key" });
+void ${sample};
+// @ts-expect-error The generated client only exposes schema operations.
+void client.missingOperation();
 `,
   );
   execFileSync(

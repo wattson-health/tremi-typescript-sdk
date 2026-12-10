@@ -1,12 +1,22 @@
 {
   "compilerOptions": {
-    "target": "ES2022",
-    "module": "NodeNext",
-    "rootDir": "src",
-    "outDir": "build",
-    "declaration": true,
+    "target": "es2018",
+    "module": "Node16",
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
     "strict": true,
-    "noUncheckedIndexedAccess": true
+    "skipLibCheck": true,
+    "outDir": "./build",
+    "rootDir": "./",
+    "noEmit": true,
+    "noImplicitAny": true,
+    "baseUrl": "./",
+    "declaration": true,
+    "isolatedModules": true,
+    "allowSyntheticDefaultImports": true,
+    "declarationMap": true,
+    "lib": ["es2018", "dom", "DOM.Iterable"],
+    "sourceMap": true
   },
-  "include": ["src/**/*.ts"]
+  "include": ["src/"]
 }

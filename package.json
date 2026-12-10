@@ -3,35 +3,42 @@
   "version": "0.0.0",
   "description": "TypeScript client for the Tremi Automation API",
   "license": "Apache-2.0",
-  "type": "module",
+  "type": "commonjs",
   "engines": {
     "node": ">=22"
   },
   "exports": {
     ".": {
-      "types": "./build/index.d.ts",
-      "import": "./build/index.js"
+      "import": {
+        "types": "./build/esm/index.d.mts",
+        "default": "./build/esm/index.mjs"
+      },
+      "require": {
+        "types": "./build/cjs/index.d.ts",
+        "default": "./build/cjs/index.js"
+      }
     },
     "./provenance.json": "./provenance.json"
   },
   "files": [
     "build",
-    "provenance.json"
+    "provenance.json",
+    "reference.md"
   ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/wattson-health/tremi-typescript-sdk.git"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json"
-  },
-  "dependencies": {
-    "openapi-fetch": "0.17.0",
-    "openapi-typescript-helpers": "0.1.0"
+    "build": "npm run build:cjs && npm run build:esm",
+    "build:cjs": "tsc -p tsconfig.cjs.json",
+    "build:esm": "tsc -p tsconfig.esm.json && node scripts/rename-to-esm-files.js build/esm"
   },
   "devDependencies": {
-    "openapi-typescript": "7.13.0",
-    "typescript": "5.9.3",
-    "yaml": "2.8.4"
-  }
+    "@types/node": "22.20.7",
+    "typescript": "5.9.3"
+  },
+  "main": "./build/cjs/index.js",
+  "module": "./build/esm/index.mjs",
+  "types": "./build/cjs/index.d.ts"
 }

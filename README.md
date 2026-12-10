@@ -16,40 +16,41 @@ For a preview, open the **Build SDK preview** run in [WattsonHealth Actions](htt
 
 ## First API call
 
-Create a read-scoped [organization API key](https://app.tremi.ai/settings/api) and set it as `TREMI_API_KEY` in the server environment. The examples use a package generated from a Tremi API schema.
+Create a read-scoped [organization API key](https://app.tremi.ai/settings/api) and set it as `TREMI_API_KEY` in the server environment. The examples use a package generated from the Tremi production schema.
 
 ```ts
-import { createTremiClient } from "@wattson-health/tremi-sdk";
+import { TremiApiClient } from "@wattson-health/tremi-sdk";
 
-const apiKey = process.env.TREMI_API_KEY;
-if (!apiKey) throw new Error("Set TREMI_API_KEY in the server environment");
+const token = process.env.TREMI_API_KEY;
+if (!token) throw new Error("Set TREMI_API_KEY in the server environment");
 
-export const tremi = createTremiClient({ apiKey, baseUrl: process.env.TREMI_BASE_URL });
-
-const { data, response } = await tremi.GET("/api/public/v1/automations/");
-if (!response.ok) throw new Error(`Tremi returned HTTP ${response.status}`);
-console.log(data?.results);
+export const tremi = new TremiApiClient({
+  token,
+  baseUrl: process.env.TREMI_BASE_URL,
+});
+const page = await tremi.automations.list({ limit: 10 });
+console.log(page.results);
 ```
+
+The client defaults to `https://app.tremi.ai`. Set `TREMI_BASE_URL=https://api.example.test` with your API origin to use the same SDK against a different deployment.
 
 ## Run an automation
 
-Use an enabled automation ID, a key with Read/Run scope, and inputs matching its declared fields. Store and reuse the same idempotency key and body when retrying one logical run.
+Use an enabled automation ID, a key with Read/Run scope, and inputs matching its declared fields. The example assumes the workflow has no required inputs. Store and reuse the same key and body for retries of one logical run.
 
 ```ts
-const { data, response } = await tremi.POST(
-  "/api/public/v1/automations/{automation_id}/runs/",
-  {
-    params: {
-      path: { automation_id: "YOUR_AUTOMATION_ID" },
-      header: { "Idempotency-Key": "example-run-unique-per-logical-run" },
-    },
-    body: { inputs: {} },
-  },
-);
-console.log(response.status, data?.id, response.headers.get("Idempotent-Replay"));
+const automationId = process.env.TREMI_AUTOMATION_ID;
+if (!automationId) throw new Error("Set TREMI_AUTOMATION_ID");
+
+const { data, rawResponse } = await tremi.automations.runsCreate({
+  automation_id: automationId,
+  "Idempotency-Key": "example-run-unique-per-logical-run",
+  inputs: {},
+}).withRawResponse();
+console.log(rawResponse.status, data.id, rawResponse.headers.get("Idempotent-Replay"));
 ```
 
-See the [Tremi Automation API reference](https://app.tremi.ai/api/public/v1/) for input shapes and required scopes.
+The SDK raises `TremiApiError` for API errors. Inspect `statusCode` and `body` for the HTTP failure and validation details. SDK calls send one attempt by default. See the [SDK method reference](reference.md) and the [Tremi Automation API reference](https://app.tremi.ai/api/public/v1/).
 
 ## Use with React
 
@@ -60,27 +61,22 @@ Use this server function from an existing authenticated Next.js route handler af
 import { tremi } from "@/server/tremi";
 
 export async function listAutomations() {
-  const { data } = await tremi.GET("/api/public/v1/automations/");
-  if (!data) return Response.json({ message: "Couldn't load automations" }, { status: 502 });
-
-  return Response.json(data.results.map(({ id, name }) => ({ id, name })));
+  const { results } = await tremi.automations.list();
+  return results.map(({ id, name }) => ({ id, name }));
 }
 ```
 
-React can fetch `/api/automations` with `fetch` or its data-fetching library. Keep the Tremi key in server environment variables.
+React can fetch your route with `fetch` or its data-fetching library. Keep the Tremi key in server environment variables.
 
-## Generate and build
+## Package locally
 
 From a checkout with Node.js 22 or newer and Bash:
 
 ```bash
 npm ci
-./scripts/build.sh generate openapi.yml
 ./scripts/build.sh package
 ```
 
-`package` writes and install-tests the tarball under `dist/`. To test a different schema, run `./scripts/build.sh generate /path/to/public-openapi-schema.yml APP_SHA refs/heads/my-branch` before packaging. Use a 40-character WattsonHealth commit SHA. Check `provenance.json` and the generated changes before committing.
-
-Pull requests run the same generator and package checks. Maintainers can run **Release SDK** from `main` with an unused `X.Y.Z` version after merging a production sync PR. The workflow tags the SDK commit and attaches its tested tarball and provenance.
+The build uses the checked-in client source and writes and install-tests the tarball under `dist/`. Pull requests run the same package checks. To refresh the SDK source, a maintainer runs **Sync production SDKs** from WattsonHealth `main` and merges its generated-code PR. To release, run **Release SDK** from this repository's `main` with an unused `X.Y.Z` version. The tagged GitHub Release attaches the tested tarball and provenance.
 
 [Apache 2.0 license](LICENSE)
