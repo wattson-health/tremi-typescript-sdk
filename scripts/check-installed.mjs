@@ -1,8 +1,18 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 
 import { TremiApiClient, TremiApiError } from "@wattson-health/tremi-sdk";
 import source from "@wattson-health/tremi-sdk/provenance.json" with { type: "json" };
 
+const { version: installedVersion } = JSON.parse(
+  readFileSync(
+    new URL(
+      "./node_modules/@wattson-health/tremi-sdk/package.json",
+      import.meta.url,
+    ),
+    "utf8",
+  ),
+);
 const automation = "00000000-0000-4000-8000-000000000001";
 const action = "00000000-0000-4000-8000-000000000002";
 const run = "00000000-0000-4000-8000-000000000003";
@@ -29,6 +39,11 @@ async function responseFor(input, init) {
   const url = new URL(request.url);
   assert.equal(url.host, expectedHost);
   assert.equal(request.headers.get("Authorization"), "Bearer mock-token");
+  assert.equal(request.headers.get("X-Fern-SDK-Version"), installedVersion);
+  assert.equal(
+    request.headers.get("User-Agent"),
+    `@wattson-health/tremi-sdk/${installedVersion}`,
+  );
   const key = request.headers.get("Idempotency-Key") ?? "";
   const path = url.pathname;
   const index = keyFor(path, key);

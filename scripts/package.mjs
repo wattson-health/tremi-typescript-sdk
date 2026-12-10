@@ -13,6 +13,38 @@ import { resolve } from "node:path";
 
 import { checkProvenance, root } from "./provenance.mjs";
 
+// Fern emits version literals in both transports. Stamp only the files being packed.
+async function setSdkHeaderVersion(packageDir, version) {
+  for (const [format, extension] of [
+    ["cjs", "js"],
+    ["esm", "mjs"],
+  ]) {
+    for (const module of ["Client", "http/transport/request-builder"]) {
+      const file = resolve(
+        packageDir,
+        "build",
+        format,
+        `${module}.${extension}`,
+      );
+      let text = await readFile(file, "utf8");
+      const headers = [
+        /(["']X-Fern-SDK-Version["'](?:\s*:\s*|\s*,\s*value:\s*)["'])[^"'\n]+(["'])/g,
+        /(["']User-Agent["'](?:\s*:\s*|\s*,\s*value:\s*)["']@wattson-health\/tremi-sdk\/)[^"'\n]+(["'])/g,
+      ];
+      for (const header of headers) {
+        if ([...text.matchAll(header)].length !== 1) {
+          throw new Error(`Missing or ambiguous Fern SDK header in ${module}.`);
+        }
+        text = text.replace(
+          header,
+          (_match, opening, closing) => opening + version + closing,
+        );
+      }
+      await writeFile(file, text);
+    }
+  }
+}
+
 const [, , releaseVersion] = process.argv;
 if (
   releaseVersion !== undefined &&
@@ -59,6 +91,7 @@ try {
       recursive: true,
     });
   }
+  await setSdkHeaderVersion(packageDir, version);
   const manifest = JSON.parse(
     await readFile(resolve(root, "package.json"), "utf8"),
   );
