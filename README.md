@@ -54,8 +54,8 @@ The SDK raises `TremiApiError` for API errors. Inspect `statusCode` and `body` f
 
 ## Watch resource changes
 
-Check the release notes for the first version with realtime support, or use a
-WattsonHealth preview build with realtime enabled. Pass the same organization API key
+Use an SDK release that supports resource events or a WattsonHealth preview
+build with the event stream enabled. Pass the same organization API key
 to `TremiApiClient` that you use for REST. A Read key receives events for readable
 resources such as runs and actions. Configuration, connection, and configured
 capability events require Read/Run/Create. Organization and object-level access
@@ -96,7 +96,7 @@ export function watchRuns(tremi: TremiApiClient, openRunId: string) {
     await Promise.all([refreshList(), refreshRun()]);
   }
 
-  const unsubscribe = tremi.realtime.onEvent(
+  const unsubscribe = tremi.events.onEvent(
     (event) => {
       if (event.resource !== "runs") return;
       if (event.id === undefined || event.id === openRunId) return refreshVisible();
@@ -115,14 +115,14 @@ export function watchRuns(tremi: TremiApiClient, openRunId: string) {
 
 Call the returned function when the view closes. A client shares one socket
 among its listeners, and each listener filters events locally. The socket
-closes when the last listener unsubscribes. Call `tremi.realtime.close()` to
-shut down the feed explicitly.
+closes when the last listener unsubscribes. Call `tremi.events.close()` to
+shut down the event stream explicitly.
 
 The SDK reconnects after transient failures using backoff and jitter. Every
 authenticated connection calls `onReady`, so refresh the lists and known IDs
 your application is showing. Events are best-effort signals to read current
 state. An invalid, expired, revoked, or rotated key stops automatic retries and
-reports a `TremiRealtimeError` through `onError`. Use a current key to resume.
+reports a `TremiEventError` through `onError`. Use a current key to resume.
 See the [Tremi Automation API reference](https://app.tremi.ai/api/public/v1/).
 
 ## Use with React
