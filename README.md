@@ -52,6 +52,79 @@ console.log(rawResponse.status, data.id, rawResponse.headers.get("Idempotent-Rep
 
 The SDK raises `TremiApiError` for API errors. Inspect `statusCode` and `body` for the HTTP failure and validation details. SDK calls send one attempt by default. See the [SDK method reference](reference.md) and the [Tremi Automation API reference](https://app.tremi.ai/api/public/v1/).
 
+## Watch resource changes
+
+Use an SDK release that supports resource events or a WattsonHealth preview
+build with the event stream enabled. Pass the same organization API key
+to `TremiApiClient` that you use for REST. A Read key receives events for readable
+resources such as runs and actions. Configuration, connection, and configured
+capability events require Read/Run/Create. Organization and object-level access
+rules apply to every event.
+
+Node.js 22 or newer uses its native WebSocket. A browser or Chrome extension can
+use the same client with a key entered by the caller. Keep that key in memory
+for the active client. Never embed a shared organization key in shipped
+JavaScript or bundle it with an extension. For external browser origins, the
+client omits cookies on public resource reads. Use a backend you control for
+cross-origin write operations.
+
+This example refreshes the visible list and the open run on initial connection
+and reconnect. An event without an ID may affect the collection. Check `id`
+before using it for a detail request. The request counters let a newer read
+replace an older in-flight read even when responses arrive out of order.
+
+```ts
+import { TremiApiClient } from "@wattson-health/tremi-sdk";
+
+export function watchRuns(tremi: TremiApiClient, openRunId: string) {
+  let listRequest = 0;
+  let runRequest = 0;
+
+  async function refreshList() {
+    const request = ++listRequest;
+    const page = await tremi.runs.list({ limit: 25 });
+    if (request === listRequest) console.log(page.results);
+  }
+
+  async function refreshRun() {
+    const request = ++runRequest;
+    const run = await tremi.runs.retrieve({ run_id: openRunId });
+    if (request === runRequest) console.log(run);
+  }
+
+  async function refreshVisible() {
+    await Promise.all([refreshList(), refreshRun()]);
+  }
+
+  const unsubscribe = tremi.events.onEvent(
+    (event) => {
+      if (event.resource !== "runs") return;
+      if (event.id === undefined || event.id === openRunId) return refreshVisible();
+      return refreshList();
+    },
+    { onReady: refreshVisible, onError: console.error },
+  );
+
+  return () => {
+    ++listRequest;
+    ++runRequest;
+    unsubscribe();
+  };
+}
+```
+
+Call the returned function when the view closes. A client shares one socket
+among its listeners, and each listener filters events locally. The socket
+closes when the last listener unsubscribes. Call `tremi.events.close()` to
+shut down the event stream explicitly.
+
+The SDK reconnects after transient failures using backoff and jitter. Every
+authenticated connection calls `onReady`, so refresh the lists and known IDs
+your application is showing. Events are best-effort signals to read current
+state. An invalid, expired, revoked, or rotated key stops automatic retries and
+reports a `TremiEventError` through `onError`. Use a current key to resume.
+See the [Tremi Automation API reference](https://app.tremi.ai/api/public/v1/).
+
 ## Use with React
 
 Use this server function from an existing authenticated Next.js route handler after checking the signed-in user's access to the Tremi organization. Return only the fields the UI needs.
