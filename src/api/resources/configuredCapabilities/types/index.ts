@@ -1,7 +1,13 @@
 export { ConfiguredCapabilitiesListRequestKindItem } from './ConfiguredCapabilitiesListRequestKindItem';
 export { ConfiguredCapabilitiesListRequestOrderingItem } from './ConfiguredCapabilitiesListRequestOrderingItem';
 export { ConfiguredCapabilitiesListRequestStatusItem } from './ConfiguredCapabilitiesListRequestStatusItem';
+export type { PublicConfiguredCapabilityRequest } from './PublicConfiguredCapabilityRequest';
 export type { ConfiguredCapabilitiesListBadRequestResponse } from './ConfiguredCapabilitiesListBadRequestResponse';
+export type { ConfiguredCapabilitiesListForbiddenResponse } from './ConfiguredCapabilitiesListForbiddenResponse';
 export type { ConfiguredCapabilitiesCreateBadRequestResponse } from './ConfiguredCapabilitiesCreateBadRequestResponse';
+export type { ConfiguredCapabilitiesCreateForbiddenResponse } from './ConfiguredCapabilitiesCreateForbiddenResponse';
+export type { ConfiguredCapabilitiesRetrieveForbiddenResponse } from './ConfiguredCapabilitiesRetrieveForbiddenResponse';
 export type { ConfiguredCapabilitiesPartialUpdateBadRequestResponse } from './ConfiguredCapabilitiesPartialUpdateBadRequestResponse';
+export type { ConfiguredCapabilitiesPartialUpdateForbiddenResponse } from './ConfiguredCapabilitiesPartialUpdateForbiddenResponse';
 export type { ConfiguredCapabilitiesDeployCreateBadRequestResponse } from './ConfiguredCapabilitiesDeployCreateBadRequestResponse';
+export type { ConfiguredCapabilitiesDeployCreateForbiddenResponse } from './ConfiguredCapabilitiesDeployCreateForbiddenResponse';

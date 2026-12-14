@@ -2,20 +2,12 @@ import {
   PublicConfiguredCapabilityKindEnum,
   publicConfiguredCapabilityKindEnum,
 } from '../../../../types/PublicConfiguredCapabilityKindEnum';
-import {
-  PublicConfiguredCapabilityStatusEnum,
-  publicConfiguredCapabilityStatusEnum,
-} from '../../../../types/PublicConfiguredCapabilityStatusEnum';
 
-export interface PatchedPublicConfiguredCapability {
+export interface PatchedPublicConfiguredCapabilityRequest {
   /** UUID of the saved, configured action or trigger. Obtain it from the configured capabilities list. */
   configured_capability_id: string;
-  /** Stable UUID for this Strategy resource. */
-  id?: string;
   /** Authorized provider account used by this capability. */
   connection?: string;
-  /** Integration that owns the selected app, account or component. */
-  provider?: string;
   /** Organization-visible name used in Strategy capability selectors. */
   name?: string;
   /** Optional explanation of the external event or action. */
@@ -25,15 +17,6 @@ export interface PatchedPublicConfiguredCapability {
    * * `action` - Action
    */
   kind?: PublicConfiguredCapabilityKindEnum;
-  /**
-   * * `draft` - Draft
-   * * `active` - Active
-   * * `disabled` - Disabled
-   * * `archived` - Archived
-   */
-  status?: PublicConfiguredCapabilityStatusEnum;
-  /** Monotonic provider-configuration version managed by the model manager. */
-  version?: number;
   /** Provider-stable application identifier. */
   app_key?: string;
   /** Provider application display name captured during authoring. */
@@ -50,6 +33,4 @@ export interface PatchedPublicConfiguredCapability {
   configured_property_labels?: Record<string, string>;
   /** Provider state token that links dependent option lookups to the configuration being edited. */
   configuration_state_id?: string;
-  /** Stable non-secret code for the latest deployment failure. */
-  activation_error_code?: string;
 }

@@ -19,6 +19,7 @@ import {
   paginatedPublicAutomationSummaryListResponse,
 } from '../../../types/PaginatedPublicAutomationSummaryList';
 import { ApiErrorDetail } from '../../../types/ApiErrorDetail';
+import { AutomationsListForbiddenResponse } from '../types/AutomationsListForbiddenResponse';
 import {
   AutomationsActivationPreflightRetrieveRequest,
   AutomationsBulkRunsCreateRequest,
@@ -30,35 +31,39 @@ import {
   AutomationsRetrieveRequest,
   ConfigurationDraftToken,
   ConfigurationPublicationRequest,
-  PatchedPublicAutomationMetadata,
+  PatchedPublicAutomationMetadataRequest,
   PublicAutomationRunRequest,
   StrategyActivationRequest,
   StrategyConfigurationSaveRequest,
 } from './requests';
 import {
-  PublicAutomationCreate,
-  publicAutomationCreateRequest,
-} from '../types/PublicAutomationCreate';
+  PublicAutomationCreateRequest,
+  publicAutomationCreateRequestRequest,
+} from '../types/PublicAutomationCreateRequest';
 import {
   PublicAutomationSummary,
   publicAutomationSummaryResponse,
 } from '../../../types/PublicAutomationSummary';
 import { AutomationsCreateBadRequestResponse } from '../types/AutomationsCreateBadRequestResponse';
+import { AutomationsCreateForbiddenResponse } from '../types/AutomationsCreateForbiddenResponse';
 import {
   PublicAutomationDetail,
   publicAutomationDetailResponse,
 } from '../../../types/PublicAutomationDetail';
-import { patchedPublicAutomationMetadataRequest } from '../types/PatchedPublicAutomationMetadata';
+import { PublicApiSuspensionError } from '../../../types/PublicApiSuspensionError';
+import { patchedPublicAutomationMetadataRequestRequest } from '../types/PatchedPublicAutomationMetadataRequest';
 import {
   PublicAutomationMetadata,
   publicAutomationMetadataResponse,
 } from '../../../types/PublicAutomationMetadata';
 import { AutomationsPartialUpdateBadRequestResponse } from '../types/AutomationsPartialUpdateBadRequestResponse';
+import { AutomationsPartialUpdateForbiddenResponse } from '../types/AutomationsPartialUpdateForbiddenResponse';
 import {
   StrategyActivationPreflight,
   strategyActivationPreflightResponse,
 } from '../../../types/StrategyActivationPreflight';
 import { AutomationsActivationPreflightRetrieveBadRequestResponse } from '../types/AutomationsActivationPreflightRetrieveBadRequestResponse';
+import { AutomationsActivationPreflightRetrieveForbiddenResponse } from '../types/AutomationsActivationPreflightRetrieveForbiddenResponse';
 import {
   PublicBulkRunRequest,
   publicBulkRunRequestRequest,
@@ -68,41 +73,52 @@ import {
   publicBulkRunResultResponse,
 } from '../../../types/PublicBulkRunResult';
 import { AutomationsBulkRunsCreateBadRequestResponse } from '../types/AutomationsBulkRunsCreateBadRequestResponse';
+import { AutomationsBulkRunsCreateForbiddenResponse } from '../types/AutomationsBulkRunsCreateForbiddenResponse';
 import {
   PublicBulkRunPreview,
   publicBulkRunPreviewResponse,
 } from '../../../types/PublicBulkRunPreview';
 import { AutomationsBulkRunsValidateCreateBadRequestResponse } from '../types/AutomationsBulkRunsValidateCreateBadRequestResponse';
+import { AutomationsBulkRunsValidateCreateForbiddenResponse } from '../types/AutomationsBulkRunsValidateCreateForbiddenResponse';
 import {
   StrategyConfigurationState,
   strategyConfigurationStateResponse,
 } from '../../../types/StrategyConfigurationState';
+import { AutomationsConfigurationRetrieveForbiddenResponse } from '../types/AutomationsConfigurationRetrieveForbiddenResponse';
 import { strategyConfigurationSaveRequestRequest } from '../types/StrategyConfigurationSaveRequest';
 import { AutomationsConfigurationUpdateBadRequestResponse } from '../types/AutomationsConfigurationUpdateBadRequestResponse';
+import { AutomationsConfigurationUpdateForbiddenResponse } from '../types/AutomationsConfigurationUpdateForbiddenResponse';
 import { configurationDraftTokenRequest } from '../types/ConfigurationDraftToken';
 import {
   ConfigurationPreflight,
   configurationPreflightResponse,
 } from '../../../types/ConfigurationPreflight';
 import { AutomationsConfigurationPreflightCreateBadRequestResponse } from '../types/AutomationsConfigurationPreflightCreateBadRequestResponse';
+import { AutomationsConfigurationPreflightCreateForbiddenResponse } from '../types/AutomationsConfigurationPreflightCreateForbiddenResponse';
 import { configurationPublicationRequestRequest } from '../types/ConfigurationPublicationRequest';
 import { AutomationsConfigurationPublishCreateBadRequestResponse } from '../types/AutomationsConfigurationPublishCreateBadRequestResponse';
+import { AutomationsConfigurationPublishCreateForbiddenResponse } from '../types/AutomationsConfigurationPublishCreateForbiddenResponse';
 import {
   StrategyConfigurationVersion,
   strategyConfigurationVersionResponse,
 } from '../../../types/StrategyConfigurationVersion';
+import { AutomationsConfigurationVersionsRetrieveForbiddenResponse } from '../types/AutomationsConfigurationVersionsRetrieveForbiddenResponse';
 import { AutomationsDisableCreateBadRequestResponse } from '../types/AutomationsDisableCreateBadRequestResponse';
+import { AutomationsDisableCreateForbiddenResponse } from '../types/AutomationsDisableCreateForbiddenResponse';
 import { strategyActivationRequestRequest } from '../types/StrategyActivationRequest';
 import { AutomationsEnableCreateBadRequestResponse } from '../types/AutomationsEnableCreateBadRequestResponse';
+import { AutomationsEnableCreateForbiddenResponse } from '../types/AutomationsEnableCreateForbiddenResponse';
 import { publicAutomationRunRequestRequest } from '../types/PublicAutomationRunRequest';
 import {
   PublicAutomationRunReceipt,
   publicAutomationRunReceiptResponse,
 } from '../../../types/PublicAutomationRunReceipt';
 import { AutomationsRunsCreateBadRequestResponse } from '../types/AutomationsRunsCreateBadRequestResponse';
+import { AutomationsRunsCreateForbiddenResponse } from '../types/AutomationsRunsCreateForbiddenResponse';
 import { DraftSetupOptions, draftSetupOptionsRequest } from '../types/DraftSetupOptions';
 import { RecipeSlotOption, recipeSlotOptionResponse } from '../../../types/RecipeSlotOption';
 import { AutomationsSetupOptionsCreateBadRequestResponse } from '../types/AutomationsSetupOptionsCreateBadRequestResponse';
+import { AutomationsSetupOptionsCreateForbiddenResponse } from '../types/AutomationsSetupOptionsCreateForbiddenResponse';
 import {
   StrategyValidationRequest,
   strategyValidationRequestRequest,
@@ -112,6 +128,7 @@ import {
   strategyValidationResponseResponse,
 } from '../../../types/StrategyValidationResponse';
 import { AutomationsValidateCreateBadRequestResponse } from '../types/AutomationsValidateCreateBadRequestResponse';
+import { AutomationsValidateCreateForbiddenResponse } from '../types/AutomationsValidateCreateForbiddenResponse';
 
 export declare namespace AutomationsClient {
   export type Options = Partial<BaseClientOptions>;
@@ -400,7 +417,7 @@ Minimum key scope is **Read**.
   /**
  * Create a draft from an automation configuration supplied as JSON.
 Minimum key scope is **Read/Run/Create**.
- * @param {TremiApi.PublicAutomationCreate} request
+ * @param {TremiApi.PublicAutomationCreateRequest} request
  * @param {AutomationsClient.RequestOptions} [requestOptions] - Request-specific configuration.
  * @returns {HttpResponsePromise<TremiApi.PublicAutomationSummary>} - 
  *
@@ -419,7 +436,6 @@ Minimum key scope is **Read/Run/Create**.
  * @example
  *     await client.automations.create({
  *         name: "name",
- *         status: "draft",
  *         config: {
  *             inputs: [{
  *                 key: "key",
@@ -436,13 +452,13 @@ Minimum key scope is **Read/Run/Create**.
  *     })
  */
   create(
-    request: TremiApi.PublicAutomationCreate,
+    request: TremiApi.PublicAutomationCreateRequest,
     requestOptions?: AutomationsClient.RequestOptions,
   ): HttpResponsePromise<TremiApi.PublicAutomationSummary> {
     return HttpResponsePromise.fromPromise(this.__create(request, requestOptions));
   }
   private async __create(
-    request: TremiApi.PublicAutomationCreate,
+    request: TremiApi.PublicAutomationCreateRequest,
     requestOptions?: AutomationsClient.RequestOptions,
   ): Promise<WithRawResponse<TremiApi.PublicAutomationSummary>> {
     const resolvedConfig = this.getResolvedConfig(this.createConfig, requestOptions);
@@ -455,7 +471,7 @@ Minimum key scope is **Read/Run/Create**.
       .setBaseUrl(resolvedBaseUrl)
       .setMethod('POST')
       .setPath('/api/public/v1/automations/')
-      .setRequestSchema(publicAutomationCreateRequest)
+      .setRequestSchema(publicAutomationCreateRequestRequest)
       .addAuthHeaders(
         await resolveAuthHeaders(
           resolvedConfig,
@@ -487,6 +503,7 @@ Minimum key scope is **Read**.
  * @returns {HttpResponsePromise<TremiApi.PublicAutomationDetail>} - 
  *
  * @throws {@link TremiApi.UnauthorizedError}
+ * @throws {@link TremiApi.ForbiddenError}
  * @throws {@link TremiApi.NotFoundError}
  * @throws {@link TremiApi.NotAcceptableError}
  * @throws {@link TremiApi.TooManyRequestsError}
@@ -536,7 +553,7 @@ Minimum key scope is **Read**.
         contentType: ContentType.Json,
         status: 200,
       })
-      .setDeclaredErrorStatuses([401, 404, 406, 429])
+      .setDeclaredErrorStatuses([401, 403, 404, 406, 429])
       .addPathParam({
         key: 'automation_id',
         value: request.automation_id,
@@ -548,7 +565,7 @@ Minimum key scope is **Read**.
   /**
  * Retrieve or update one organization-owned Strategy.
 Minimum key scope is **Read/Run/Create**.
- * @param {TremiApi.PatchedPublicAutomationMetadata} request
+ * @param {TremiApi.PatchedPublicAutomationMetadataRequest} request
  * @param {AutomationsClient.RequestOptions} [requestOptions] - Request-specific configuration.
  * @returns {HttpResponsePromise<TremiApi.PublicAutomationMetadata>} - 
  *
@@ -568,13 +585,13 @@ Minimum key scope is **Read/Run/Create**.
  *     })
  */
   partialUpdate(
-    request: TremiApi.PatchedPublicAutomationMetadata,
+    request: TremiApi.PatchedPublicAutomationMetadataRequest,
     requestOptions?: AutomationsClient.RequestOptions,
   ): HttpResponsePromise<TremiApi.PublicAutomationMetadata> {
     return HttpResponsePromise.fromPromise(this.__partialUpdate(request, requestOptions));
   }
   private async __partialUpdate(
-    request: TremiApi.PatchedPublicAutomationMetadata,
+    request: TremiApi.PatchedPublicAutomationMetadataRequest,
     requestOptions?: AutomationsClient.RequestOptions,
   ): Promise<WithRawResponse<TremiApi.PublicAutomationMetadata>> {
     const resolvedConfig = this.getResolvedConfig(this.partialUpdateConfig, requestOptions);
@@ -587,7 +604,7 @@ Minimum key scope is **Read/Run/Create**.
       .setBaseUrl(resolvedBaseUrl)
       .setMethod('PATCH')
       .setPath('/api/public/v1/automations/{automation_id}/')
-      .setRequestSchema(patchedPublicAutomationMetadataRequest)
+      .setRequestSchema(patchedPublicAutomationMetadataRequestRequest)
       .addAuthHeaders(
         await resolveAuthHeaders(
           resolvedConfig,
@@ -611,13 +628,7 @@ Minimum key scope is **Read/Run/Create**.
         value: request.automation_id,
       })
       .addHeaderParam({ key: 'Content-Type', value: 'application/json' })
-      .addBody({
-        id: request.id,
-        name: request.name,
-        description: request.description,
-        status: request.status,
-        version: request.version,
-      })
+      .addBody({ name: request.name, description: request.description })
       .build();
     return this.client.callWithRawResponse<TremiApi.PublicAutomationMetadata>(_request);
   }
@@ -1419,7 +1430,7 @@ Minimum key scope is **Read/Run/Create**.
   }
 
   /**
- * Start or schedule a run of an enabled automation. Supply inputs as a JSON object keyed by the automation's input names. Optional metadata saves string pairs with the run for matching in later reads.
+ * Start or schedule a run of an enabled automation. Supply inputs as a JSON object keyed by the automation's input names. Optional metadata stores caller-chosen keys and JSON values for matching in later reads.
 Keep the same `Idempotency-Key`, inputs, scheduled time, and metadata when retrying a submission. A newly accepted run returns HTTP 201 with `Idempotent-Replay: false`. An exact retry returns the original run receipt with HTTP 200 and `Idempotent-Replay: true`. Reusing the key for a different run request returns HTTP 409.
 
 Minimum key scope is **Read/Run**.

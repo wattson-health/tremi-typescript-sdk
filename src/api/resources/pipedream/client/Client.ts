@@ -21,14 +21,17 @@ import {
 import { PublicConnection, publicConnectionResponse } from '../../../types/PublicConnection';
 import { PipedreamAccountsSyncCreateBadRequestResponse } from '../types/PipedreamAccountsSyncCreateBadRequestResponse';
 import { ApiErrorDetail } from '../../../types/ApiErrorDetail';
+import { PipedreamAccountsSyncCreateForbiddenResponse } from '../types/PipedreamAccountsSyncCreateForbiddenResponse';
 import {
   PipedreamAppCatalog,
   pipedreamAppCatalogResponse,
 } from '../../../types/PipedreamAppCatalog';
+import { PipedreamAppsCatalogRetrieveForbiddenResponse } from '../types/PipedreamAppsCatalogRetrieveForbiddenResponse';
 import {
   PipedreamConnectSessionStatus,
   pipedreamConnectSessionStatusResponse,
 } from '../../../types/PipedreamConnectSessionStatus';
+import { PipedreamConnectSessionsRetrieveForbiddenResponse } from '../types/PipedreamConnectSessionsRetrieveForbiddenResponse';
 import { PipedreamConnectSessionsRetrieveRequest } from './requests';
 import {
   PublicPipedreamConnectTokenRequest,
@@ -39,6 +42,7 @@ import {
   pipedreamConnectTokenResultResponse,
 } from '../../../types/PipedreamConnectTokenResult';
 import { PipedreamConnectTokenCreateBadRequestResponse } from '../types/PipedreamConnectTokenCreateBadRequestResponse';
+import { PipedreamConnectTokenCreateForbiddenResponse } from '../types/PipedreamConnectTokenCreateForbiddenResponse';
 
 export declare namespace PipedreamClient {
   export type Options = Partial<BaseClientOptions>;

@@ -19,6 +19,7 @@ import {
   publicCommunicationRecordResponse,
 } from '../../../types/PublicCommunicationRecord';
 import { ApiErrorDetail } from '../../../types/ApiErrorDetail';
+import { PublicApiSuspensionError } from '../../../types/PublicApiSuspensionError';
 import { CommunicationRecordsRetrieveRequest } from './requests';
 
 export declare namespace CommunicationRecordsClient {
@@ -52,6 +53,7 @@ Minimum key scope is **Read**.
  * @returns {HttpResponsePromise<TremiApi.PublicCommunicationRecord>} - 
  *
  * @throws {@link TremiApi.UnauthorizedError}
+ * @throws {@link TremiApi.ForbiddenError}
  * @throws {@link TremiApi.NotFoundError}
  * @throws {@link TremiApi.NotAcceptableError}
  * @throws {@link TremiApi.TooManyRequestsError}
@@ -101,7 +103,7 @@ Minimum key scope is **Read**.
         contentType: ContentType.Json,
         status: 200,
       })
-      .setDeclaredErrorStatuses([401, 404, 406, 429])
+      .setDeclaredErrorStatuses([401, 403, 404, 406, 429])
       .addPathParam({
         key: 'communication_record_id',
         value: request.communication_record_id,

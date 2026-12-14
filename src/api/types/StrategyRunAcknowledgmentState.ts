@@ -1,7 +1,7 @@
 import * as core from '../../core';
 
 /**
- * Safe release eligibility and the confirmation required for a manual retry.
+ * Safe release eligibility and confirmation required for retrying failed effects.
  */
 export interface StrategyRunAcknowledgmentState {
   /** Whether the current review revision can be acknowledged. */

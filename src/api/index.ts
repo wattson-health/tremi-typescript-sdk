@@ -23,6 +23,7 @@ export * as capabilities from './resources/capabilities/api';
 export * as communicationRecords from './resources/communicationRecords/api';
 export * as configuredCapabilities from './resources/configuredCapabilities/api';
 export * as connections from './resources/connections/api';
+export * as organization from './resources/organization/api';
 export * as pipedream from './resources/pipedream/api';
 export * as recipes from './resources/recipes/api';
 export * as runGroups from './resources/runGroups/api';

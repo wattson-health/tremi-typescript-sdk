@@ -16,6 +16,7 @@ import { Supplier, resolveHeaders } from '../../../../http/utils/supplier';
 import { TremiApiEnvironment } from '../../../../http/environment';
 import { StrategyRecipeList, strategyRecipeListResponse } from '../../../types/StrategyRecipeList';
 import { ApiErrorDetail } from '../../../types/ApiErrorDetail';
+import { PublicApiSuspensionError } from '../../../types/PublicApiSuspensionError';
 import { StrategyRecipe, strategyRecipeResponse } from '../../../types/StrategyRecipe';
 import {
   RecipeSlotOptionsRequest,
@@ -29,12 +30,15 @@ import {
   publicAutomationDetailResponse,
 } from '../../../types/PublicAutomationDetail';
 import { RecipesCreateBadRequestResponse } from '../types/RecipesCreateBadRequestResponse';
+import { RecipesCreateForbiddenResponse } from '../types/RecipesCreateForbiddenResponse';
 import { strategyRecipePrepareRequest } from '../types/StrategyRecipePrepare';
 import { RecipePrepared, recipePreparedResponse } from '../../../types/RecipePrepared';
 import { RecipesPrepareCreateBadRequestResponse } from '../types/RecipesPrepareCreateBadRequestResponse';
+import { RecipesPrepareCreateForbiddenResponse } from '../types/RecipesPrepareCreateForbiddenResponse';
 import { recipeSlotOptionsRequestRequest } from '../types/RecipeSlotOptionsRequest';
 import { RecipeSlotOption, recipeSlotOptionResponse } from '../../../types/RecipeSlotOption';
 import { RecipesSlotOptionsCreateBadRequestResponse } from '../types/RecipesSlotOptionsCreateBadRequestResponse';
+import { RecipesSlotOptionsCreateForbiddenResponse } from '../types/RecipesSlotOptionsCreateForbiddenResponse';
 
 export declare namespace RecipesClient {
   export type Options = Partial<BaseClientOptions>;
@@ -114,6 +118,7 @@ Minimum key scope is **Read**.
  * @returns {HttpResponsePromise<TremiApi.StrategyRecipeList>} - 
  *
  * @throws {@link TremiApi.UnauthorizedError}
+ * @throws {@link TremiApi.ForbiddenError}
  * @throws {@link TremiApi.NotFoundError}
  * @throws {@link TremiApi.NotAcceptableError}
  * @throws {@link TremiApi.TooManyRequestsError}
@@ -159,7 +164,7 @@ Minimum key scope is **Read**.
         contentType: ContentType.Json,
         status: 200,
       })
-      .setDeclaredErrorStatuses([401, 404, 406, 429])
+      .setDeclaredErrorStatuses([401, 403, 404, 406, 429])
       .build();
     return this.client.callWithRawResponse<TremiApi.StrategyRecipeList>(_request);
   }
@@ -172,6 +177,7 @@ Minimum key scope is **Read**.
  * @returns {HttpResponsePromise<TremiApi.StrategyRecipe>} - 
  *
  * @throws {@link TremiApi.UnauthorizedError}
+ * @throws {@link TremiApi.ForbiddenError}
  * @throws {@link TremiApi.NotFoundError}
  * @throws {@link TremiApi.NotAcceptableError}
  * @throws {@link TremiApi.TooManyRequestsError}
@@ -224,7 +230,7 @@ Minimum key scope is **Read**.
         contentType: ContentType.Json,
         status: 200,
       })
-      .setDeclaredErrorStatuses([401, 404, 406, 429])
+      .setDeclaredErrorStatuses([401, 403, 404, 406, 429])
       .addPathParam({
         key: 'recipe_key',
         value: request.recipe_key,

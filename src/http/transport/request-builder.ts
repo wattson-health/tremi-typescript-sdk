@@ -11,7 +11,7 @@ import {
   StreamEventShape,
 } from './types';
 import { ContentType, HttpMethod, BaseClientOptions } from '../types';
-import { TremiApiEnvironment } from '../environment';
+import { bearerToken, resolveApiOrigin } from '../../tremi-environment';
 import { SerializationStyle } from '../serialization/base-serializer';
 
 /**
@@ -22,6 +22,8 @@ import { SerializationStyle } from '../serialization/base-serializer';
 export class RequestBuilder<Page extends unknown[] = unknown[]> {
   /** Internal request parameters being built */
   private params: CreateRequestParameters<Page>;
+  // Preserve whether the caller supplied an origin before applying defaults.
+  private explicitBaseUrl?: string;
 
   /**
    * Creates a new request builder with default configuration.
@@ -29,7 +31,7 @@ export class RequestBuilder<Page extends unknown[] = unknown[]> {
    */
   constructor() {
     this.params = {
-      baseUrl: TremiApiEnvironment.Default,
+      baseUrl: '',
       method: 'GET',
       path: '',
       config: {
@@ -92,9 +94,7 @@ export class RequestBuilder<Page extends unknown[] = unknown[]> {
    * @returns This builder instance for method chaining
    */
   setBaseUrl(baseUrl?: string): RequestBuilder<Page> {
-    if (baseUrl) {
-      this.params.baseUrl = baseUrl;
-    }
+    this.explicitBaseUrl = baseUrl;
     return this;
   }
 
@@ -180,8 +180,9 @@ export class RequestBuilder<Page extends unknown[] = unknown[]> {
     }
 
     for (const [key, value] of Object.entries(headers)) {
-      this.params.headers.set(key, {
-        key,
+      const name = key.toLowerCase() === 'authorization' ? 'Authorization' : key;
+      this.params.headers.set(name, {
+        key: name,
         value,
         explode: false,
         style: SerializationStyle.SIMPLE,
@@ -317,8 +318,9 @@ export class RequestBuilder<Page extends unknown[] = unknown[]> {
       return this;
     }
 
-    this.params.headers.set(param.key, {
-      key: param.key,
+    const key = param.key.toLowerCase() === 'authorization' ? 'Authorization' : param.key;
+    this.params.headers.set(key, {
+      key,
       value: param.value,
       explode: param.explode ?? true,
       style: param.style ?? SerializationStyle.SIMPLE,
@@ -375,7 +377,10 @@ export class RequestBuilder<Page extends unknown[] = unknown[]> {
         this.addQueryParam({ key: name, value: values.length > 1 ? values : values[0] });
       }
     }
-    return new Request<Page>(this.params);
+    const request = new Request<Page>(this.params);
+    // Fern has already resolved auth and merged headers for this request.
+    request.baseUrl = resolveApiOrigin(bearerToken(request.getHeaders()), this.explicitBaseUrl);
+    return request;
   }
 
   private toBase64(str: string): string {

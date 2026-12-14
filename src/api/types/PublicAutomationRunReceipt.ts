@@ -7,8 +7,8 @@ import { Status572Enum, status572Enum } from './Status572Enum';
 export interface PublicAutomationRunReceipt {
   /** UUID of the accepted run. Retrieve it by this ID or find it in the run list. */
   id?: string;
-  /** Caller-supplied string pairs saved with this run. The same values are available from the run list and detail endpoints. */
-  metadata?: Record<string, string>;
+  /** Metadata supplied when starting this run, including on an exact retry. Run list and detail return the current metadata. */
+  metadata?: Record<string, unknown>;
   /** UUID of the automation that owns this resource or configuration. */
   automation_id?: string;
   /** Numbered, published automation configuration to execute or inspect. */

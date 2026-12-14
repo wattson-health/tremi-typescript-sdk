@@ -12,8 +12,8 @@ export interface BulkRunRow {
   selected?: boolean;
   /** Map automation input names to raw cell values to normalize for this row. */
   inputs: Record<string, unknown>;
-  /** String keys and values to store on the run created for this selected row. Use these to associate the run with an external record. */
-  metadata?: Record<string, string>;
+  /** Caller-chosen keys and JSON values to store on the run created for this selected row. Use these to associate the run with an external record. */
+  metadata?: Record<string, unknown>;
   /** Caller-requested start time, before adjustments for configured hours. */
   scheduled_at?: string | null;
 }

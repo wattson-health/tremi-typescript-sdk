@@ -13,8 +13,8 @@ import { BulkRunRow, bulkRunRow, bulkRunRowRequest, bulkRunRowResponse } from '.
 export interface PublicBulkRunRequest {
   /** Optional workflow group name; blank uses the workflow name and import time. */
   group_name?: string;
-  /** Optional string pairs attached to the entire accepted batch. */
-  metadata?: Record<string, string>;
+  /** Optional caller-chosen keys and JSON values attached to the entire accepted batch. */
+  metadata?: Record<string, unknown>;
   /** IANA timezone used to interpret local dates and times. */
   timezone: string;
   /** One-time scheduling controls, interpreted before workflow input defaults. */

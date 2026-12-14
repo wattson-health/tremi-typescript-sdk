@@ -24,10 +24,10 @@ export interface PublicAutomationRun {
   automation_id?: string;
   /** Numbered, published automation configuration to execute or inspect. */
   automation_version?: number;
-  /** UUID of the batch associated with these runs. */
-  group_id?: string;
-  /** String keys and values supplied by the caller for this run. Batch metadata is stored separately on the group. */
-  metadata?: Record<string, string>;
+  /** UUID of the containing batch, or null for a run outside a batch. */
+  group_id?: string | null;
+  /** Current caller-supplied metadata on this run. Keys map to JSON values. Batch metadata is stored separately on the group. */
+  metadata?: Record<string, unknown>;
   /** * `pending` - Pending
    * `active` - Active
    * `completed` - Completed
@@ -69,7 +69,7 @@ export interface PublicAutomationRun {
   analysis_revision?: number;
   /** Monotonic release revision protecting against stale acknowledgments. */
   acknowledgment_revision?: number;
-  /** Safe release eligibility and the confirmation required for a manual retry. */
+  /** Safe release eligibility and confirmation required for retrying failed effects. */
   acknowledgment: StrategyRunAcknowledgmentState;
   /** Expose the waiting checkpoint and whether its review can continue. */
   action_controls: PublicRunReviewControls;

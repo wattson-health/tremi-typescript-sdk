@@ -1,5 +1,4 @@
 import * as core from '../../../../core';
-import { Status082Enum, status082Enum } from '../../../types/Status082Enum';
 import {
   StrategyDraftConfigSchema,
   strategyDraftConfigSchema,
@@ -20,23 +19,13 @@ import {
 } from '../../../types/RecipeSource';
 
 /**
- * Create a scoped draft using the same canonical configuration as the builder.
+ * Describe the authored fields accepted when creating an automation draft.
  */
-export interface PublicAutomationCreate {
-  /** Stable UUID for this Strategy resource. */
-  id?: string;
+export interface PublicAutomationCreateRequest {
   /** Organization-visible name for this Strategy blueprint. */
   name: string;
   /** Optional explanation of the objective and intended use. */
   description?: string;
-  /** * `draft` - Draft
-   * `activating` - Activating
-   * `enabled` - Enabled
-   * `activation_failed` - Activation failed
-   * `archived` - Archived */
-  status: Status082Enum;
-  /** Monotonic executable-config version managed by StrategyManager. */
-  version?: number;
   /** A complete authoring definition with explicit pending resource references. */
   config: StrategyDraftConfigSchema;
   /** Setup resources and bindings that still need to be reviewed for this draft. */
@@ -48,26 +37,23 @@ export interface PublicAutomationCreate {
 }
 
 /**
- * Cast schema for the PublicAutomationCreate model — a bare identity (see cast.ts): this
+ * Cast schema for the PublicAutomationCreateRequest model — a bare identity (see cast.ts): this
  * export is never itself used for wire<->app rename, only referenced by name from other files.
  */
-export const publicAutomationCreate = core.cast.identity<PublicAutomationCreate>();
+export const publicAutomationCreateRequest = core.cast.identity<PublicAutomationCreateRequest>();
 
 /**
- * Cast schema for mapping API responses to the PublicAutomationCreate application shape.
+ * Cast schema for mapping API responses to the PublicAutomationCreateRequest application shape.
  * Renames wire keys to idiomatic property names; performs no validation (see cast.ts).
  */
-export const publicAutomationCreateResponse = core.cast.object(
+export const publicAutomationCreateRequestResponse = core.cast.object(
   (raw: any): any => {
     if (raw === null || raw === undefined) {
       return raw;
     }
     const __declaredKeys = new Set<string>([
-      'id',
       'name',
       'description',
-      'status',
-      'version',
       'config',
       'draft_setup',
       'recipe_source',
@@ -81,11 +67,8 @@ export const publicAutomationCreateResponse = core.cast.object(
     }
     return {
       ...__extras,
-      id: raw['id'],
       name: raw['name'],
       description: raw['description'],
-      status: raw['status'],
-      version: raw['version'],
       config:
         raw['config'] == null
           ? raw['config']
@@ -101,24 +84,21 @@ export const publicAutomationCreateResponse = core.cast.object(
       creation_key: raw['creation_key'],
     };
   },
-  ['name', 'status', 'config'],
+  ['name', 'config'],
 );
 
 /**
- * Cast schema for mapping the PublicAutomationCreate application shape to API requests.
+ * Cast schema for mapping the PublicAutomationCreateRequest application shape to API requests.
  * Renames idiomatic property names back to wire keys; performs no validation (see cast.ts).
  */
-export const publicAutomationCreateRequest = core.cast.object(
+export const publicAutomationCreateRequestRequest = core.cast.object(
   (raw: any): any => {
     if (raw === null || raw === undefined) {
       return raw;
     }
     return {
-      id: raw['id'],
       name: raw['name'],
       description: raw['description'],
-      status: raw['status'],
-      version: raw['version'],
       config:
         raw['config'] == null
           ? raw['config']
@@ -134,5 +114,5 @@ export const publicAutomationCreateRequest = core.cast.object(
       creation_key: raw['creation_key'],
     };
   },
-  ['name', 'status', 'config'],
+  ['name', 'config'],
 );

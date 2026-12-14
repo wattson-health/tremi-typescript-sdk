@@ -5,8 +5,8 @@ export interface PublicAutomationRunRequest {
   'Idempotency-Key': string;
   /** Values keyed by declared automation input names. Use the selected automation's input types and requiredness. */
   inputs: Record<string, unknown>;
-  /** Optional string pairs attached to this run for lookup or use as external references. */
-  metadata?: Record<string, string>;
+  /** Optional caller-chosen keys and JSON values attached to this run for lookup or use as external references. */
+  metadata?: Record<string, unknown>;
   /** Future first-outreach time with an explicit timezone offset. Use the designated input instead when the workflow config selects one. */
   scheduled_at?: string | null;
 }

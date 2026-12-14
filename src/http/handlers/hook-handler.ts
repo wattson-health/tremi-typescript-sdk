@@ -13,6 +13,7 @@ import { TooManyRequestsError } from '../../api/errors/TooManyRequestsError';
 import { ServiceUnavailableError } from '../../api/errors/ServiceUnavailableError';
 import { ActionReplacementError } from '../../api/types/ActionReplacementError';
 import { ApiErrorDetail } from '../../api/types/ApiErrorDetail';
+import { PublicApiSuspensionError } from '../../api/types/PublicApiSuspensionError';
 import { Hook } from '../hooks/hook';
 import { TransportHookAdapter } from '../transport/transport-hook-adapter';
 
@@ -76,7 +77,7 @@ export class HookHandler implements RequestHandler {
         case 401:
           throw new UnauthorizedError(body as ApiErrorDetail, response.rawResponse!);
         case 403:
-          throw new ForbiddenError(body as ApiErrorDetail, response.rawResponse!);
+          throw new ForbiddenError(body as PublicApiSuspensionError, response.rawResponse!);
         case 404:
           throw new NotFoundError(body as ApiErrorDetail, response.rawResponse!);
         case 406:

@@ -6,4 +6,6 @@ import {
 
 export type ActionsRerunCreateBadRequestResponse =
   | ApiErrorDetail
+  | Record<string, string>
+  | string[]
   | ActionsRerunCreateBadRequestResponseDetail;

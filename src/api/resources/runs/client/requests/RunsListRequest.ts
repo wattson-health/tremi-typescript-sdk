@@ -14,8 +14,8 @@ export interface RunsListRequest {
   group?: string;
   /** Number of results to return per page. */
   limit?: number;
-  /** Filter by exact, case-sensitive metadata pairs, for example metadata[external_id]=0012. All supplied pairs must match. Encode keys and values as query parameters. Send each nonempty key once, without nested brackets. */
-  metadata?: Record<string, string>;
+  /** URL-encoded JSON object for typed or nested matches. Every supplied value must be contained in saved metadata. Objects may have extra keys. Arrays may have extra elements, and element order and duplicates do not affect the match. A JSON string is distinct from a number, boolean or null. Send one metadata filter per request. */
+  metadata?: string;
   /** The initial index from which to return the results. */
   offset?: number;
   /**

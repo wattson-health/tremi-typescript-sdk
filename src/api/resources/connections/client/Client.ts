@@ -20,6 +20,7 @@ import {
 } from '../../../types/PaginatedPublicConnectionList';
 import { ConnectionsListBadRequestResponse } from '../types/ConnectionsListBadRequestResponse';
 import { ApiErrorDetail } from '../../../types/ApiErrorDetail';
+import { ConnectionsListForbiddenResponse } from '../types/ConnectionsListForbiddenResponse';
 import {
   ConnectionsListRequest,
   ConnectionsRetrieveRequest,
@@ -32,9 +33,13 @@ import {
 } from '../types/PublicConnectionCreate';
 import { PublicConnection, publicConnectionResponse } from '../../../types/PublicConnection';
 import { ConnectionsCreateBadRequestResponse } from '../types/ConnectionsCreateBadRequestResponse';
+import { ConnectionsCreateForbiddenResponse } from '../types/ConnectionsCreateForbiddenResponse';
+import { ConnectionsRetrieveForbiddenResponse } from '../types/ConnectionsRetrieveForbiddenResponse';
 import { publicConnectionSecretRequest } from '../types/PublicConnectionSecret';
 import { ConnectionsSecretUpdateBadRequestResponse } from '../types/ConnectionsSecretUpdateBadRequestResponse';
+import { ConnectionsSecretUpdateForbiddenResponse } from '../types/ConnectionsSecretUpdateForbiddenResponse';
 import { ConnectionsValidateCreateBadRequestResponse } from '../types/ConnectionsValidateCreateBadRequestResponse';
+import { ConnectionsValidateCreateForbiddenResponse } from '../types/ConnectionsValidateCreateForbiddenResponse';
 
 export declare namespace ConnectionsClient {
   export type Options = Partial<BaseClientOptions>;
