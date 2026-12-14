@@ -5,14 +5,14 @@ import {
 } from './StrategyRunMetadataSourceSchemaType';
 
 /**
- * Display one metadata value supplied when a run starts.
+ * Display the current string value of one caller-owned metadata key.
 
 The key can be chosen before any run exists. Each run supplies its own value.
  */
 export interface StrategyRunMetadataSourceSchema {
   /** Select caller-supplied run metadata for a contact fallback or automation badge. */
   type: 'run_metadata';
-  /** Exact, case-sensitive key in the run's metadata object. Choose any nonblank key without brackets or NUL. A missing or blank value is skipped. */
+  /** Exact, case-sensitive key in the run's metadata object. Choose any nonblank key without NUL. A missing or blank value is skipped. */
   metadata_key: string;
 }
 

@@ -79,7 +79,7 @@ await client.actions.retrieve({
 <dl>
 <dd>
 
-Deliberately replay one eligible action. Each accepted request can execute again. Minimum key scope is **Read/Run**.
+Deliberately replay one eligible action with no body or an empty object. Each accepted replay can repeat the external effect. Minimum key scope is **Read/Run**.
 
 </dd>
 </dl>
@@ -114,6 +114,72 @@ await client.actions.rerunCreate({
 <dd>
 
 **request:** `TremiApi.ActionsRerunCreateRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `ActionsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.actions.<a href="/src/api/resources/actions/client/Client.ts">resumeCreate</a>({ ...params }) -> TremiApi.PublicActionExecution</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+After organization reinstatement, continue the original action using its saved request and schedule. Send its exact suspension pause timestamp. Repeating the same request returns the original execution. A separate credit hold continues to apply. Minimum key scope is **Read/Run**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.actions.resumeCreate({
+  action_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
+  suspension_paused_at: '2026-12-12T09:03:00.987654Z',
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.StrategyActionExecutionResumeRequest`
 
 </dd>
 </dl>
@@ -227,8 +293,8 @@ Skip and continue only the eligible original chain, never independent work. Mini
 ```typescript
 await client.actions.skipCreate({
   action_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
-  analysis_revision: 7,
-  acknowledgment_revision: 1,
+  analysis_revision: 5,
+  acknowledgment_revision: 10,
   observed_action_version: 'observed_action_version',
 });
 ```
@@ -296,8 +362,8 @@ List automations in the key's organization across all lifecycle statuses. Minimu
 
 ```typescript
 await client.automations.list({
-  limit: 2,
-  offset: 8,
+  limit: 9,
+  offset: 6,
 });
 ```
 
@@ -389,8 +455,7 @@ await client.automations.create({
         }
       ]
     }
-  },
-  "status": "draft"
+  }
 });
 ```
 
@@ -407,7 +472,7 @@ await client.automations.create({
 <dl>
 <dd>
 
-**request:** `TremiApi.PublicAutomationCreate`
+**request:** `TremiApi.PublicAutomationCreateRequest`
 
 </dd>
 </dl>
@@ -538,7 +603,7 @@ await client.automations.partialUpdate({
 <dl>
 <dd>
 
-**request:** `TremiApi.PatchedPublicAutomationMetadata`
+**request:** `TremiApi.PatchedPublicAutomationMetadataRequest`
 
 </dd>
 </dl>
@@ -587,7 +652,7 @@ Scope the workflow before calculating its activation confirmation. Minimum key s
 ```typescript
 await client.automations.activationPreflightRetrieve({
   automation_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
-  expected_draft_revision: 9,
+  expected_draft_revision: 7,
 });
 ```
 
@@ -1042,7 +1107,7 @@ Publish the reviewed draft and optionally enable the automation. Minimum key sco
 ```typescript
 await client.automations.configurationPublishCreate({
   automation_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
-  expected_draft_revision: 7,
+  expected_draft_revision: 6,
   idempotency_key: '47efaba0-5dde-418e-956d-7a03bb715aa6',
 });
 ```
@@ -1109,7 +1174,7 @@ Retrieve the exact published configuration of this automation in your organizati
 ```typescript
 await client.automations.configurationVersionsRetrieve({
   automation_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
-  version: 1,
+  version: 6,
 });
 ```
 
@@ -1287,7 +1352,7 @@ await client.automations.enableCreate({
 <dl>
 <dd>
 
-Start or schedule a run of an enabled automation. Supply inputs as a JSON object keyed by the automation's input names. Optional metadata saves string pairs with the run for matching in later reads. Keep the same `Idempotency-Key`, inputs, scheduled time, and metadata when retrying a submission. A newly accepted run returns HTTP 201 with `Idempotent-Replay: false`. An exact retry returns the original run receipt with HTTP 200 and `Idempotent-Replay: true`. Reusing the key for a different run request returns HTTP 409. Minimum key scope is **Read/Run**.
+Start or schedule a run of an enabled automation. Supply inputs as a JSON object keyed by the automation's input names. Optional metadata stores caller-chosen keys and JSON values for matching in later reads. Keep the same `Idempotency-Key`, inputs, scheduled time, and metadata when retrying a submission. A newly accepted run returns HTTP 201 with `Idempotent-Replay: false`. An exact retry returns the original run receipt with HTTP 200 and `Idempotent-Replay: true`. Reusing the key for a different run request returns HTTP 409. Minimum key scope is **Read/Run**.
 
 </dd>
 </dl>
@@ -2013,8 +2078,8 @@ await client.configuredCapabilities.list({
   id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
   include_archived: true,
   kind: ['action'],
-  limit: 2,
-  offset: 10,
+  limit: 7,
+  offset: 7,
   ordering: ['-created_at'],
   provider: 'provider',
   search: 'search',
@@ -2088,7 +2153,6 @@ await client.configuredCapabilities.create({
   connection: '28223ad1-5890-4a0a-9ac4-1ba341b2406d',
   name: 'name',
   kind: 'event',
-  status: 'draft',
   app_key: 'app_key',
   app_name: 'app_name',
   component_key: 'component_key',
@@ -2110,7 +2174,7 @@ await client.configuredCapabilities.create({
 <dl>
 <dd>
 
-**request:** `TremiApi.PublicConfiguredCapability`
+**request:** `TremiApi.PublicConfiguredCapabilityRequest`
 
 </dd>
 </dl>
@@ -2241,7 +2305,7 @@ await client.configuredCapabilities.partialUpdate({
 <dl>
 <dd>
 
-**request:** `TremiApi.PatchedPublicConfiguredCapability`
+**request:** `TremiApi.PatchedPublicConfiguredCapabilityRequest`
 
 </dd>
 </dl>
@@ -2359,7 +2423,7 @@ await client.connections.list({
   environment: ['production'],
   id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
   include_archived: true,
-  limit: 3,
+  limit: 6,
   offset: 2,
   ordering: ['-created_at'],
   provider: ['autotask'],
@@ -2658,6 +2722,63 @@ await client.connections.validateCreate({
 <dd>
 
 **requestOptions:** `ConnectionsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+## Organization
+
+<details><summary><code>client.organization.<a href="/src/api/resources/organization/client/Client.ts">retrieve</a>() -> TremiApi.PublicOrganization</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Read the organization selected by the supplied API key and confirm the key's scope and expiration. Use the canonical frontend URL to link to resources in this deployment. Call this endpoint when you need organization details, including after an `organization` event. Opening or reconnecting the event stream uses the API key alone. Minimum key scope is **Read**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.organization.retrieve();
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**requestOptions:** `OrganizationClient.RequestOptions`
 
 </dd>
 </dl>
@@ -3072,7 +3193,7 @@ Create an independent organization draft after binding validation. Minimum key s
 ```typescript
 await client.recipes.create({
   recipe_key: 'recipe_key',
-  version: 9,
+  version: 1,
 });
 ```
 
@@ -3138,7 +3259,7 @@ Validate the selected version and every organization-owned binding. Minimum key 
 ```typescript
 await client.recipes.prepareCreate({
   recipe_key: 'recipe_key',
-  version: 4,
+  version: 6,
 });
 ```
 
@@ -3204,7 +3325,7 @@ Resolve dependencies using the same scoped choices as preparation. Minimum key s
 ```typescript
 await client.recipes.slotOptionsCreate({
   recipe_key: 'recipe_key',
-  version: 8,
+  version: 5,
   slot: 'slot',
 });
 ```
@@ -3273,9 +3394,7 @@ List paginated Strategy import groups. Minimum key scope is **Read**.
 ```typescript
 await client.runGroups.list({
   "limit": 25,
-  "metadata": {
-    "external_id": "group-001"
-  }
+  "metadata": "{\"source\": {\"system\": \"crm\"}, \"reviewed\": false}"
 });
 ```
 
@@ -3423,6 +3542,79 @@ await client.runGroups.cancelCreate({
 <dd>
 
 **request:** `TremiApi.RunGroupsCancelCreateRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RunGroupsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.runGroups.<a href="/src/api/resources/runGroups/client/Client.ts">metadataPartialUpdate</a>({ ...params }) -> TremiApi.RunMetadataPatch</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Set caller-chosen metadata keys on this run group at any stage, including after completion. Each supplied value replaces its previous value in full. Omitted keys keep their values, and JSON null is stored as a value. Omitting metadata or sending an empty object returns the current metadata without changes. Minimum key scope is **Read/Run**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.runGroups.metadataPartialUpdate({
+  "group_id": "9e87fed6-5634-4f62-b06c-f71f2c14463f",
+  "body": {
+    "metadata": {
+      "reviewed": true,
+      "source": {
+        "record_id": "0012"
+      }
+    }
+  }
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.RunGroupsMetadataPartialUpdateRequest`
 
 </dd>
 </dl>
@@ -3602,7 +3794,7 @@ Use each returned run ID to retrieve its current status, analysis, or actions. M
 await client.runGroups.rowsList({
   group_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
   limit: 2,
-  offset: 3,
+  offset: 4,
 });
 ```
 
@@ -3670,9 +3862,7 @@ List redacted Strategy runs for the current organization. Minimum key scope is *
 ```typescript
 await client.runs.list({
   "limit": 25,
-  "metadata": {
-    "external_id": "run-001"
-  },
+  "metadata": "{\"source\": {\"record_id\": \"run-001\"}}",
   "ordering": [
     "-created_at"
   ]
@@ -3788,7 +3978,7 @@ await client.runs.retrieve({
 <dl>
 <dd>
 
-Acknowledge or retry without allowing stale requests to release new work. Minimum key scope is **Read/Run**.
+Release the displayed follow-up actions. If a previously acknowledged stage was paused by organization suspension, this continues its pending or scheduled work. Earlier failures keep their recorded outcomes. Confirm possible duplicate effects only when the run's acknowledgment state requires it for a retry. Minimum key scope is **Read/Run**.
 
 </dd>
 </dl>
@@ -3806,7 +3996,7 @@ Acknowledge or retry without allowing stale requests to release new work. Minimu
 ```typescript
 await client.runs.acknowledgeCreate({
   run_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
-  acknowledgment_revision: 4,
+  acknowledgment_revision: 3,
 });
 ```
 
@@ -3872,8 +4062,8 @@ View the status and available controls for manual and completion actions in a ru
 ```typescript
 await client.runs.actionsList({
   run_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
-  limit: 2,
-  offset: 4,
+  limit: 7,
+  offset: 123,
 });
 ```
 
@@ -4134,8 +4324,8 @@ Return outreach steps in execution order. Scheduled and paused steps appear befo
 ```typescript
 await client.runs.dispatchesList({
   run_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
-  limit: 6,
-  offset: 3,
+  limit: 4,
+  offset: 2,
 });
 ```
 
@@ -4153,6 +4343,79 @@ await client.runs.dispatchesList({
 <dd>
 
 **request:** `TremiApi.RunsDispatchesListRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RunsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.runs.<a href="/src/api/resources/runs/client/Client.ts">metadataPartialUpdate</a>({ ...params }) -> TremiApi.RunMetadataPatch</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Set caller-chosen metadata keys on this run at any stage, including after completion. Each supplied value replaces its previous value in full. Omitted keys keep their values, and JSON null is stored as a value. Omitting metadata or sending an empty object returns the current metadata without changes. Minimum key scope is **Read/Run**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.runs.metadataPartialUpdate({
+  "run_id": "9e87fed6-5634-4f62-b06c-f71f2c14463f",
+  "body": {
+    "metadata": {
+      "reviewed": true,
+      "source": {
+        "record_id": "0012"
+      }
+    }
+  }
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.RunsMetadataPartialUpdateRequest`
 
 </dd>
 </dl>
@@ -4202,7 +4465,7 @@ Resume the displayed gate without retrying earlier actions. Minimum key scope is
 await client.runs.resumeReviewCreate({
   run_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
   acknowledgment_revision: 3,
-  analysis_revision: 123,
+  analysis_revision: 10,
   review_action_id: 'e05bf396-c1fa-4c58-a867-bf9857f16171',
 });
 ```
@@ -4238,3 +4501,79 @@ await client.runs.resumeReviewCreate({
 </dd>
 </dl>
 </details>
+
+## Resource events
+
+Subscribe with a caller-supplied organization API key. The SDK shares one
+socket across listeners on a client. It authenticates again after a temporary
+disconnect and signals ready after every successful organization join. Fetch
+current state on each ready signal. Events are best-effort invalidations. Use
+the REST read scopes and existing object permissions to determine access.
+The SDK stops retrying when authentication fails. Replace or reauthorize the
+key before subscribing again.
+
+| Minimum key scope | Resources                                                                                                 |
+| ----------------- | --------------------------------------------------------------------------------------------------------- |
+| Read              | `actions`, `automations`, `communication-records`, `organization`, `run-dispatches`, `run-groups`, `runs` |
+| Read/Run/Create   | `automation-configurations`, `configured-capabilities`, `connections`                                     |
+
+Every event has type `resource.changed` and a public resource name. When
+present, `id` gives the public identity to use for a REST refetch. When it is
+absent, refresh the relevant collection or the resources you already track.
+With the current organization-aware event contract, a `run-dispatches` event
+gives the public run ID. Refresh that run's dispatch list with
+`client.runs.dispatchesList({ run_id: event.id })` in TypeScript or
+`client.runs.dispatches_list(run_id=event.id)` in Python when the ID is present.
+
+On versions that expose the organization resource, a Read key can also
+receive `organization` events. The ID is the organization ID. Call
+`client.organization.retrieve()` when your app needs organization details,
+such as at app startup or after an organization event. Await the call in
+TypeScript and async Python. Opening an event stream and reconnecting use
+WebSocket authentication only.
+
+Reload state you need with the existing SDK methods. In concurrent readers,
+discard an older read if a newer notification starts a replacement read.
+Treat browser and extension keys as caller-managed secrets. Never embed a
+shared organization API key in distributed JavaScript or extension assets.
+
+```ts
+import { TremiApiClient } from "@wattson-health/tremi-sdk";
+
+export function watchRuns(tremi: TremiApiClient, openRunId: string) {
+  let listRequest = 0;
+  let runRequest = 0;
+
+  async function refreshList() {
+    const request = ++listRequest;
+    const page = await tremi.runs.list({ limit: 25 });
+    if (request === listRequest) console.log(page.results);
+  }
+
+  async function refreshRun() {
+    const request = ++runRequest;
+    const run = await tremi.runs.retrieve({ run_id: openRunId });
+    if (request === runRequest) console.log(run);
+  }
+
+  async function refreshVisible() {
+    await Promise.all([refreshList(), refreshRun()]);
+  }
+
+  const unsubscribe = tremi.events.onEvent(
+    (event) => {
+      if (event.resource !== "runs") return;
+      if (event.id === undefined || event.id === openRunId)
+        return refreshVisible();
+      return refreshList();
+    },
+    { onReady: refreshVisible, onError: console.error },
+  );
+
+  return () => {
+    ++listRequest;
+    ++runRequest;
+    unsubscribe();
+  };
+}
+```

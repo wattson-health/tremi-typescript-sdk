@@ -18,11 +18,16 @@ const { version: installedVersion } = JSON.parse(
     "utf8",
   ),
 );
+const { keys } = JSON.parse(
+  readFileSync(new URL("./environment-fixtures.json", import.meta.url), "utf8"),
+);
 const automation = "00000000-0000-4000-8000-000000000001";
 const action = "00000000-0000-4000-8000-000000000002";
 const run = "00000000-0000-4000-8000-000000000003";
 const runPath = `/api/public/v1/automations/${automation}/runs/`;
 const rerunPath = `/api/public/v1/actions/${action}/rerun/`;
+const runMetadataPath = `/api/public/v1/runs/${run}/metadata/`;
+const groupMetadataPath = `/api/public/v1/run-groups/${run}/metadata/`;
 const page = { count: 0, next: null, previous: null, results: [] };
 const validationBody = { inputs: { email: ["Required"] } };
 const receipt = {
@@ -43,7 +48,8 @@ async function responseFor(input, init) {
   const request = new Request(input, init);
   const url = new URL(request.url);
   assert.equal(url.host, expectedHost);
-  assert.equal(request.headers.get("Authorization"), "Bearer mock-token");
+  const token = expectedHost === "app.tremi.ai" ? keys.live : keys.local;
+  assert.equal(request.headers.get("Authorization"), `Bearer ${token}`);
   assert.equal(request.headers.get("X-Fern-SDK-Version"), installedVersion);
   assert.equal(
     request.headers.get("User-Agent"),
@@ -66,7 +72,12 @@ async function responseFor(input, init) {
   if (path === "/api/public/v1/automations/") {
     return Response.json(page);
   }
-  if (path === "/api/public/v1/runs/") return Response.json(page);
+  if (path === "/api/public/v1/runs/" || path === "/api/public/v1/run-groups/")
+    return Response.json(page);
+  if (path === runMetadataPath || path === groupMetadataPath) {
+    assert.equal(request.method, "PATCH");
+    return Response.json(prior.at(-1).body);
+  }
   if (path === runPath && key === "run-validation") {
     return Response.json(validationBody, { status: 400 });
   }
@@ -90,12 +101,12 @@ async function responseFor(input, init) {
   );
 }
 
-const client = new TremiApiClient({ token: "mock-token", fetch: responseFor });
+const client = new TremiApiClient({ token: keys.live, fetch: responseFor });
 if (source.source_ref === "bootstrap") {
   assert.deepEqual(await client.example.syntheticSdkProbe(), { status: "ok" });
   expectedHost = "api.example.test";
   const overridden = new TremiApiClient({
-    token: "mock-token",
+    token: keys.local,
     baseUrl: "https://api.example.test",
     fetch: responseFor,
   });
@@ -109,27 +120,52 @@ assert.deepEqual(listed, page);
 assert.equal(requests.get(keyFor("/api/public/v1/automations/")).length, 1);
 expectedHost = "api.example.test";
 const overridden = new TremiApiClient({
-  token: "mock-token",
+  token: keys.local,
   baseUrl: "https://api.example.test",
   fetch: responseFor,
 });
 assert.deepEqual(await overridden.automations.list({ limit: 10 }), page);
 expectedHost = "app.tremi.ai";
 
+const metadata = JSON.stringify({ source: { system: "crm" }, reviewed: false });
 await client.runs.list({
-  metadata: { external_id: "0012" },
+  metadata,
   ordering: ["-created_at", "updated_at"],
   status: ["active", "completed"],
 });
 const params = requests.get(keyFor("/api/public/v1/runs/"))[0].query;
 const expected = [
-  ["metadata[external_id]", "0012"],
+  ["metadata", metadata],
   ["ordering", "-created_at,updated_at"],
   ["status", "active"],
   ["status", "completed"],
 ];
 
 assert.deepEqual([...params].sort(), [...expected].sort());
+
+assert.deepEqual(await client.runGroups.list({ metadata }), page);
+assert.deepEqual(
+  requests.get(keyFor("/api/public/v1/run-groups/")).at(-1).query,
+  [["metadata", metadata]],
+);
+const patchBody = {
+  metadata: { source: { system: "crm" }, values: ["0012", false, 0, null] },
+};
+assert.deepEqual(
+  await client.runs.metadataPartialUpdate({ run_id: run, body: patchBody }),
+  patchBody,
+);
+assert.deepEqual(
+  await client.runGroups.metadataPartialUpdate({
+    group_id: run,
+    body: patchBody,
+  }),
+  patchBody,
+);
+for (const path of [runMetadataPath, groupMetadataPath]) {
+  assert.deepEqual(requests.get(keyFor(path)).at(-1).body, patchBody);
+}
+
 await assert.rejects(
   client.automations.runsCreate({
     automation_id: automation,
@@ -198,7 +234,7 @@ const disabledRerunAttempts =
   requests.get(keyFor(rerunPath)).length - defaultRerunAttempts;
 assert.equal(disabledRerunAttempts, 1);
 const noRetry = new TremiApiClient({
-  token: "mock-token",
+  token: keys.live,
   fetch: responseFor,
   maxRetries: 0,
 });

@@ -1,4 +1,5 @@
 import { Supplier, resolveHeaders } from './supplier';
+import { assertApiDestination, bearerToken, resolveApiOrigin, setRequestHeader } from '../../tremi-environment';
 import type { core } from '../types';
 import { LogConfig, Logger, sanitizeLogUrl, formatLogHeaders } from './logger';
 
@@ -44,10 +45,7 @@ export interface PassthroughRequestConfig {
  * the SDK's configured baseUrl, applies the SDK's default headers/auth/timeout/retry policy, and
  * returns the raw `Response` — no request or response schema validation.
  *
- * Header priority (later wins): SDK default headers -> auth headers (only for the baseUrl's origin
- * and the selected environment's origins, so credentials never leak to a host outside the API;
- * a request to any other host goes out without them and a warning is logged) -> `init.headers` ->
- * `requestOptions.headers`.
+ * Merge client auth and caller headers before selecting the credential's destination.
  */
 export async function makePassthroughRequest(
   input: Request | string | URL,
@@ -55,26 +53,21 @@ export async function makePassthroughRequest(
   config: PassthroughRequestConfig,
   requestOptions?: core.PassthroughRequest.RequestOptions,
 ): Promise<Response> {
-  const baseUrl = await Supplier.get(config.baseUrl);
-  const resolvedInput = resolvePassthroughInput(input, baseUrl);
-  const resolvedUrl = passthroughInputUrl(resolvedInput);
-
   const log = Logger.from(config.logging);
 
   const headers = new Headers();
   mergeHeadersInto(headers, await resolveHeaders(config.headers));
-  if (isTrustedOrigin(resolvedUrl, baseUrl, config.environmentUrls)) {
-    mergeHeadersInto(headers, config.authHeaders);
-  } else if (hasCredentials(config.authHeaders) && log.isWarn()) {
-    log.warn(
-      `HTTP Request: credentials not sent to ${describeOrigin(resolvedUrl)}: it is not a host of this client's baseUrl or environment. Create a client whose baseUrl is that host to send them.`,
-    );
-  }
-  if (resolvedInput instanceof Request) {
-    mergeHeadersInto(headers, resolvedInput.headers);
+  mergeHeadersInto(headers, config.authHeaders);
+  if (input instanceof Request) {
+    mergeHeadersInto(headers, input.headers);
   }
   mergeHeadersInto(headers, init?.headers);
   mergeHeadersInto(headers, await resolveHeaders(requestOptions?.headers));
+  const origin = resolveApiOrigin(bearerToken(headers), await Supplier.get(config.baseUrl));
+  const resolvedInput = resolvePassthroughInput(input, origin);
+  const resolvedUrl = passthroughInputUrl(resolvedInput);
+  const hasAuth = headers.has('Authorization') || Object.keys(config.authHeaders ?? {}).length > 0;
+  if (hasAuth) assertApiDestination(resolvedUrl, origin);
 
   const timeoutInSeconds = requestOptions?.timeoutInSeconds ?? config.timeoutInSeconds;
   const timeoutMs = timeoutInSeconds !== undefined ? timeoutInSeconds * 1000 : undefined;
@@ -111,7 +104,7 @@ export async function makePassthroughRequest(
     let response: Response;
     try {
       try {
-        response = await fetchImpl(requestInput, { ...init, headers, signal });
+        response = await fetchImpl(requestInput, { ...init, headers, signal, ...(hasAuth && { redirect: 'error' }) });
       } catch (error) {
         if (attempt === maxAttempts) {
           if (log.isError()) {
@@ -208,8 +201,8 @@ function parseRetryAfterMs(response: Response): number | undefined {
 }
 
 /**
- * Resolves a relative `string` input against `baseUrl`; `URL` and `Request` pass through
- * unchanged. Absolute strings (including protocol-relative `//host/path`) are also left to
+ * Capture URL objects as strings, preserve Request bodies, and resolve relative
+ * strings against the selected API origin. Absolute strings (including protocol-relative `//host/path`) are also left to
  * `new URL`'s own resolution — it already returns an absolute input untouched and joins a
  * protocol-relative one onto `baseUrl`'s scheme, so there's no need to hand-roll that check.
  */
@@ -217,6 +210,8 @@ function resolvePassthroughInput(
   input: Request | string | URL,
   baseUrl: string | undefined,
 ): Request | string | URL {
+  // Snapshot mutable URL inputs before the first transport attempt.
+  if (input instanceof URL) return input.href;
   if (typeof input !== 'string' || !baseUrl) {
     return input;
   }
@@ -228,45 +223,6 @@ function passthroughInputUrl(input: Request | string | URL): string {
     return input;
   }
   return input instanceof URL ? input.toString() : input.url;
-}
-
-/** `scheme://host[:port]` of an absolute URL; `ws`/`wss` map to `http`/`https` when asked to. */
-function originOf(url: string, mapSocketSchemes = false): string | undefined {
-  try {
-    const parsed = new URL(url);
-    if (!parsed.host) {
-      return undefined;
-    }
-    const protocol = mapSocketSchemes
-      ? parsed.protocol.replace(/^ws(s?):$/, 'http$1:')
-      : parsed.protocol;
-    return `${protocol}//${parsed.host}`;
-  } catch {
-    return undefined;
-  }
-}
-
-function isTrustedOrigin(
-  url: string,
-  baseUrl: string | undefined,
-  environmentUrls: object | undefined,
-): boolean {
-  const origin = originOf(url);
-  if (!origin) {
-    return false;
-  }
-  const environmentValues: unknown[] = Object.values(environmentUrls ?? {});
-  return [baseUrl, ...environmentValues].some(
-    (trusted) => typeof trusted === 'string' && originOf(trusted, true) === origin,
-  );
-}
-
-function hasCredentials(authHeaders: Record<string, string | undefined> | undefined): boolean {
-  return Object.values(authHeaders ?? {}).some((value) => value !== undefined && value !== '');
-}
-
-function describeOrigin(url: string): string {
-  return originOf(url) ?? sanitizeLogUrl(url);
 }
 
 function mergeHeadersInto(
@@ -284,7 +240,7 @@ function mergeHeadersInto(
         : Object.entries(source);
   for (const [key, value] of entries) {
     if (value !== undefined && value !== null) {
-      target.set(key, value);
+      setRequestHeader(target, key, value);
     }
   }
 }

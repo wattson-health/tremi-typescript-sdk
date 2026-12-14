@@ -20,6 +20,7 @@ import {
 } from '../../../types/PaginatedPublicAutomationRunList';
 import { RunsListBadRequestResponse } from '../types/RunsListBadRequestResponse';
 import { ApiErrorDetail } from '../../../types/ApiErrorDetail';
+import { PublicApiSuspensionError } from '../../../types/PublicApiSuspensionError';
 import {
   PatchedStrategyAnalysisCorrection,
   RunsActionsListRequest,
@@ -27,6 +28,7 @@ import {
   RunsCancelCreateRequest,
   RunsDispatchesListRequest,
   RunsListRequest,
+  RunsMetadataPartialUpdateRequest,
   RunsRetrieveRequest,
   StrategyRunAcknowledge,
   StrategyRunResumeReview,
@@ -37,6 +39,7 @@ import {
 } from '../../../types/PublicAutomationRun';
 import { strategyRunAcknowledgeRequest } from '../types/StrategyRunAcknowledge';
 import { RunsAcknowledgeCreateBadRequestResponse } from '../types/RunsAcknowledgeCreateBadRequestResponse';
+import { RunsAcknowledgeCreateForbiddenResponse } from '../types/RunsAcknowledgeCreateForbiddenResponse';
 import {
   PaginatedPublicActionExecutionList,
   paginatedPublicActionExecutionListResponse,
@@ -47,12 +50,22 @@ import {
 } from '../../../types/StrategyAnalysisReview';
 import { patchedStrategyAnalysisCorrectionRequest } from '../types/PatchedStrategyAnalysisCorrection';
 import { RunsAnalysisPartialUpdateBadRequestResponse } from '../types/RunsAnalysisPartialUpdateBadRequestResponse';
+import { RunsAnalysisPartialUpdateForbiddenResponse } from '../types/RunsAnalysisPartialUpdateForbiddenResponse';
+import { RunsCancelCreateForbiddenResponse } from '../types/RunsCancelCreateForbiddenResponse';
 import {
   PaginatedPublicRunDispatchList,
   paginatedPublicRunDispatchListResponse,
 } from '../../../types/PaginatedPublicRunDispatchList';
+import {
+  PatchedRunMetadataPatch,
+  patchedRunMetadataPatchRequest,
+} from '../../../types/PatchedRunMetadataPatch';
+import { RunMetadataPatch, runMetadataPatchResponse } from '../../../types/RunMetadataPatch';
+import { RunsMetadataPartialUpdateBadRequestResponse } from '../types/RunsMetadataPartialUpdateBadRequestResponse';
+import { RunsMetadataPartialUpdateForbiddenResponse } from '../types/RunsMetadataPartialUpdateForbiddenResponse';
 import { strategyRunResumeReviewRequest } from '../types/StrategyRunResumeReview';
 import { RunsResumeReviewCreateBadRequestResponse } from '../types/RunsResumeReviewCreateBadRequestResponse';
+import { RunsResumeReviewCreateForbiddenResponse } from '../types/RunsResumeReviewCreateForbiddenResponse';
 
 export declare namespace RunsClient {
   export type Options = Partial<BaseClientOptions>;
@@ -80,6 +93,8 @@ export class RunsClient extends BaseService {
   protected cancelCreateConfig?: Partial<BaseClientOptions>;
 
   protected dispatchesListConfig?: Partial<BaseClientOptions>;
+
+  protected metadataPartialUpdateConfig?: Partial<BaseClientOptions>;
 
   protected resumeReviewCreateConfig?: Partial<BaseClientOptions>;
 
@@ -164,6 +179,16 @@ export class RunsClient extends BaseService {
   }
 
   /**
+   * Sets method-level configuration for metadataPartialUpdate.
+   * @param config - Partial configuration to override service-level defaults
+   * @returns This service instance for method chaining
+   */
+  protected setMetadataPartialUpdateConfig(config: Partial<BaseClientOptions>): this {
+    this.metadataPartialUpdateConfig = config;
+    return this;
+  }
+
+  /**
    * Sets method-level configuration for resumeReviewCreate.
    * @param config - Partial configuration to override service-level defaults
    * @returns This service instance for method chaining
@@ -182,6 +207,7 @@ Minimum key scope is **Read**.
  *
  * @throws {@link TremiApi.BadRequestError}
  * @throws {@link TremiApi.UnauthorizedError}
+ * @throws {@link TremiApi.ForbiddenError}
  * @throws {@link TremiApi.NotFoundError}
  * @throws {@link TremiApi.NotAcceptableError}
  * @throws {@link TremiApi.TooManyRequestsError}
@@ -229,7 +255,7 @@ Minimum key scope is **Read**.
         contentType: ContentType.Json,
         status: 200,
       })
-      .setDeclaredErrorStatuses([400, 401, 404, 406, 429])
+      .setDeclaredErrorStatuses([400, 401, 403, 404, 406, 429])
       .addQueryParam({
         key: 'automation',
         value: request.automation,
@@ -245,7 +271,6 @@ Minimum key scope is **Read**.
       .addQueryParam({
         key: 'metadata',
         value: request.metadata,
-        style: SerializationStyle.DEEP_OBJECT,
       })
       .addQueryParam({
         key: 'offset',
@@ -272,6 +297,7 @@ Minimum key scope is **Read**.
  * @returns {HttpResponsePromise<TremiApi.PublicAutomationRun>} - 
  *
  * @throws {@link TremiApi.UnauthorizedError}
+ * @throws {@link TremiApi.ForbiddenError}
  * @throws {@link TremiApi.NotFoundError}
  * @throws {@link TremiApi.NotAcceptableError}
  * @throws {@link TremiApi.TooManyRequestsError}
@@ -321,7 +347,7 @@ Minimum key scope is **Read**.
         contentType: ContentType.Json,
         status: 200,
       })
-      .setDeclaredErrorStatuses([401, 404, 406, 429])
+      .setDeclaredErrorStatuses([401, 403, 404, 406, 429])
       .addPathParam({
         key: 'run_id',
         value: request.run_id,
@@ -331,7 +357,7 @@ Minimum key scope is **Read**.
   }
 
   /**
- * Acknowledge or retry without allowing stale requests to release new work.
+ * Release the displayed follow-up actions. If a previously acknowledged stage was paused by organization suspension, this continues its pending or scheduled work. Earlier failures keep their recorded outcomes. Confirm possible duplicate effects only when the run's acknowledgment state requires it for a retry.
 Minimum key scope is **Read/Run**.
  * @param {TremiApi.StrategyRunAcknowledge} request
  * @param {RunsClient.RequestOptions} [requestOptions] - Request-specific configuration.
@@ -415,6 +441,7 @@ Minimum key scope is **Read**.
  * @returns {HttpResponsePromise<TremiApi.PaginatedPublicActionExecutionList>} - 
  *
  * @throws {@link TremiApi.UnauthorizedError}
+ * @throws {@link TremiApi.ForbiddenError}
  * @throws {@link TremiApi.NotFoundError}
  * @throws {@link TremiApi.NotAcceptableError}
  * @throws {@link TremiApi.TooManyRequestsError}
@@ -464,7 +491,7 @@ Minimum key scope is **Read**.
         contentType: ContentType.Json,
         status: 200,
       })
-      .setDeclaredErrorStatuses([401, 404, 406, 429])
+      .setDeclaredErrorStatuses([401, 403, 404, 406, 429])
       .addPathParam({
         key: 'run_id',
         value: request.run_id,
@@ -489,6 +516,7 @@ Minimum key scope is **Read**.
  * @returns {HttpResponsePromise<TremiApi.StrategyAnalysisReview>} - 
  *
  * @throws {@link TremiApi.UnauthorizedError}
+ * @throws {@link TremiApi.ForbiddenError}
  * @throws {@link TremiApi.NotFoundError}
  * @throws {@link TremiApi.NotAcceptableError}
  * @throws {@link TremiApi.TooManyRequestsError}
@@ -538,7 +566,7 @@ Minimum key scope is **Read**.
         contentType: ContentType.Json,
         status: 200,
       })
-      .setDeclaredErrorStatuses([401, 404, 406, 429])
+      .setDeclaredErrorStatuses([401, 403, 404, 406, 429])
       .addPathParam({
         key: 'run_id',
         value: request.run_id,
@@ -702,6 +730,7 @@ Minimum key scope is **Read**.
  * @returns {HttpResponsePromise<TremiApi.PaginatedPublicRunDispatchList>} - 
  *
  * @throws {@link TremiApi.UnauthorizedError}
+ * @throws {@link TremiApi.ForbiddenError}
  * @throws {@link TremiApi.NotFoundError}
  * @throws {@link TremiApi.NotAcceptableError}
  * @throws {@link TremiApi.TooManyRequestsError}
@@ -751,7 +780,7 @@ Minimum key scope is **Read**.
         contentType: ContentType.Json,
         status: 200,
       })
-      .setDeclaredErrorStatuses([401, 404, 406, 429])
+      .setDeclaredErrorStatuses([401, 403, 404, 406, 429])
       .addPathParam({
         key: 'run_id',
         value: request.run_id,
@@ -766,6 +795,83 @@ Minimum key scope is **Read**.
       })
       .build();
     return this.client.callWithRawResponse<TremiApi.PaginatedPublicRunDispatchList>(_request);
+  }
+
+  /**
+ * Set caller-chosen metadata keys on this run at any stage, including after completion. Each supplied value replaces its previous value in full. Omitted keys keep their values, and JSON null is stored as a value. Omitting metadata or sending an empty object returns the current metadata without changes.
+Minimum key scope is **Read/Run**.
+ * @param {TremiApi.RunsMetadataPartialUpdateRequest} request
+ * @param {RunsClient.RequestOptions} [requestOptions] - Request-specific configuration.
+ * @returns {HttpResponsePromise<TremiApi.RunMetadataPatch>} - 
+ *
+ * @throws {@link TremiApi.BadRequestError}
+ * @throws {@link TremiApi.UnauthorizedError}
+ * @throws {@link TremiApi.ForbiddenError}
+ * @throws {@link TremiApi.NotFoundError}
+ * @throws {@link TremiApi.NotAcceptableError}
+ * @throws {@link TremiApi.UnsupportedMediaTypeError}
+ * @throws {@link TremiApi.TooManyRequestsError}
+ * @throws {@link errors.TremiApiError}
+ * @throws {@link errors.TremiApiTimeoutError}
+ *
+ * @example
+ *     await client.runs.metadataPartialUpdate({
+ *         run_id: "run_id",
+ *         body: {}
+ *     })
+ */
+  metadataPartialUpdate(
+    request: TremiApi.RunsMetadataPartialUpdateRequest,
+    requestOptions?: RunsClient.RequestOptions,
+  ): HttpResponsePromise<TremiApi.RunMetadataPatch> {
+    return HttpResponsePromise.fromPromise(this.__metadataPartialUpdate(request, requestOptions));
+  }
+  private async __metadataPartialUpdate(
+    request: TremiApi.RunsMetadataPartialUpdateRequest,
+    requestOptions?: RunsClient.RequestOptions,
+  ): Promise<WithRawResponse<TremiApi.RunMetadataPatch>> {
+    const resolvedConfig = this.getResolvedConfig(this.metadataPartialUpdateConfig, requestOptions);
+    const resolvedBaseUrl = await Supplier.get(
+      resolvedConfig.baseUrl ?? resolvedConfig.environment,
+    );
+    const resolvedHeaders = await resolveHeaders(resolvedConfig.headers);
+    const _request = await (async () => {
+      let _requestBuilder = new RequestBuilder()
+        .setConfig({ ...resolvedConfig, headers: resolvedHeaders })
+        .setBaseUrl(resolvedBaseUrl)
+        .setMethod('PATCH')
+        .setPath('/api/public/v1/runs/{run_id}/metadata/')
+        .setRequestSchema(patchedRunMetadataPatchRequest)
+        .addAuthHeaders(
+          await resolveAuthHeaders(
+            resolvedConfig,
+            async () =>
+              requireCredential(
+                await Supplier.get(resolvedConfig?.token),
+                "Please provide 'token' when initializing the client",
+              ),
+            'Bearer',
+          ),
+        )
+        .setRequestContentType(ContentType.Json)
+        .addResponse({
+          schema: runMetadataPatchResponse,
+          contentType: ContentType.Json,
+          status: 200,
+        })
+        .setDeclaredErrorStatuses([400, 401, 403, 404, 406, 415, 429])
+        .addPathParam({
+          key: 'run_id',
+          value: request.run_id,
+        });
+      if (request.body !== undefined) {
+        _requestBuilder = _requestBuilder
+          .addHeaderParam({ key: 'Content-Type', value: 'application/json' })
+          .addBody(request.body);
+      }
+      return _requestBuilder.build();
+    })();
+    return this.client.callWithRawResponse<TremiApi.RunMetadataPatch>(_request);
   }
 
   /**

@@ -19,20 +19,28 @@ import {
   publicActionExecutionResponse,
 } from '../../../types/PublicActionExecution';
 import { ApiErrorDetail } from '../../../types/ApiErrorDetail';
+import { PublicApiSuspensionError } from '../../../types/PublicApiSuspensionError';
 import {
   ActionSkipRequest,
   ActionsRerunCreateRequest,
   ActionsRetrieveRequest,
   ActionsSkipRetrieveRequest,
+  StrategyActionExecutionResumeRequest,
 } from './requests';
+import { actionsRerunCreateRequestRequest } from '../types/ActionsRerunCreateRequest';
 import { ActionsRerunCreateBadRequestResponse } from '../types/ActionsRerunCreateBadRequestResponse';
+import { ActionsRerunCreateForbiddenResponse } from '../types/ActionsRerunCreateForbiddenResponse';
 import { ActionsRerunCreateServiceUnavailableResponse } from '../types/ActionsRerunCreateServiceUnavailableResponse';
+import { strategyActionExecutionResumeRequestRequest } from '../types/StrategyActionExecutionResumeRequest';
+import { ActionsResumeCreateBadRequestResponse } from '../types/ActionsResumeCreateBadRequestResponse';
+import { ActionsResumeCreateForbiddenResponse } from '../types/ActionsResumeCreateForbiddenResponse';
 import {
   PublicActionSkipContext,
   publicActionSkipContextResponse,
 } from '../../../types/PublicActionSkipContext';
 import { actionSkipRequestRequest } from '../types/ActionSkipRequest';
 import { ActionReplacementError } from '../../../types/ActionReplacementError';
+import { ActionsSkipCreateForbiddenResponse } from '../types/ActionsSkipCreateForbiddenResponse';
 
 export declare namespace ActionsClient {
   export type Options = Partial<BaseClientOptions>;
@@ -48,6 +56,8 @@ export class ActionsClient extends BaseService {
   protected retrieveConfig?: Partial<BaseClientOptions>;
 
   protected rerunCreateConfig?: Partial<BaseClientOptions>;
+
+  protected resumeCreateConfig?: Partial<BaseClientOptions>;
 
   protected skipRetrieveConfig?: Partial<BaseClientOptions>;
 
@@ -70,6 +80,16 @@ export class ActionsClient extends BaseService {
    */
   protected setRerunCreateConfig(config: Partial<BaseClientOptions>): this {
     this.rerunCreateConfig = config;
+    return this;
+  }
+
+  /**
+   * Sets method-level configuration for resumeCreate.
+   * @param config - Partial configuration to override service-level defaults
+   * @returns This service instance for method chaining
+   */
+  protected setResumeCreateConfig(config: Partial<BaseClientOptions>): this {
+    this.resumeCreateConfig = config;
     return this;
   }
 
@@ -101,6 +121,7 @@ Minimum key scope is **Read**.
  * @returns {HttpResponsePromise<TremiApi.PublicActionExecution>} - 
  *
  * @throws {@link TremiApi.UnauthorizedError}
+ * @throws {@link TremiApi.ForbiddenError}
  * @throws {@link TremiApi.NotFoundError}
  * @throws {@link TremiApi.NotAcceptableError}
  * @throws {@link TremiApi.TooManyRequestsError}
@@ -150,7 +171,7 @@ Minimum key scope is **Read**.
         contentType: ContentType.Json,
         status: 200,
       })
-      .setDeclaredErrorStatuses([401, 404, 406, 429])
+      .setDeclaredErrorStatuses([401, 403, 404, 406, 429])
       .addPathParam({
         key: 'action_id',
         value: request.action_id,
@@ -160,17 +181,18 @@ Minimum key scope is **Read**.
   }
 
   /**
- * Deliberately replay one eligible action. Each accepted request can execute again.
+ * Deliberately replay one eligible action with no body or an empty object. Each accepted replay can repeat the external effect.
 Minimum key scope is **Read/Run**.
  * @param {TremiApi.ActionsRerunCreateRequest} request
  * @param {ActionsClient.RequestOptions} [requestOptions] - Request-specific configuration.
- * @returns {HttpResponsePromise<TremiApi.PublicActionExecution>} - 
+ * @returns {HttpResponsePromise<TremiApi.PublicActionExecution>} - The newly created replay.
  *
  * @throws {@link TremiApi.BadRequestError}
  * @throws {@link TremiApi.UnauthorizedError}
  * @throws {@link TremiApi.ForbiddenError}
  * @throws {@link TremiApi.NotFoundError}
  * @throws {@link TremiApi.NotAcceptableError}
+ * @throws {@link TremiApi.UnsupportedMediaTypeError}
  * @throws {@link TremiApi.TooManyRequestsError}
  * @throws {@link TremiApi.ServiceUnavailableError}
  * @throws {@link errors.TremiApiError}
@@ -201,7 +223,7 @@ Minimum key scope is **Read/Run**.
       .setBaseUrl(resolvedBaseUrl)
       .setMethod('POST')
       .setPath('/api/public/v1/actions/{action_id}/rerun/')
-      .setRequestSchema(core.cast.identity<unknown>())
+      .setRequestSchema(actionsRerunCreateRequestRequest)
       .addAuthHeaders(
         await resolveAuthHeaders(
           resolvedConfig,
@@ -219,11 +241,86 @@ Minimum key scope is **Read/Run**.
         contentType: ContentType.Json,
         status: 201,
       })
-      .setDeclaredErrorStatuses([400, 401, 403, 404, 406, 429, 503])
+      .setDeclaredErrorStatuses([400, 401, 403, 404, 406, 415, 429, 503])
       .addPathParam({
         key: 'action_id',
         value: request.action_id,
       })
+      .addHeaderParam({ key: 'Content-Type', value: 'application/json' })
+      .addBody({})
+      .build();
+    return this.client.callWithRawResponse<TremiApi.PublicActionExecution>(_request);
+  }
+
+  /**
+ * After organization reinstatement, continue the original action using its saved request and schedule. Send its exact suspension pause timestamp. Repeating the same request returns the original execution. A separate credit hold continues to apply.
+Minimum key scope is **Read/Run**.
+ * @param {TremiApi.StrategyActionExecutionResumeRequest} request
+ * @param {ActionsClient.RequestOptions} [requestOptions] - Request-specific configuration.
+ * @returns {HttpResponsePromise<TremiApi.PublicActionExecution>} - The existing execution after resume.
+ *
+ * @throws {@link TremiApi.BadRequestError}
+ * @throws {@link TremiApi.UnauthorizedError}
+ * @throws {@link TremiApi.ForbiddenError}
+ * @throws {@link TremiApi.NotFoundError}
+ * @throws {@link TremiApi.NotAcceptableError}
+ * @throws {@link TremiApi.ConflictError}
+ * @throws {@link TremiApi.UnsupportedMediaTypeError}
+ * @throws {@link TremiApi.TooManyRequestsError}
+ * @throws {@link errors.TremiApiError}
+ * @throws {@link errors.TremiApiTimeoutError}
+ *
+ * @example
+ *     await client.actions.resumeCreate({
+ *         action_id: "action_id",
+ *         suspension_paused_at: "suspension_paused_at"
+ *     })
+ */
+  resumeCreate(
+    request: TremiApi.StrategyActionExecutionResumeRequest,
+    requestOptions?: ActionsClient.RequestOptions,
+  ): HttpResponsePromise<TremiApi.PublicActionExecution> {
+    return HttpResponsePromise.fromPromise(this.__resumeCreate(request, requestOptions));
+  }
+  private async __resumeCreate(
+    request: TremiApi.StrategyActionExecutionResumeRequest,
+    requestOptions?: ActionsClient.RequestOptions,
+  ): Promise<WithRawResponse<TremiApi.PublicActionExecution>> {
+    const resolvedConfig = this.getResolvedConfig(this.resumeCreateConfig, requestOptions);
+    const resolvedBaseUrl = await Supplier.get(
+      resolvedConfig.baseUrl ?? resolvedConfig.environment,
+    );
+    const resolvedHeaders = await resolveHeaders(resolvedConfig.headers);
+    const _request = new RequestBuilder()
+      .setConfig({ ...resolvedConfig, headers: resolvedHeaders })
+      .setBaseUrl(resolvedBaseUrl)
+      .setMethod('POST')
+      .setPath('/api/public/v1/actions/{action_id}/resume/')
+      .setRequestSchema(strategyActionExecutionResumeRequestRequest)
+      .addAuthHeaders(
+        await resolveAuthHeaders(
+          resolvedConfig,
+          async () =>
+            requireCredential(
+              await Supplier.get(resolvedConfig?.token),
+              "Please provide 'token' when initializing the client",
+            ),
+          'Bearer',
+        ),
+      )
+      .setRequestContentType(ContentType.Json)
+      .addResponse({
+        schema: publicActionExecutionResponse,
+        contentType: ContentType.Json,
+        status: 200,
+      })
+      .setDeclaredErrorStatuses([400, 401, 403, 404, 406, 409, 415, 429])
+      .addPathParam({
+        key: 'action_id',
+        value: request.action_id,
+      })
+      .addHeaderParam({ key: 'Content-Type', value: 'application/json' })
+      .addBody({ suspension_paused_at: request.suspension_paused_at })
       .build();
     return this.client.callWithRawResponse<TremiApi.PublicActionExecution>(_request);
   }
@@ -236,6 +333,7 @@ Minimum key scope is **Read**.
  * @returns {HttpResponsePromise<TremiApi.PublicActionSkipContext>} - 
  *
  * @throws {@link TremiApi.UnauthorizedError}
+ * @throws {@link TremiApi.ForbiddenError}
  * @throws {@link TremiApi.NotFoundError}
  * @throws {@link TremiApi.NotAcceptableError}
  * @throws {@link TremiApi.TooManyRequestsError}
@@ -285,7 +383,7 @@ Minimum key scope is **Read**.
         contentType: ContentType.Json,
         status: 200,
       })
-      .setDeclaredErrorStatuses([401, 404, 406, 429])
+      .setDeclaredErrorStatuses([401, 403, 404, 406, 429])
       .addPathParam({
         key: 'action_id',
         value: request.action_id,

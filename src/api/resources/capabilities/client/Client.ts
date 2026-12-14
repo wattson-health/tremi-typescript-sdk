@@ -20,6 +20,7 @@ import {
 } from '../../../types/StrategyCapabilityAppListProjection';
 import { CapabilitiesAppsRetrieveBadRequestResponse } from '../types/CapabilitiesAppsRetrieveBadRequestResponse';
 import { ApiErrorDetail } from '../../../types/ApiErrorDetail';
+import { CapabilitiesAppsRetrieveForbiddenResponse } from '../types/CapabilitiesAppsRetrieveForbiddenResponse';
 import {
   CapabilitiesAppsRetrieveRequest,
   CapabilitiesComponentsConfigurationBundleRetrieveRequest,
@@ -32,25 +33,30 @@ import {
   strategyCapabilityListProjectionResponse,
 } from '../../../types/StrategyCapabilityListProjection';
 import { CapabilitiesComponentsRetrieveBadRequestResponse } from '../types/CapabilitiesComponentsRetrieveBadRequestResponse';
+import { CapabilitiesComponentsRetrieveForbiddenResponse } from '../types/CapabilitiesComponentsRetrieveForbiddenResponse';
 import {
   StrategyCapabilityPropertyListProjection,
   strategyCapabilityPropertyListProjectionResponse,
 } from '../../../types/StrategyCapabilityPropertyListProjection';
 import { CapabilitiesComponentsConfigurationRetrieveBadRequestResponse } from '../types/CapabilitiesComponentsConfigurationRetrieveBadRequestResponse';
+import { CapabilitiesComponentsConfigurationRetrieveForbiddenResponse } from '../types/CapabilitiesComponentsConfigurationRetrieveForbiddenResponse';
 import {
   StrategyCapabilityConfigurationBundleProjection,
   strategyCapabilityConfigurationBundleProjectionResponse,
 } from '../../../types/StrategyCapabilityConfigurationBundleProjection';
 import { CapabilitiesComponentsConfigurationBundleRetrieveBadRequestResponse } from '../types/CapabilitiesComponentsConfigurationBundleRetrieveBadRequestResponse';
+import { CapabilitiesComponentsConfigurationBundleRetrieveForbiddenResponse } from '../types/CapabilitiesComponentsConfigurationBundleRetrieveForbiddenResponse';
 import {
   StrategyCapabilityOptionListProjection,
   strategyCapabilityOptionListProjectionResponse,
 } from '../../../types/StrategyCapabilityOptionListProjection';
 import { CapabilitiesComponentsPropertiesOptionsRetrieveBadRequestResponse } from '../types/CapabilitiesComponentsPropertiesOptionsRetrieveBadRequestResponse';
+import { CapabilitiesComponentsPropertiesOptionsRetrieveForbiddenResponse } from '../types/CapabilitiesComponentsPropertiesOptionsRetrieveForbiddenResponse';
 import {
   StrategyCapabilityProviderListProjection,
   strategyCapabilityProviderListProjectionResponse,
 } from '../../../types/StrategyCapabilityProviderListProjection';
+import { CapabilitiesProvidersRetrieveForbiddenResponse } from '../types/CapabilitiesProvidersRetrieveForbiddenResponse';
 
 export declare namespace CapabilitiesClient {
   export type Options = Partial<BaseClientOptions>;

@@ -10,7 +10,7 @@ export const publicBulkRunPreview = core.cast.identity<PublicBulkRunPreview>();
 
 export interface PublicBulkRunPreview {
   valid: boolean;
-  metadata?: Record<string, string>;
+  metadata?: Record<string, unknown>;
   errors: string[];
   rows: PublicBulkRunPreviewRow[];
 }

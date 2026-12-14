@@ -1,6 +1,12 @@
 export { CapabilitiesComponentsRetrieveRequestKind } from './CapabilitiesComponentsRetrieveRequestKind';
 export type { CapabilitiesAppsRetrieveBadRequestResponse } from './CapabilitiesAppsRetrieveBadRequestResponse';
+export type { CapabilitiesAppsRetrieveForbiddenResponse } from './CapabilitiesAppsRetrieveForbiddenResponse';
 export type { CapabilitiesComponentsRetrieveBadRequestResponse } from './CapabilitiesComponentsRetrieveBadRequestResponse';
+export type { CapabilitiesComponentsRetrieveForbiddenResponse } from './CapabilitiesComponentsRetrieveForbiddenResponse';
 export type { CapabilitiesComponentsConfigurationRetrieveBadRequestResponse } from './CapabilitiesComponentsConfigurationRetrieveBadRequestResponse';
+export type { CapabilitiesComponentsConfigurationRetrieveForbiddenResponse } from './CapabilitiesComponentsConfigurationRetrieveForbiddenResponse';
 export type { CapabilitiesComponentsConfigurationBundleRetrieveBadRequestResponse } from './CapabilitiesComponentsConfigurationBundleRetrieveBadRequestResponse';
+export type { CapabilitiesComponentsConfigurationBundleRetrieveForbiddenResponse } from './CapabilitiesComponentsConfigurationBundleRetrieveForbiddenResponse';
 export type { CapabilitiesComponentsPropertiesOptionsRetrieveBadRequestResponse } from './CapabilitiesComponentsPropertiesOptionsRetrieveBadRequestResponse';
+export type { CapabilitiesComponentsPropertiesOptionsRetrieveForbiddenResponse } from './CapabilitiesComponentsPropertiesOptionsRetrieveForbiddenResponse';
+export type { CapabilitiesProvidersRetrieveForbiddenResponse } from './CapabilitiesProvidersRetrieveForbiddenResponse';

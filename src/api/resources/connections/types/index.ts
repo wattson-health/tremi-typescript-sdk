@@ -4,6 +4,11 @@ export { ConnectionsListRequestProviderItem } from './ConnectionsListRequestProv
 export { ConnectionsListRequestStatusItem } from './ConnectionsListRequestStatusItem';
 export type { PublicConnectionCreate } from './PublicConnectionCreate';
 export type { ConnectionsListBadRequestResponse } from './ConnectionsListBadRequestResponse';
+export type { ConnectionsListForbiddenResponse } from './ConnectionsListForbiddenResponse';
 export type { ConnectionsCreateBadRequestResponse } from './ConnectionsCreateBadRequestResponse';
+export type { ConnectionsCreateForbiddenResponse } from './ConnectionsCreateForbiddenResponse';
+export type { ConnectionsRetrieveForbiddenResponse } from './ConnectionsRetrieveForbiddenResponse';
 export type { ConnectionsSecretUpdateBadRequestResponse } from './ConnectionsSecretUpdateBadRequestResponse';
+export type { ConnectionsSecretUpdateForbiddenResponse } from './ConnectionsSecretUpdateForbiddenResponse';
 export type { ConnectionsValidateCreateBadRequestResponse } from './ConnectionsValidateCreateBadRequestResponse';
+export type { ConnectionsValidateCreateForbiddenResponse } from './ConnectionsValidateCreateForbiddenResponse';

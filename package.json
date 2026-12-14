@@ -18,12 +18,14 @@
         "default": "./build/cjs/index.js"
       }
     },
-    "./provenance.json": "./provenance.json"
+    "./provenance.json": "./provenance.json",
+    "./public-events-schema.json": "./public-events-schema.json"
   },
   "files": [
     "build",
     "provenance.json",
-    "reference.md"
+    "reference.md",
+    "public-events-schema.json"
   ],
   "repository": {
     "type": "git",

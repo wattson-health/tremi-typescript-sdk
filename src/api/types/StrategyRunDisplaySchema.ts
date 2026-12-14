@@ -23,7 +23,7 @@ Fields:
 export interface StrategyRunDisplaySchema {
   /** Field used as the displayed name when the contact has no saved name. Use run_metadata to read an exact key from that run. If the field has no usable value, the run shows its phone number or email when available. */
   contact_name_fallback?: StrategyRunDisplaySchemaContactNameFallback | null;
-  /** Ordered field references for automation badges. A run_metadata source displays a value from the run's own metadata. Missing or blank values are omitted. */
+  /** Ordered field references for automation badges. A run_metadata source displays a string from the run's own metadata. Missing, blank and non-string values are omitted. */
   badges?: StrategyRunDisplaySchemaBadgesItem[];
 }
 

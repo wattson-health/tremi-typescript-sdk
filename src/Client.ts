@@ -16,6 +16,7 @@ import { CapabilitiesClient } from './api/resources/capabilities';
 import { CommunicationRecordsClient } from './api/resources/communicationRecords';
 import { ConfiguredCapabilitiesClient } from './api/resources/configuredCapabilities';
 import { ConnectionsClient } from './api/resources/connections';
+import { OrganizationClient } from './api/resources/organization';
 import { PipedreamClient } from './api/resources/pipedream';
 import { RecipesClient } from './api/resources/recipes';
 import { RunGroupsClient } from './api/resources/runGroups';
@@ -26,7 +27,25 @@ export declare namespace TremiApiClient {
   export interface RequestOptions extends BaseRequestOptions {}
 }
 
+import { TremiEvents } from './events';
+import { bearerToken, setRequestHeader } from './tremi-environment';
+import { resolveHeaders } from './http/utils/supplier';
+
 export class TremiApiClient {
+  private _events?: TremiEvents;
+
+  public get events(): TremiEvents {
+    return (this._events ??= new TremiEvents(
+      () => Supplier.get(this._options.baseUrl ?? this._options.environment),
+      async () => {
+        const headers = new Headers();
+        for (const [name, value] of Object.entries(await resolveHeaders(this._options.headers) ?? {})) setRequestHeader(headers, name, value);
+        const auth = await resolveAuthHeaders(this._options, () => Supplier.get(this._options.token), 'Bearer');
+        for (const [name, value] of Object.entries(auth)) setRequestHeader(headers, name, value);
+        return bearerToken(headers);
+      },
+    ));
+  }
   protected readonly _options: NormalizedClientOptions<BaseClientOptions>;
 
   protected _actions: ActionsClient | undefined;
@@ -40,6 +59,8 @@ export class TremiApiClient {
   protected _configuredCapabilities: ConfiguredCapabilitiesClient | undefined;
 
   protected _connections: ConnectionsClient | undefined;
+
+  protected _organization: OrganizationClient | undefined;
 
   protected _pipedream: PipedreamClient | undefined;
 
@@ -75,6 +96,10 @@ export class TremiApiClient {
 
   public get connections(): ConnectionsClient {
     return (this._connections ??= new ConnectionsClient(this._options));
+  }
+
+  public get organization(): OrganizationClient {
+    return (this._organization ??= new OrganizationClient(this._options));
   }
 
   public get pipedream(): PipedreamClient {
@@ -120,7 +145,7 @@ export class TremiApiClient {
       input,
       init,
       {
-        baseUrl: this._options.baseUrl ?? this._options.environment ?? TremiApiEnvironment.Default,
+        baseUrl: this._options.baseUrl ?? this._options.environment,
         headers: { ...identityHeaders, ...this._options.headers },
         authHeaders: {
           ...resolvedAuthHeaders,

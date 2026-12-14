@@ -20,9 +20,11 @@ import {
 } from '../../../types/PaginatedPublicRunGroupList';
 import { RunGroupsListBadRequestResponse } from '../types/RunGroupsListBadRequestResponse';
 import { ApiErrorDetail } from '../../../types/ApiErrorDetail';
+import { PublicApiSuspensionError } from '../../../types/PublicApiSuspensionError';
 import {
   RunGroupsCancelCreateRequest,
   RunGroupsListRequest,
+  RunGroupsMetadataPartialUpdateRequest,
   RunGroupsPauseCreateRequest,
   RunGroupsResumeCreateRequest,
   RunGroupsRetrieveRequest,
@@ -33,6 +35,16 @@ import {
   PublicRunGroupAction,
   publicRunGroupActionResponse,
 } from '../../../types/PublicRunGroupAction';
+import { RunGroupsCancelCreateForbiddenResponse } from '../types/RunGroupsCancelCreateForbiddenResponse';
+import {
+  PatchedRunMetadataPatch,
+  patchedRunMetadataPatchRequest,
+} from '../../../types/PatchedRunMetadataPatch';
+import { RunMetadataPatch, runMetadataPatchResponse } from '../../../types/RunMetadataPatch';
+import { RunGroupsMetadataPartialUpdateBadRequestResponse } from '../types/RunGroupsMetadataPartialUpdateBadRequestResponse';
+import { RunGroupsMetadataPartialUpdateForbiddenResponse } from '../types/RunGroupsMetadataPartialUpdateForbiddenResponse';
+import { RunGroupsPauseCreateForbiddenResponse } from '../types/RunGroupsPauseCreateForbiddenResponse';
+import { RunGroupsResumeCreateForbiddenResponse } from '../types/RunGroupsResumeCreateForbiddenResponse';
 import {
   PaginatedPublicRunGroupRowList,
   paginatedPublicRunGroupRowListResponse,
@@ -54,6 +66,8 @@ export class RunGroupsClient extends BaseService {
   protected retrieveConfig?: Partial<BaseClientOptions>;
 
   protected cancelCreateConfig?: Partial<BaseClientOptions>;
+
+  protected metadataPartialUpdateConfig?: Partial<BaseClientOptions>;
 
   protected pauseCreateConfig?: Partial<BaseClientOptions>;
 
@@ -88,6 +102,16 @@ export class RunGroupsClient extends BaseService {
    */
   protected setCancelCreateConfig(config: Partial<BaseClientOptions>): this {
     this.cancelCreateConfig = config;
+    return this;
+  }
+
+  /**
+   * Sets method-level configuration for metadataPartialUpdate.
+   * @param config - Partial configuration to override service-level defaults
+   * @returns This service instance for method chaining
+   */
+  protected setMetadataPartialUpdateConfig(config: Partial<BaseClientOptions>): this {
+    this.metadataPartialUpdateConfig = config;
     return this;
   }
 
@@ -130,6 +154,7 @@ Minimum key scope is **Read**.
  *
  * @throws {@link TremiApi.BadRequestError}
  * @throws {@link TremiApi.UnauthorizedError}
+ * @throws {@link TremiApi.ForbiddenError}
  * @throws {@link TremiApi.NotFoundError}
  * @throws {@link TremiApi.NotAcceptableError}
  * @throws {@link TremiApi.TooManyRequestsError}
@@ -177,7 +202,7 @@ Minimum key scope is **Read**.
         contentType: ContentType.Json,
         status: 200,
       })
-      .setDeclaredErrorStatuses([400, 401, 404, 406, 429])
+      .setDeclaredErrorStatuses([400, 401, 403, 404, 406, 429])
       .addQueryParam({
         key: 'created_at_after',
         value: request.created_at_after,
@@ -193,7 +218,6 @@ Minimum key scope is **Read**.
       .addQueryParam({
         key: 'metadata',
         value: request.metadata,
-        style: SerializationStyle.DEEP_OBJECT,
       })
       .addQueryParam({
         key: 'offset',
@@ -224,6 +248,7 @@ Minimum key scope is **Read**.
  * @returns {HttpResponsePromise<TremiApi.PublicRunGroup>} - 
  *
  * @throws {@link TremiApi.UnauthorizedError}
+ * @throws {@link TremiApi.ForbiddenError}
  * @throws {@link TremiApi.NotFoundError}
  * @throws {@link TremiApi.NotAcceptableError}
  * @throws {@link TremiApi.TooManyRequestsError}
@@ -273,7 +298,7 @@ Minimum key scope is **Read**.
         contentType: ContentType.Json,
         status: 200,
       })
-      .setDeclaredErrorStatuses([401, 404, 406, 429])
+      .setDeclaredErrorStatuses([401, 403, 404, 406, 429])
       .addPathParam({
         key: 'group_id',
         value: request.group_id,
@@ -347,6 +372,83 @@ Minimum key scope is **Read/Run**.
       })
       .build();
     return this.client.callWithRawResponse<TremiApi.PublicRunGroupAction>(_request);
+  }
+
+  /**
+ * Set caller-chosen metadata keys on this run group at any stage, including after completion. Each supplied value replaces its previous value in full. Omitted keys keep their values, and JSON null is stored as a value. Omitting metadata or sending an empty object returns the current metadata without changes.
+Minimum key scope is **Read/Run**.
+ * @param {TremiApi.RunGroupsMetadataPartialUpdateRequest} request
+ * @param {RunGroupsClient.RequestOptions} [requestOptions] - Request-specific configuration.
+ * @returns {HttpResponsePromise<TremiApi.RunMetadataPatch>} - 
+ *
+ * @throws {@link TremiApi.BadRequestError}
+ * @throws {@link TremiApi.UnauthorizedError}
+ * @throws {@link TremiApi.ForbiddenError}
+ * @throws {@link TremiApi.NotFoundError}
+ * @throws {@link TremiApi.NotAcceptableError}
+ * @throws {@link TremiApi.UnsupportedMediaTypeError}
+ * @throws {@link TremiApi.TooManyRequestsError}
+ * @throws {@link errors.TremiApiError}
+ * @throws {@link errors.TremiApiTimeoutError}
+ *
+ * @example
+ *     await client.runGroups.metadataPartialUpdate({
+ *         group_id: "group_id",
+ *         body: {}
+ *     })
+ */
+  metadataPartialUpdate(
+    request: TremiApi.RunGroupsMetadataPartialUpdateRequest,
+    requestOptions?: RunGroupsClient.RequestOptions,
+  ): HttpResponsePromise<TremiApi.RunMetadataPatch> {
+    return HttpResponsePromise.fromPromise(this.__metadataPartialUpdate(request, requestOptions));
+  }
+  private async __metadataPartialUpdate(
+    request: TremiApi.RunGroupsMetadataPartialUpdateRequest,
+    requestOptions?: RunGroupsClient.RequestOptions,
+  ): Promise<WithRawResponse<TremiApi.RunMetadataPatch>> {
+    const resolvedConfig = this.getResolvedConfig(this.metadataPartialUpdateConfig, requestOptions);
+    const resolvedBaseUrl = await Supplier.get(
+      resolvedConfig.baseUrl ?? resolvedConfig.environment,
+    );
+    const resolvedHeaders = await resolveHeaders(resolvedConfig.headers);
+    const _request = await (async () => {
+      let _requestBuilder = new RequestBuilder()
+        .setConfig({ ...resolvedConfig, headers: resolvedHeaders })
+        .setBaseUrl(resolvedBaseUrl)
+        .setMethod('PATCH')
+        .setPath('/api/public/v1/run-groups/{group_id}/metadata/')
+        .setRequestSchema(patchedRunMetadataPatchRequest)
+        .addAuthHeaders(
+          await resolveAuthHeaders(
+            resolvedConfig,
+            async () =>
+              requireCredential(
+                await Supplier.get(resolvedConfig?.token),
+                "Please provide 'token' when initializing the client",
+              ),
+            'Bearer',
+          ),
+        )
+        .setRequestContentType(ContentType.Json)
+        .addResponse({
+          schema: runMetadataPatchResponse,
+          contentType: ContentType.Json,
+          status: 200,
+        })
+        .setDeclaredErrorStatuses([400, 401, 403, 404, 406, 415, 429])
+        .addPathParam({
+          key: 'group_id',
+          value: request.group_id,
+        });
+      if (request.body !== undefined) {
+        _requestBuilder = _requestBuilder
+          .addHeaderParam({ key: 'Content-Type', value: 'application/json' })
+          .addBody(request.body);
+      }
+      return _requestBuilder.build();
+    })();
+    return this.client.callWithRawResponse<TremiApi.RunMetadataPatch>(_request);
   }
 
   /**
@@ -427,6 +529,7 @@ Minimum key scope is **Read/Run**.
  * @throws {@link TremiApi.ForbiddenError}
  * @throws {@link TremiApi.NotFoundError}
  * @throws {@link TremiApi.NotAcceptableError}
+ * @throws {@link TremiApi.ConflictError}
  * @throws {@link TremiApi.TooManyRequestsError}
  * @throws {@link errors.TremiApiError}
  * @throws {@link errors.TremiApiTimeoutError}
@@ -474,7 +577,7 @@ Minimum key scope is **Read/Run**.
         contentType: ContentType.Json,
         status: 200,
       })
-      .setDeclaredErrorStatuses([401, 403, 404, 406, 429])
+      .setDeclaredErrorStatuses([401, 403, 404, 406, 409, 429])
       .addPathParam({
         key: 'group_id',
         value: request.group_id,
@@ -491,6 +594,7 @@ Minimum key scope is **Read**.
  * @returns {HttpResponsePromise<TremiApi.PaginatedPublicRunGroupRowList>} - 
  *
  * @throws {@link TremiApi.UnauthorizedError}
+ * @throws {@link TremiApi.ForbiddenError}
  * @throws {@link TremiApi.NotFoundError}
  * @throws {@link TremiApi.NotAcceptableError}
  * @throws {@link TremiApi.TooManyRequestsError}
@@ -540,7 +644,7 @@ Minimum key scope is **Read**.
         contentType: ContentType.Json,
         status: 200,
       })
-      .setDeclaredErrorStatuses([401, 404, 406, 429])
+      .setDeclaredErrorStatuses([401, 403, 404, 406, 429])
       .addPathParam({
         key: 'group_id',
         value: request.group_id,

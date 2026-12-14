@@ -35,6 +35,8 @@ export interface PublicActionExecution {
    * `exhausted` - Exhausted
    * `cancelled` - Cancelled */
   status: PublicActionExecutionStatusEnum;
+  /** When organization suspension paused this manual request. The organization may explicitly resume it after reinstatement. */
+  suspension_paused_at?: string | null;
   /** Number of provider execution attempts already made. */
   attempt_count?: number;
   /** Earliest time a pending retry may execute. */
@@ -75,6 +77,7 @@ export const publicActionExecutionResponse = core.cast.object(
       'step_key',
       'step_index',
       'status',
+      'suspension_paused_at',
       'attempt_count',
       'next_attempt_at',
       'completed_at',
@@ -98,6 +101,7 @@ export const publicActionExecutionResponse = core.cast.object(
       step_key: raw['step_key'],
       step_index: raw['step_index'],
       status: raw['status'],
+      suspension_paused_at: raw['suspension_paused_at'],
       attempt_count: raw['attempt_count'],
       next_attempt_at: raw['next_attempt_at'],
       completed_at: raw['completed_at'],
@@ -130,6 +134,7 @@ export const publicActionExecutionRequest = core.cast.object(
       step_key: raw['step_key'],
       step_index: raw['step_index'],
       status: raw['status'],
+      suspension_paused_at: raw['suspension_paused_at'],
       attempt_count: raw['attempt_count'],
       next_attempt_at: raw['next_attempt_at'],
       completed_at: raw['completed_at'],

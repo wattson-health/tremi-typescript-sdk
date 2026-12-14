@@ -16,8 +16,8 @@ export interface PublicRunGroup {
   id?: string;
   /** Display name used to identify the selected resource to a person. */
   name?: string;
-  /** String keys and values attached to the whole batch at submission. Individual runs in the batch can carry their own separate metadata. */
-  metadata?: Record<string, string>;
+  /** Current caller-owned JSON metadata attached to the whole batch. Individual runs in the batch can carry their own separate metadata. */
+  metadata?: Record<string, unknown>;
   /** UUID of the automation that owns this resource or configuration. */
   automation_id?: string;
   /** Display name of the automation at the time represented by this response. */

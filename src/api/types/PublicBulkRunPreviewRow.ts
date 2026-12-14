@@ -8,8 +8,8 @@ export interface PublicBulkRunPreviewRow {
   row_id: string;
   /** Whether to include this row in validation and batch acceptance. */
   selected: boolean;
-  /** The row-level string pairs that will be attached to this run if you submit the batch. */
-  metadata?: Record<string, string>;
+  /** The row-level JSON metadata that will be attached to this run if you submit the batch. */
+  metadata?: Record<string, unknown>;
   /** Validation problems that prevent this item or request from being accepted. */
   errors: Record<string, string[]>;
   /** Caller-requested start time, before adjustments for configured hours. */

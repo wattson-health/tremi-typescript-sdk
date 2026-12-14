@@ -16,6 +16,7 @@ import {
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 
+import { createHash } from "node:crypto";
 import { checkProvenance, root } from "./provenance.mjs";
 
 // Fern emits version literals in both transports. Stamp only the files being packed.
@@ -69,6 +70,20 @@ checkProvenance(
   provenance,
   releaseVersion !== undefined,
 );
+const eventsSchema = await readFile(
+  resolve(root, "public-events-schema.json"),
+).catch((error) => {
+  if (error.code === "ENOENT") return;
+  throw error;
+});
+if (
+  (eventsSchema && createHash("sha256").update(eventsSchema).digest("hex")) !==
+  provenance.events_schema_sha256
+) {
+  throw new Error(
+    "Events schema digest differs from the recorded SDK provenance.",
+  );
+}
 const version =
   releaseVersion ??
   (provenance.source_commit
@@ -96,6 +111,11 @@ try {
       recursive: true,
     });
   }
+  if (eventsSchema)
+    await writeFile(
+      resolve(packageDir, "public-events-schema.json"),
+      eventsSchema,
+    );
   await setSdkHeaderVersion(packageDir, version);
   const manifest = JSON.parse(
     await readFile(resolve(root, "package.json"), "utf8"),
@@ -121,10 +141,13 @@ try {
     resolve(consumer, "package.json"),
     '{"private":true,"type":"module"}\n',
   );
-  await cp(
-    resolve(root, "scripts/check-installed.mjs"),
-    resolve(consumer, "check-installed.mjs"),
-  );
+  for (const file of [
+    "check-installed.mjs",
+    "check-environment.mjs",
+    "environment-fixtures.json",
+  ]) {
+    await cp(resolve(root, "scripts", file), resolve(consumer, file));
+  }
   execFileSync(
     npm,
     [
@@ -149,6 +172,10 @@ try {
     ],
     { cwd: consumer, stdio: "inherit" },
   );
+  execFileSync(process.execPath, [resolve(consumer, "check-environment.mjs")], {
+    cwd: consumer,
+    stdio: "inherit",
+  });
   const moduleImport =
     'import { TremiApiClient } from "@wattson-health/tremi-sdk";';
   const sample =
@@ -158,7 +185,8 @@ try {
   await writeFile(
     resolve(consumer, "check-types.ts"),
     `${moduleImport}
-const client = new TremiApiClient({ token: "test-key" });
+declare const token: string;
+const client = new TremiApiClient({ token });
 void ${sample};
 // @ts-expect-error The generated client only exposes schema operations.
 void client.missingOperation();
@@ -178,6 +206,40 @@ void client.missingOperation();
     ],
     { cwd: consumer, stdio: "inherit" },
   );
+
+  if (eventsSchema) {
+    await cp(
+      resolve(root, "scripts/watch-runs.ts"),
+      resolve(consumer, "watch-runs.ts"),
+    );
+    await cp(
+      resolve(root, "scripts/check-events.mjs"),
+      resolve(consumer, "check-events.mjs"),
+    );
+    await cp(
+      resolve(root, "scripts/events-fixtures.json"),
+      resolve(consumer, "events-fixtures.json"),
+    );
+    execFileSync(
+      process.execPath,
+      [
+        resolve(root, "node_modules/typescript/bin/tsc"),
+        "--strict",
+        "--target",
+        "ES2022",
+        "--module",
+        "NodeNext",
+        "--outDir",
+        "events-examples",
+        "watch-runs.ts",
+      ],
+      { cwd: consumer, stdio: "inherit" },
+    );
+    execFileSync(process.execPath, [resolve(consumer, "check-events.mjs")], {
+      cwd: consumer,
+      stdio: "inherit",
+    });
+  }
 
   const output = resolve(root, "dist");
   await mkdir(output, { recursive: true });

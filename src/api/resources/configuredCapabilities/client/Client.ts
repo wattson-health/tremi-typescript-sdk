@@ -20,22 +20,30 @@ import {
 } from '../../../types/PaginatedPublicConfiguredCapabilityList';
 import { ConfiguredCapabilitiesListBadRequestResponse } from '../types/ConfiguredCapabilitiesListBadRequestResponse';
 import { ApiErrorDetail } from '../../../types/ApiErrorDetail';
+import { ConfiguredCapabilitiesListForbiddenResponse } from '../types/ConfiguredCapabilitiesListForbiddenResponse';
 import {
   ConfiguredCapabilitiesListRequest,
   ConfiguredCapabilitiesRetrieveRequest,
-  PatchedPublicConfiguredCapability,
+  PatchedPublicConfiguredCapabilityRequest,
   StrategyConfiguredCapabilityDeployRequest,
 } from './requests';
 import {
+  PublicConfiguredCapabilityRequest,
+  publicConfiguredCapabilityRequestRequest,
+} from '../types/PublicConfiguredCapabilityRequest';
+import {
   PublicConfiguredCapability,
-  publicConfiguredCapabilityRequest,
   publicConfiguredCapabilityResponse,
 } from '../../../types/PublicConfiguredCapability';
 import { ConfiguredCapabilitiesCreateBadRequestResponse } from '../types/ConfiguredCapabilitiesCreateBadRequestResponse';
-import { patchedPublicConfiguredCapabilityRequest } from '../types/PatchedPublicConfiguredCapability';
+import { ConfiguredCapabilitiesCreateForbiddenResponse } from '../types/ConfiguredCapabilitiesCreateForbiddenResponse';
+import { ConfiguredCapabilitiesRetrieveForbiddenResponse } from '../types/ConfiguredCapabilitiesRetrieveForbiddenResponse';
+import { patchedPublicConfiguredCapabilityRequestRequest } from '../types/PatchedPublicConfiguredCapabilityRequest';
 import { ConfiguredCapabilitiesPartialUpdateBadRequestResponse } from '../types/ConfiguredCapabilitiesPartialUpdateBadRequestResponse';
+import { ConfiguredCapabilitiesPartialUpdateForbiddenResponse } from '../types/ConfiguredCapabilitiesPartialUpdateForbiddenResponse';
 import { strategyConfiguredCapabilityDeployRequestRequest } from '../types/StrategyConfiguredCapabilityDeployRequest';
 import { ConfiguredCapabilitiesDeployCreateBadRequestResponse } from '../types/ConfiguredCapabilitiesDeployCreateBadRequestResponse';
+import { ConfiguredCapabilitiesDeployCreateForbiddenResponse } from '../types/ConfiguredCapabilitiesDeployCreateForbiddenResponse';
 import { StrategyConfiguredCapabilityDeploymentError } from '../../../types/StrategyConfiguredCapabilityDeploymentError';
 
 export declare namespace ConfiguredCapabilitiesClient {
@@ -233,7 +241,7 @@ Minimum key scope is **Read/Run/Create**.
   /**
  * List reusable capabilities or create an undeployed draft.
 Minimum key scope is **Read/Run/Create**.
- * @param {TremiApi.PublicConfiguredCapability} request
+ * @param {TremiApi.PublicConfiguredCapabilityRequest} request
  * @param {ConfiguredCapabilitiesClient.RequestOptions} [requestOptions] - Request-specific configuration.
  * @returns {HttpResponsePromise<TremiApi.PublicConfiguredCapability>} - 
  *
@@ -252,7 +260,6 @@ Minimum key scope is **Read/Run/Create**.
  *         connection: "connection",
  *         name: "name",
  *         kind: "event",
- *         status: "draft",
  *         app_key: "app_key",
  *         app_name: "app_name",
  *         component_key: "component_key",
@@ -261,13 +268,13 @@ Minimum key scope is **Read/Run/Create**.
  *     })
  */
   create(
-    request: TremiApi.PublicConfiguredCapability,
+    request: TremiApi.PublicConfiguredCapabilityRequest,
     requestOptions?: ConfiguredCapabilitiesClient.RequestOptions,
   ): HttpResponsePromise<TremiApi.PublicConfiguredCapability> {
     return HttpResponsePromise.fromPromise(this.__create(request, requestOptions));
   }
   private async __create(
-    request: TremiApi.PublicConfiguredCapability,
+    request: TremiApi.PublicConfiguredCapabilityRequest,
     requestOptions?: ConfiguredCapabilitiesClient.RequestOptions,
   ): Promise<WithRawResponse<TremiApi.PublicConfiguredCapability>> {
     const resolvedConfig = this.getResolvedConfig(this.createConfig, requestOptions);
@@ -280,7 +287,7 @@ Minimum key scope is **Read/Run/Create**.
       .setBaseUrl(resolvedBaseUrl)
       .setMethod('POST')
       .setPath('/api/public/v1/configured-capabilities/')
-      .setRequestSchema(publicConfiguredCapabilityRequest)
+      .setRequestSchema(publicConfiguredCapabilityRequestRequest)
       .addAuthHeaders(
         await resolveAuthHeaders(
           resolvedConfig,
@@ -375,7 +382,7 @@ Minimum key scope is **Read/Run/Create**.
   /**
  * Retrieve or update one organization-owned configured capability.
 Minimum key scope is **Read/Run/Create**.
- * @param {TremiApi.PatchedPublicConfiguredCapability} request
+ * @param {TremiApi.PatchedPublicConfiguredCapabilityRequest} request
  * @param {ConfiguredCapabilitiesClient.RequestOptions} [requestOptions] - Request-specific configuration.
  * @returns {HttpResponsePromise<TremiApi.PublicConfiguredCapability>} - 
  *
@@ -395,13 +402,13 @@ Minimum key scope is **Read/Run/Create**.
  *     })
  */
   partialUpdate(
-    request: TremiApi.PatchedPublicConfiguredCapability,
+    request: TremiApi.PatchedPublicConfiguredCapabilityRequest,
     requestOptions?: ConfiguredCapabilitiesClient.RequestOptions,
   ): HttpResponsePromise<TremiApi.PublicConfiguredCapability> {
     return HttpResponsePromise.fromPromise(this.__partialUpdate(request, requestOptions));
   }
   private async __partialUpdate(
-    request: TremiApi.PatchedPublicConfiguredCapability,
+    request: TremiApi.PatchedPublicConfiguredCapabilityRequest,
     requestOptions?: ConfiguredCapabilitiesClient.RequestOptions,
   ): Promise<WithRawResponse<TremiApi.PublicConfiguredCapability>> {
     const resolvedConfig = this.getResolvedConfig(this.partialUpdateConfig, requestOptions);
@@ -414,7 +421,7 @@ Minimum key scope is **Read/Run/Create**.
       .setBaseUrl(resolvedBaseUrl)
       .setMethod('PATCH')
       .setPath('/api/public/v1/configured-capabilities/{configured_capability_id}/')
-      .setRequestSchema(patchedPublicConfiguredCapabilityRequest)
+      .setRequestSchema(patchedPublicConfiguredCapabilityRequestRequest)
       .addAuthHeaders(
         await resolveAuthHeaders(
           resolvedConfig,
@@ -439,14 +446,10 @@ Minimum key scope is **Read/Run/Create**.
       })
       .addHeaderParam({ key: 'Content-Type', value: 'application/json' })
       .addBody({
-        id: request.id,
         connection: request.connection,
-        provider: request.provider,
         name: request.name,
         description: request.description,
         kind: request.kind,
-        status: request.status,
-        version: request.version,
         app_key: request.app_key,
         app_name: request.app_name,
         component_key: request.component_key,
@@ -455,7 +458,6 @@ Minimum key scope is **Read/Run/Create**.
         configured_properties: request.configured_properties,
         configured_property_labels: request.configured_property_labels,
         configuration_state_id: request.configuration_state_id,
-        activation_error_code: request.activation_error_code,
       })
       .build();
     return this.client.callWithRawResponse<TremiApi.PublicConfiguredCapability>(_request);

@@ -16,7 +16,10 @@ For a preview, open the **Build SDK preview** run in [WattsonHealth Actions](htt
 
 ## First API call
 
-Create a read-scoped [organization API key](https://app.tremi.ai/settings/api) and set it as `TREMI_API_KEY` in the server environment. The examples use a package generated from the Tremi production schema.
+Use a release or WattsonHealth preview that supports environment-aware keys
+and connect to a server that returns organization environment metadata.
+Create a Read key in **Settings → API access** in the Tremi environment you
+want to use. Set it as `TREMI_API_KEY` in the server environment.
 
 ```ts
 import { TremiApiClient } from "@wattson-health/tremi-sdk";
@@ -24,15 +27,42 @@ import { TremiApiClient } from "@wattson-health/tremi-sdk";
 const token = process.env.TREMI_API_KEY;
 if (!token) throw new Error("Set TREMI_API_KEY in the server environment");
 
-export const tremi = new TremiApiClient({
-  token,
-  baseUrl: process.env.TREMI_BASE_URL,
-});
-const page = await tremi.automations.list({ limit: 10 });
-console.log(page.results);
+export const tremi = new TremiApiClient({ token });
+const organization = await tremi.organization.retrieve();
+console.log(organization.name, organization.environment.app_url);
 ```
 
-The client defaults to `https://app.tremi.ai`. Set `TREMI_BASE_URL=https://api.example.test` with your API origin to use the same SDK against a different deployment.
+| Key prefix    | Default API origin        |
+| ------------- | ------------------------- |
+| `wk_local_`   | `http://localhost:8000`   |
+| `wk_staging_` | `https://staging.tremi.ai` |
+| `wk_live_`    | `https://app.tremi.ai`     |
+
+The SDK uses these origins for REST and WebSocket connections. Staging and
+production keys accept only their canonical API origins. SDK requests carrying
+credentials stop at redirects. The organization response includes the deployment
+name in `environment.name` and the Tremi frontend URL in `environment.app_url`.
+Locally, the frontend normally runs on port 3000 and the API on port 8000. Use
+the app URL to build links for people to open in Tremi.
+
+Every organization API key must include its environment prefix. After the
+server upgrade, rotate each unprefixed key once in **Settings → API access**
+and replace the stored secret in every integration. Adding a prefix yourself
+or setting an explicit origin cannot make an old key valid.
+
+### Use a different local API origin
+
+For a local key, pass the origin of the Django server you want to use. HTTP
+is allowed for loopback hosts. Use HTTPS for other hosts, including tunnels,
+and supply the origin without a path, query string or fragment.
+
+```ts
+const localClient = new TremiApiClient({
+  token,
+  baseUrl: "http://127.0.0.1:8001",
+});
+console.log((await localClient.organization.retrieve()).name);
+```
 
 ## Run an automation
 
@@ -51,6 +81,79 @@ console.log(rawResponse.status, data.id, rawResponse.headers.get("Idempotent-Rep
 ```
 
 The SDK raises `TremiApiError` for API errors. Inspect `statusCode` and `body` for the HTTP failure and validation details. SDK calls send one attempt by default. See the [SDK method reference](reference.md) and the [Tremi Automation API reference](https://app.tremi.ai/api/public/v1/).
+
+## Watch resource changes
+
+Use an SDK release that supports resource events or a WattsonHealth preview
+build with the event stream enabled. Pass the same organization API key
+to `TremiApiClient` that you use for REST. A Read key receives events for readable
+resources such as runs and actions. Configuration, connection, and configured
+capability events require Read/Run/Create. Organization and object-level access
+rules apply to every event.
+
+Node.js 22 or newer uses its native WebSocket. A browser or Chrome extension can
+use the same client with a key entered by the caller. Keep that key in memory
+for the active client. Never embed a shared organization key in shipped
+JavaScript or bundle it with an extension. For external browser origins, the
+client omits cookies on public resource reads. Use a backend you control for
+cross-origin write operations.
+
+This example refreshes the visible list and the open run on initial connection
+and reconnect. An event without an ID may affect the collection. Check `id`
+before using it for a detail request. The request counters let a newer read
+replace an older in-flight read even when responses arrive out of order.
+
+```ts
+import { TremiApiClient } from "@wattson-health/tremi-sdk";
+
+export function watchRuns(tremi: TremiApiClient, openRunId: string) {
+  let listRequest = 0;
+  let runRequest = 0;
+
+  async function refreshList() {
+    const request = ++listRequest;
+    const page = await tremi.runs.list({ limit: 25 });
+    if (request === listRequest) console.log(page.results);
+  }
+
+  async function refreshRun() {
+    const request = ++runRequest;
+    const run = await tremi.runs.retrieve({ run_id: openRunId });
+    if (request === runRequest) console.log(run);
+  }
+
+  async function refreshVisible() {
+    await Promise.all([refreshList(), refreshRun()]);
+  }
+
+  const unsubscribe = tremi.events.onEvent(
+    (event) => {
+      if (event.resource !== "runs") return;
+      if (event.id === undefined || event.id === openRunId) return refreshVisible();
+      return refreshList();
+    },
+    { onReady: refreshVisible, onError: console.error },
+  );
+
+  return () => {
+    ++listRequest;
+    ++runRequest;
+    unsubscribe();
+  };
+}
+```
+
+Call the returned function when the view closes. A client shares one socket
+among its listeners, and each listener filters events locally. The socket
+closes when the last listener unsubscribes. Call `tremi.events.close()` to
+shut down the event stream explicitly.
+
+The SDK reconnects after transient failures using backoff and jitter. Every
+authenticated connection calls `onReady`, so refresh the lists and known IDs
+your application is showing. Events are best-effort signals to read current
+state. An invalid, expired, revoked, or rotated key stops automatic retries and
+reports a `TremiEventError` through `onError`. Use a current key to resume.
+See the [Tremi Automation API reference](https://app.tremi.ai/api/public/v1/).
 
 ## Use with React
 
