@@ -16,7 +16,10 @@ For a preview, open the **Build SDK preview** run in [WattsonHealth Actions](htt
 
 ## First API call
 
-Create a read-scoped [organization API key](https://app.tremi.ai/settings/api) and set it as `TREMI_API_KEY` in the server environment. The examples use a package generated from the Tremi production schema.
+Use a release or WattsonHealth preview that supports environment-aware keys
+and connect to a server that returns organization environment metadata.
+Create a Read key in **Settings → API access** in the Tremi environment you
+want to use. Set it as `TREMI_API_KEY` in the server environment.
 
 ```ts
 import { TremiApiClient } from "@wattson-health/tremi-sdk";
@@ -24,15 +27,42 @@ import { TremiApiClient } from "@wattson-health/tremi-sdk";
 const token = process.env.TREMI_API_KEY;
 if (!token) throw new Error("Set TREMI_API_KEY in the server environment");
 
-export const tremi = new TremiApiClient({
-  token,
-  baseUrl: process.env.TREMI_BASE_URL,
-});
-const page = await tremi.automations.list({ limit: 10 });
-console.log(page.results);
+export const tremi = new TremiApiClient({ token });
+const organization = await tremi.organization.retrieve();
+console.log(organization.name, organization.environment.app_url);
 ```
 
-The client defaults to `https://app.tremi.ai`. Set `TREMI_BASE_URL=https://api.example.test` with your API origin to use the same SDK against a different deployment.
+| Key prefix    | Default API origin        |
+| ------------- | ------------------------- |
+| `wk_local_`   | `http://localhost:8000`   |
+| `wk_staging_` | `https://staging.tremi.ai` |
+| `wk_live_`    | `https://app.tremi.ai`     |
+
+The SDK uses these origins for REST and WebSocket connections. Staging and
+production keys accept only their canonical API origins. SDK requests carrying
+credentials stop at redirects. The organization response includes the deployment
+name in `environment.name` and the Tremi frontend URL in `environment.app_url`.
+Locally, the frontend normally runs on port 3000 and the API on port 8000. Use
+the app URL to build links for people to open in Tremi.
+
+Every organization API key must include its environment prefix. After the
+server upgrade, rotate each unprefixed key once in **Settings → API access**
+and replace the stored secret in every integration. Adding a prefix yourself
+or setting an explicit origin cannot make an old key valid.
+
+### Use a different local API origin
+
+For a local key, pass the origin of the Django server you want to use. HTTP
+is allowed for loopback hosts. Use HTTPS for other hosts, including tunnels,
+and supply the origin without a path, query string or fragment.
+
+```ts
+const localClient = new TremiApiClient({
+  token,
+  baseUrl: "http://127.0.0.1:8001",
+});
+console.log((await localClient.organization.retrieve()).name);
+```
 
 ## Run an automation
 
