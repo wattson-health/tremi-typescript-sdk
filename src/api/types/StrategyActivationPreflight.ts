@@ -5,6 +5,12 @@ import {
   strategyActivationDependencyRequest,
   strategyActivationDependencyResponse,
 } from './StrategyActivationDependency';
+import {
+  StrategyValidationWarning,
+  strategyValidationWarning,
+  strategyValidationWarningRequest,
+  strategyValidationWarningResponse,
+} from './StrategyValidationWarning';
 
 /**
  * Local setup issues and dependencies to review before activation.
@@ -18,6 +24,8 @@ export interface StrategyActivationPreflight {
   issues: Record<string, string>[];
   /** Saved resources this operation must check before it can succeed. */
   dependencies: StrategyActivationDependency[];
+  /** Local findings for this exact configuration. Blocking warnings also appear in issues. */
+  warnings: StrategyValidationWarning[];
 }
 
 /**
@@ -35,7 +43,13 @@ export const strategyActivationPreflightResponse = core.cast.object(
     if (raw === null || raw === undefined) {
       return raw;
     }
-    const __declaredKeys = new Set<string>(['version', 'draft_revision', 'issues', 'dependencies']);
+    const __declaredKeys = new Set<string>([
+      'version',
+      'draft_revision',
+      'issues',
+      'dependencies',
+      'warnings',
+    ]);
     const __extras: { [key: string]: unknown } = {};
     for (const __key of globalThis.Object.keys(raw as object)) {
       if (!__declaredKeys.has(__key)) {
@@ -52,9 +66,14 @@ export const strategyActivationPreflightResponse = core.cast.object(
             v == null ? v : strategyActivationDependencyResponse.parse(v),
           )
         : (raw['dependencies'] as any),
+      warnings: Array.isArray(raw['warnings'])
+        ? (raw['warnings'] as any[]).map((v: any) =>
+            v == null ? v : strategyValidationWarningResponse.parse(v),
+          )
+        : (raw['warnings'] as any),
     };
   },
-  ['version', 'issues', 'dependencies'],
+  ['version', 'issues', 'dependencies', 'warnings'],
 );
 
 /**
@@ -75,7 +94,12 @@ export const strategyActivationPreflightRequest = core.cast.object(
             v == null ? v : strategyActivationDependencyRequest.parse(v),
           )
         : (raw['dependencies'] as any),
+      warnings: Array.isArray(raw['warnings'])
+        ? (raw['warnings'] as any[]).map((v: any) =>
+            v == null ? v : strategyValidationWarningRequest.parse(v),
+          )
+        : (raw['warnings'] as any),
     };
   },
-  ['version', 'issues', 'dependencies'],
+  ['version', 'issues', 'dependencies', 'warnings'],
 );

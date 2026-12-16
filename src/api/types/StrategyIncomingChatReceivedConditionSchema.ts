@@ -1,14 +1,14 @@
 import * as core from '../../core';
 
 /**
- * Stop outreach when the same contact starts a separate incoming chat.
+ * Stop pursuit on a correlated incoming Chat after eligible Chat or SMS outreach.
 
-Only pursuit stop rules may use this condition. ``step_keys`` restricts the
-earlier outbound Chat attempts that establish contact; it never attributes
-incoming analysis to an authored outbound step. Empty means any Chat attempt.
+Only pursuit stop rules may use this condition. Filter by earlier Chat or
+message step keys. An empty list checks all eligible attempts. The incoming
+Chat must use the same organization and customer number pair.
  */
 export interface StrategyIncomingChatReceivedConditionSchema {
-  /** Configured outreach steps to which this condition applies. */
+  /** Optional earlier Chat or message step keys that establish prior outreach on the matching number pair. */
   step_keys?: string[];
 }
 

@@ -68,7 +68,7 @@ export interface DraftCompletionActionStep {
   type?: Type3F9Enum;
   /** Connection and request settings for an HTTP action. */
   http_request?: DraftHttpOptions | null;
-  /** UUID of the specific follow-up action execution. */
+  /** UUID of the saved configured capability to use. Required when type is capability. */
   action_id?: DraftCompletionActionStepActionId | null;
   /** Identifier of the authorized sender used for the selected channel. */
   sender_id?: DraftCompletionActionStepSenderId | null;

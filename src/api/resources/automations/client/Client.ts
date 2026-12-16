@@ -32,14 +32,12 @@ import {
   ConfigurationDraftToken,
   ConfigurationPublicationRequest,
   PatchedPublicAutomationMetadataRequest,
+  PublicAutomationCreateRequest,
   PublicAutomationRunRequest,
   StrategyActivationRequest,
   StrategyConfigurationSaveRequest,
 } from './requests';
-import {
-  PublicAutomationCreateRequest,
-  publicAutomationCreateRequestRequest,
-} from '../types/PublicAutomationCreateRequest';
+import { publicAutomationCreateRequestRequest } from '../types/PublicAutomationCreateRequest';
 import {
   PublicAutomationSummary,
   publicAutomationSummaryResponse,
@@ -116,7 +114,10 @@ import {
 import { AutomationsRunsCreateBadRequestResponse } from '../types/AutomationsRunsCreateBadRequestResponse';
 import { AutomationsRunsCreateForbiddenResponse } from '../types/AutomationsRunsCreateForbiddenResponse';
 import { DraftSetupOptions, draftSetupOptionsRequest } from '../types/DraftSetupOptions';
-import { RecipeSlotOption, recipeSlotOptionResponse } from '../../../types/RecipeSlotOption';
+import {
+  PublicDraftSetupOption,
+  publicDraftSetupOptionResponse,
+} from '../../../types/PublicDraftSetupOption';
 import { AutomationsSetupOptionsCreateBadRequestResponse } from '../types/AutomationsSetupOptionsCreateBadRequestResponse';
 import { AutomationsSetupOptionsCreateForbiddenResponse } from '../types/AutomationsSetupOptionsCreateForbiddenResponse';
 import {
@@ -346,7 +347,7 @@ export class AutomationsClient extends BaseService {
   }
 
   /**
- * List automations in the key's organization across all lifecycle statuses.
+ * List automations in the key's organization across all lifecycle statuses. With valid application context, list currently enabled automations recently run there. When none qualify, list eligible recent drafts and enabled automations created there. Both contextual selections look back 90 days and stay within the key's workspace.
 Minimum key scope is **Read**.
  * @param {TremiApi.AutomationsListRequest} request
  * @param {AutomationsClient.RequestOptions} [requestOptions] - Request-specific configuration.
@@ -410,12 +411,16 @@ Minimum key scope is **Read**.
         key: 'offset',
         value: request.offset,
       })
+      .addHeaderParam({
+        key: 'X-Tremi-Application',
+        value: request['X-Tremi-Application'],
+      })
       .build();
     return this.client.callWithRawResponse<TremiApi.PaginatedPublicAutomationSummaryList>(_request);
   }
 
   /**
- * Create a draft from an automation configuration supplied as JSON.
+ * Create a draft from a JSON automation configuration. Incomplete choices and stale communication references can be saved. Validate the configuration to see which findings must be resolved before publication.
 Minimum key scope is **Read/Run/Create**.
  * @param {TremiApi.PublicAutomationCreateRequest} request
  * @param {AutomationsClient.RequestOptions} [requestOptions] - Request-specific configuration.
@@ -489,14 +494,25 @@ Minimum key scope is **Read/Run/Create**.
         contentType: ContentType.Json,
         status: 201,
       })
+      .addHeaderParam({
+        key: 'X-Tremi-Application',
+        value: request['X-Tremi-Application'],
+      })
       .addHeaderParam({ key: 'Content-Type', value: 'application/json' })
-      .addBody(request)
+      .addBody({
+        name: request.name,
+        description: request.description,
+        config: request.config,
+        draft_setup: request.draft_setup,
+        recipe_source: request.recipe_source,
+        creation_key: request.creation_key,
+      })
       .build();
     return this.client.callWithRawResponse<TremiApi.PublicAutomationSummary>(_request);
   }
 
   /**
- * Retrieve or update one organization-owned Strategy.
+ * Read the published version and its input keys, types, required status, and any choices. Use these keys when starting a run or mapping the inputs of a Run Workflow action. An unpublished automation has no published input contract.
 Minimum key scope is **Read**.
  * @param {TremiApi.AutomationsRetrieveRequest} request
  * @param {AutomationsClient.RequestOptions} [requestOptions] - Request-specific configuration.
@@ -634,7 +650,7 @@ Minimum key scope is **Read/Run/Create**.
   }
 
   /**
- * Scope the workflow before calculating its activation confirmation.
+ * Inspect the published version for issues that must be resolved before enabling it. Supply expected_draft_revision to review a draft candidate for publication and activation together. Advisory warnings stay separate from activation issues.
 Minimum key scope is **Read/Run/Create**.
  * @param {TremiApi.AutomationsActivationPreflightRetrieveRequest} request
  * @param {AutomationsClient.RequestOptions} [requestOptions] - Request-specific configuration.
@@ -799,6 +815,10 @@ Minimum key scope is **Read/Run**.
       .addHeaderParam({
         key: 'Idempotency-Key',
         value: request['Idempotency-Key'],
+      })
+      .addHeaderParam({
+        key: 'X-Tremi-Application',
+        value: request['X-Tremi-Application'],
       })
       .addHeaderParam({ key: 'Content-Type', value: 'application/json' })
       .addBody(request.body)
@@ -1051,7 +1071,7 @@ Minimum key scope is **Read/Run/Create**.
   }
 
   /**
- * Return named publication blockers for the draft the user reviewed.
+ * Inspect the exact draft revision before publishing. Blocking warnings also appear in blockers. You can publish with advisory warnings when can_publish is true.
 Minimum key scope is **Read/Run/Create**.
  * @param {TremiApi.ConfigurationDraftToken} request
  * @param {AutomationsClient.RequestOptions} [requestOptions] - Request-specific configuration.
@@ -1510,6 +1530,10 @@ Minimum key scope is **Read/Run**.
         key: 'Idempotency-Key',
         value: request['Idempotency-Key'],
       })
+      .addHeaderParam({
+        key: 'X-Tremi-Application',
+        value: request['X-Tremi-Application'],
+      })
       .addHeaderParam({ key: 'Content-Type', value: 'application/json' })
       .addBody({
         inputs: request.inputs,
@@ -1521,11 +1545,11 @@ Minimum key scope is **Read/Run**.
   }
 
   /**
- * Use the same scoped choices as recipe preparation for copied definitions.
+ * Find eligible organization resources for a draft. To discover incoming analysis fields, choose a phone_number slot with channel call or chat. Use a returned field's name as parameter_key and inbound_conversation as the condition's step_key.
 Minimum key scope is **Read/Run/Create**.
  * @param {TremiApi.DraftSetupOptions} request
  * @param {AutomationsClient.RequestOptions} [requestOptions] - Request-specific configuration.
- * @returns {HttpResponsePromise<TremiApi.RecipeSlotOption[]>} - 
+ * @returns {HttpResponsePromise<TremiApi.PublicDraftSetupOption[]>} - 
  *
  * @throws {@link TremiApi.BadRequestError}
  * @throws {@link TremiApi.UnauthorizedError}
@@ -1550,13 +1574,13 @@ Minimum key scope is **Read/Run/Create**.
   setupOptionsCreate(
     request: TremiApi.DraftSetupOptions,
     requestOptions?: AutomationsClient.RequestOptions,
-  ): HttpResponsePromise<TremiApi.RecipeSlotOption[]> {
+  ): HttpResponsePromise<TremiApi.PublicDraftSetupOption[]> {
     return HttpResponsePromise.fromPromise(this.__setupOptionsCreate(request, requestOptions));
   }
   private async __setupOptionsCreate(
     request: TremiApi.DraftSetupOptions,
     requestOptions?: AutomationsClient.RequestOptions,
-  ): Promise<WithRawResponse<TremiApi.RecipeSlotOption[]>> {
+  ): Promise<WithRawResponse<TremiApi.PublicDraftSetupOption[]>> {
     const resolvedConfig = this.getResolvedConfig(this.setupOptionsCreateConfig, requestOptions);
     const resolvedBaseUrl = await Supplier.get(
       resolvedConfig.baseUrl ?? resolvedConfig.environment,
@@ -1581,7 +1605,7 @@ Minimum key scope is **Read/Run/Create**.
       )
       .setRequestContentType(ContentType.Json)
       .addResponse({
-        schema: core.cast.list(recipeSlotOptionResponse),
+        schema: core.cast.list(publicDraftSetupOptionResponse),
         contentType: ContentType.Json,
         status: 200,
       })
@@ -1589,11 +1613,11 @@ Minimum key scope is **Read/Run/Create**.
       .addHeaderParam({ key: 'Content-Type', value: 'application/json' })
       .addBody(request)
       .build();
-    return this.client.callWithRawResponse<TremiApi.RecipeSlotOption[]>(_request);
+    return this.client.callWithRawResponse<TremiApi.PublicDraftSetupOption[]>(_request);
   }
 
   /**
- * Return canonical config or a structured HTTP 400 validation response.
+ * Check and normalize a proposed automation without saving it. Use a typed analysis finding to establish human participation or confirmation. A Call can be answered and reach voicemail. A valid result means the draft can be saved. Review warnings using their dot-separated field paths. Resolve each warning with blocks_publication set to true before publishing or enabling. Independent checks can report additional findings while setup is still pending. For configured actions, validation can read provider input fields using the saved capability settings without executing the action. Invalid mappings or unavailable provider metadata can produce advisory warnings, which do not prevent either operation. Repair structural errors using the returned field path, then review the normalized draft and obtain user approval.
 Minimum key scope is **Read/Run/Create**.
  * @param {TremiApi.StrategyValidationRequest} request
  * @param {AutomationsClient.RequestOptions} [requestOptions] - Request-specific configuration.

@@ -3,10 +3,7 @@ import {
   PublicConfiguredCapabilityKindEnum,
   publicConfiguredCapabilityKindEnum,
 } from './PublicConfiguredCapabilityKindEnum';
-import {
-  PublicConfiguredCapabilityStatusEnum,
-  publicConfiguredCapabilityStatusEnum,
-} from './PublicConfiguredCapabilityStatusEnum';
+import { Status815Enum, status815Enum } from './Status815Enum';
 
 /**
  * Discover or configure a reusable component without exposing provider receipts.
@@ -29,7 +26,7 @@ export interface PublicConfiguredCapability {
    * `active` - Active
    * `disabled` - Disabled
    * `archived` - Archived */
-  status: PublicConfiguredCapabilityStatusEnum;
+  status: Status815Enum;
   /** Monotonic provider-configuration version managed by the model manager. */
   version?: number;
   /** Provider-stable application identifier. */

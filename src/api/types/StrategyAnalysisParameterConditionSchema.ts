@@ -6,15 +6,16 @@ import {
 import { ComparisonModeEnum, comparisonModeEnum } from './ComparisonModeEnum';
 
 /**
- * Compare one scalar result from a terminal Call or Chat attempt.
+ * Compare a named scalar finding from an exact Call or Chat step. Missing evidence never matches.
 
-The exact parameter key is provider-owned. Missing fields never match,
-including negative comparisons; booleans remain distinct from text/numbers.
+Use ``inbound_conversation`` as the step key to select this run's own
+incoming Call or Chat. Missing fields never match, including negative
+comparisons. Exact equality keeps booleans, text and numbers distinct.
 ``comparison_mode`` optionally recognizes explicit Boolean-like text aliases.
 Truthiness operators do not take a comparison value.
  */
 export interface StrategyAnalysisParameterConditionSchema {
-  /** Stable key for the outreach step that owns this attempt or rule. */
+  /** One Call or Chat step key. Use inbound_conversation for the conversation that started this run. */
   step_key: string;
   /** Configured identifier of the analysis field to read. */
   parameter_key: string;

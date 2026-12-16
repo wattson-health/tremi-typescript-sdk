@@ -1,4 +1,5 @@
 export type { AutomationsListRequest } from './AutomationsListRequest';
+export type { PublicAutomationCreateRequest } from './PublicAutomationCreateRequest';
 export type { AutomationsRetrieveRequest } from './AutomationsRetrieveRequest';
 export type { PatchedPublicAutomationMetadataRequest } from './PatchedPublicAutomationMetadataRequest';
 export type { AutomationsActivationPreflightRetrieveRequest } from './AutomationsActivationPreflightRetrieveRequest';

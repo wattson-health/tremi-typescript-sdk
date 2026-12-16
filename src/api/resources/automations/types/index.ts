@@ -1,4 +1,3 @@
-export type { PublicAutomationCreateRequest } from './PublicAutomationCreateRequest';
 export type { DraftSetupOptions } from './DraftSetupOptions';
 export type { StrategyValidationRequest } from './StrategyValidationRequest';
 export type { AutomationsListForbiddenResponse } from './AutomationsListForbiddenResponse';

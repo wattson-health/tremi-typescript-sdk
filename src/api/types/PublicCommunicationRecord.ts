@@ -11,9 +11,33 @@ import {
   communicationRecordContentRequest,
   communicationRecordContentResponse,
 } from './CommunicationRecordContent';
+import {
+  ConversationProvider,
+  conversationProvider,
+  conversationProviderRequest,
+  conversationProviderResponse,
+} from './ConversationProvider';
+import {
+  ConversationOutcomes,
+  conversationOutcomes,
+  conversationOutcomesRequest,
+  conversationOutcomesResponse,
+} from './ConversationOutcomes';
+import {
+  CommunicationDelivery,
+  communicationDelivery,
+  communicationDeliveryRequest,
+  communicationDeliveryResponse,
+} from './CommunicationDelivery';
+import {
+  CommunicationAnalysisReference,
+  communicationAnalysisReference,
+  communicationAnalysisReferenceRequest,
+  communicationAnalysisReferenceResponse,
+} from './CommunicationAnalysisReference';
 
 /**
- * Return the exact record while exposing only captured communication content.
+ * Present only captured evidence from the exact organization-owned attempt.
  */
 export interface PublicCommunicationRecord {
   /** One-based number of this communication attempt within its dispatch. */
@@ -41,8 +65,16 @@ export interface PublicCommunicationRecord {
   /** * `inbound` - Inbound
    * `outbound` - Outbound */
   direction: DirectionEnum;
-  /** Captured content for this individual attempt. Calls and chats include a transcript, messages include the SMS body, and emails include the subject and available text and HTML bodies. Null when no content has been captured. */
+  /** Permitted evidence for this attempt. Calls and chats can return structured dialogue, and calls can return a recording on request. Messages and emails retain their rendered bodies. Null when no permitted evidence is available. */
   content?: CommunicationRecordContent | null;
+  /** Selected lifecycle and analysis observations from this attempt's Call or Chat provider. Null for other channels or when no owned artifact is available. */
+  provider?: ConversationProvider | null;
+  /** Tremi's automation outcomes for this exact Call or Chat attempt. Null when no applicable artifact is available. */
+  outcomes?: ConversationOutcomes | null;
+  /** Persisted SMS or email transport status and available safe failure information. Null for voice calls, two-way chats and missing artifacts. */
+  delivery?: CommunicationDelivery | null;
+  /** Reference to this attempt's authoritative result in run analysis, including later corrections. Null when no owned result is available. */
+  analysis?: CommunicationAnalysisReference | null;
 }
 
 /**
@@ -71,6 +103,10 @@ export const publicCommunicationRecordResponse = core.cast.object(
       'channel',
       'direction',
       'content',
+      'provider',
+      'outcomes',
+      'delivery',
+      'analysis',
     ]);
     const __extras: { [key: string]: unknown } = {};
     for (const __key of globalThis.Object.keys(raw as object)) {
@@ -90,6 +126,22 @@ export const publicCommunicationRecordResponse = core.cast.object(
       channel: raw['channel'],
       direction: raw['direction'],
       content: raw['content'],
+      provider:
+        raw['provider'] == null
+          ? raw['provider']
+          : conversationProviderResponse.parse(raw['provider']),
+      outcomes:
+        raw['outcomes'] == null
+          ? raw['outcomes']
+          : conversationOutcomesResponse.parse(raw['outcomes']),
+      delivery:
+        raw['delivery'] == null
+          ? raw['delivery']
+          : communicationDeliveryResponse.parse(raw['delivery']),
+      analysis:
+        raw['analysis'] == null
+          ? raw['analysis']
+          : communicationAnalysisReferenceResponse.parse(raw['analysis']),
     };
   },
   [
@@ -124,6 +176,22 @@ export const publicCommunicationRecordRequest = core.cast.object(
       channel: raw['channel'],
       direction: raw['direction'],
       content: raw['content'],
+      provider:
+        raw['provider'] == null
+          ? raw['provider']
+          : conversationProviderRequest.parse(raw['provider']),
+      outcomes:
+        raw['outcomes'] == null
+          ? raw['outcomes']
+          : conversationOutcomesRequest.parse(raw['outcomes']),
+      delivery:
+        raw['delivery'] == null
+          ? raw['delivery']
+          : communicationDeliveryRequest.parse(raw['delivery']),
+      analysis:
+        raw['analysis'] == null
+          ? raw['analysis']
+          : communicationAnalysisReferenceRequest.parse(raw['analysis']),
     };
   },
   [

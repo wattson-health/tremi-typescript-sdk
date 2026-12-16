@@ -17,7 +17,7 @@ import { DraftCompletionConditions } from './DraftCompletionConditions';
  * Preserve completion conditions and their existing timeout rules.
  */
 export interface DraftCompletion {
-  /** Native or external conditions combined with OR semantics. */
+  /** Any one supported condition completes the objective. Required evidence depends on the selected rule. SMS replies and incoming receipts belong in pursuit stop. */
   conditions?: DraftCompletionConditionsItem[];
   /** Maximum time the workflow will wait for its completion condition. */
   timeout?: StrategyCompletionTimeoutSchema | null;

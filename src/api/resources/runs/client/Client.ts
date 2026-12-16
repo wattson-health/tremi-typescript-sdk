@@ -199,7 +199,7 @@ export class RunsClient extends BaseService {
   }
 
   /**
- * List redacted Strategy runs for the current organization.
+ * Return the organization's automation runs. The communication_run field identifies the linked run in Tremi when available.
 Minimum key scope is **Read**.
  * @param {TremiApi.RunsListRequest} request
  * @param {RunsClient.RequestOptions} [requestOptions] - Request-specific configuration.
@@ -290,7 +290,7 @@ Minimum key scope is **Read**.
   }
 
   /**
- * Retrieve a workflow's evidence with optional business-value reveal.
+ * Check the run's progress and outcome. Use its id for Automation API requests and its communication_run identifier to open the linked run in Tremi when available.
 Minimum key scope is **Read**.
  * @param {TremiApi.RunsRetrieveRequest} request
  * @param {RunsClient.RequestOptions} [requestOptions] - Request-specific configuration.

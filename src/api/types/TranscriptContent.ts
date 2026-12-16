@@ -1,11 +1,19 @@
 import * as core from '../../core';
+import {
+  TranscriptTurn,
+  transcriptTurn,
+  transcriptTurnRequest,
+  transcriptTurnResponse,
+} from './TranscriptTurn';
 
 /**
- * The captured text of a call or chat, when available.
+ * Dialogue and optional recording for one call or chat attempt.
  */
 export interface TranscriptContent {
-  /** Human-readable dialogue captured for this one call or AI text conversation. */
-  transcript: string;
+  /** Ordered dialogue from one permitted source. Null when only a recording is available. */
+  transcript: TranscriptTurn[] | null;
+  /** Stored mixed recording URL for this call, returned only on request. Null when unavailable or restricted. Use directly without passing the Tremi API key. */
+  recording_url?: string | null;
 }
 
 /**
@@ -23,14 +31,22 @@ export const transcriptContentResponse = core.cast.object(
     if (raw === null || raw === undefined) {
       return raw;
     }
-    const __declaredKeys = new Set<string>(['transcript']);
+    const __declaredKeys = new Set<string>(['transcript', 'recording_url']);
     const __extras: { [key: string]: unknown } = {};
     for (const __key of globalThis.Object.keys(raw as object)) {
       if (!__declaredKeys.has(__key)) {
         __extras[__key] = (raw as { [key: string]: unknown })[__key];
       }
     }
-    return { ...__extras, transcript: raw['transcript'] };
+    return {
+      ...__extras,
+      transcript: Array.isArray(raw['transcript'])
+        ? (raw['transcript'] as any[]).map((v: any) =>
+            v == null ? v : transcriptTurnResponse.parse(v),
+          )
+        : (raw['transcript'] as any),
+      recording_url: raw['recording_url'],
+    };
   },
   ['transcript'],
 );
@@ -44,7 +60,14 @@ export const transcriptContentRequest = core.cast.object(
     if (raw === null || raw === undefined) {
       return raw;
     }
-    return { transcript: raw['transcript'] };
+    return {
+      transcript: Array.isArray(raw['transcript'])
+        ? (raw['transcript'] as any[]).map((v: any) =>
+            v == null ? v : transcriptTurnRequest.parse(v),
+          )
+        : (raw['transcript'] as any),
+      recording_url: raw['recording_url'],
+    };
   },
   ['transcript'],
 );

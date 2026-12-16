@@ -345,7 +345,7 @@ await client.actions.skipCreate({
 <dl>
 <dd>
 
-List automations in the key's organization across all lifecycle statuses. Minimum key scope is **Read**.
+List automations in the key's organization across all lifecycle statuses. With valid application context, list currently enabled automations recently run there. When none qualify, list eligible recent drafts and enabled automations created there. Both contextual selections look back 90 days and stay within the key's workspace. Minimum key scope is **Read**.
 
 </dd>
 </dl>
@@ -362,8 +362,8 @@ List automations in the key's organization across all lifecycle statuses. Minimu
 
 ```typescript
 await client.automations.list({
-  limit: 9,
-  offset: 6,
+  "limit": 9,
+  "offset": 6
 });
 ```
 
@@ -411,7 +411,7 @@ await client.automations.list({
 <dl>
 <dd>
 
-Create a draft from an automation configuration supplied as JSON. Minimum key scope is **Read/Run/Create**.
+Create a draft from a JSON automation configuration. Incomplete choices and stale communication references can be saved. Validate the configuration to see which findings must be resolved before publication. Minimum key scope is **Read/Run/Create**.
 
 </dd>
 </dl>
@@ -503,7 +503,7 @@ await client.automations.create({
 <dl>
 <dd>
 
-Retrieve or update one organization-owned Strategy. Minimum key scope is **Read**.
+Read the published version and its input keys, types, required status, and any choices. Use these keys when starting a run or mapping the inputs of a Run Workflow action. An unpublished automation has no published input contract. Minimum key scope is **Read**.
 
 </dd>
 </dl>
@@ -634,7 +634,7 @@ await client.automations.partialUpdate({
 <dl>
 <dd>
 
-Scope the workflow before calculating its activation confirmation. Minimum key scope is **Read/Run/Create**.
+Inspect the published version for issues that must be resolved before enabling it. Supply expected_draft_revision to review a draft candidate for publication and activation together. Advisory warnings stay separate from activation issues. Minimum key scope is **Read/Run/Create**.
 
 </dd>
 </dl>
@@ -1023,7 +1023,7 @@ await client.automations.configurationUpdate({
 <dl>
 <dd>
 
-Return named publication blockers for the draft the user reviewed. Minimum key scope is **Read/Run/Create**.
+Inspect the exact draft revision before publishing. Blocking warnings also appear in blockers. You can publish with advisory warnings when can_publish is true. Minimum key scope is **Read/Run/Create**.
 
 </dd>
 </dl>
@@ -1107,7 +1107,7 @@ Publish the reviewed draft and optionally enable the automation. Minimum key sco
 ```typescript
 await client.automations.configurationPublishCreate({
   automation_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
-  expected_draft_revision: 6,
+  expected_draft_revision: 8,
   idempotency_key: '47efaba0-5dde-418e-956d-7a03bb715aa6',
 });
 ```
@@ -1409,7 +1409,7 @@ await client.automations.runsCreate({
 </dl>
 </details>
 
-<details><summary><code>client.automations.<a href="/src/api/resources/automations/client/Client.ts">setupOptionsCreate</a>({ ...params }) -> TremiApi.RecipeSlotOption[]</code></summary>
+<details><summary><code>client.automations.<a href="/src/api/resources/automations/client/Client.ts">setupOptionsCreate</a>({ ...params }) -> TremiApi.PublicDraftSetupOption[]</code></summary>
 <dl>
 <dd>
 
@@ -1421,7 +1421,7 @@ await client.automations.runsCreate({
 <dl>
 <dd>
 
-Use the same scoped choices as recipe preparation for copied definitions. Minimum key scope is **Read/Run/Create**.
+Find eligible organization resources for a draft. To discover incoming analysis fields, choose a phone_number slot with channel call or chat. Use a returned field's name as parameter_key and inbound_conversation as the condition's step_key. Minimum key scope is **Read/Run/Create**.
 
 </dd>
 </dl>
@@ -1490,7 +1490,7 @@ await client.automations.setupOptionsCreate({
 <dl>
 <dd>
 
-Return canonical config or a structured HTTP 400 validation response. Minimum key scope is **Read/Run/Create**.
+Check and normalize a proposed automation without saving it. Use a typed analysis finding to establish human participation or confirmation. A Call can be answered and reach voicemail. A valid result means the draft can be saved. Review warnings using their dot-separated field paths. Resolve each warning with blocks_publication set to true before publishing or enabling. Independent checks can report additional findings while setup is still pending. For configured actions, validation can read provider input fields using the saved capability settings without executing the action. Invalid mappings or unavailable provider metadata can produce advisory warnings, which do not prevent either operation. Repair structural errors using the returned field path, then review the normalized draft and obtain user approval. Minimum key scope is **Read/Run/Create**.
 
 </dd>
 </dl>
@@ -1603,7 +1603,7 @@ await client.capabilities.appsRetrieve({
   provider: 'provider',
   connection: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
   cursor: 'cursor',
-  limit: 5,
+  limit: 3,
   search: 'search',
 });
 ```
@@ -1988,7 +1988,7 @@ await client.capabilities.providersRetrieve();
 <dl>
 <dd>
 
-Read one exact attempt, including earlier retries and standalone inbound communications. The channel determines whether content contains a call or chat transcript, SMS body, or email subject and bodies. Content is null until capture is available. Minimum key scope is **Read**.
+Read one exact attempt, including an earlier retry or standalone inbound communication. Review provider observations and Tremi outcomes alongside captured dialogue, SMS text or email content. Set include_recording=true on this detail read to request the stored call recording. A link may expire or point to media removed by retention settings. Repeating this read does not refresh it. Keep the link private and send no Tremi credential to its host. Minimum key scope is **Read**.
 
 </dd>
 </dl>
@@ -2005,7 +2005,8 @@ Read one exact attempt, including earlier retries and standalone inbound communi
 
 ```typescript
 await client.communicationRecords.retrieve({
-  communication_record_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
+  "communication_record_id": "d90b909c-3c08-4c61-ad30-980f30ef7f4d",
+  "include_recording": true
 });
 ```
 
@@ -2078,8 +2079,8 @@ await client.configuredCapabilities.list({
   id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
   include_archived: true,
   kind: ['action'],
-  limit: 7,
-  offset: 7,
+  limit: 2,
+  offset: 9,
   ordering: ['-created_at'],
   provider: 'provider',
   search: 'search',
@@ -2193,7 +2194,7 @@ await client.configuredCapabilities.create({
 </dl>
 </details>
 
-<details><summary><code>client.configuredCapabilities.<a href="/src/api/resources/configuredCapabilities/client/Client.ts">retrieve</a>({ ...params }) -> TremiApi.PublicConfiguredCapability</code></summary>
+<details><summary><code>client.configuredCapabilities.<a href="/src/api/resources/configuredCapabilities/client/Client.ts">retrieve</a>({ ...params }) -> TremiApi.PublicConfiguredCapabilityDetail</code></summary>
 <dl>
 <dd>
 
@@ -2205,7 +2206,7 @@ await client.configuredCapabilities.create({
 <dl>
 <dd>
 
-Retrieve or update one organization-owned configured capability. Minimum key scope is **Read/Run/Create**.
+Read a saved component selection. Request include_input_contract to discover the exact input fields, including dynamic fields for the saved account and configured selectors. Use the returned keys as mapping destinations and match each field's value type. Minimum key scope is **Read/Run/Create**.
 
 </dd>
 </dl>
@@ -2223,6 +2224,7 @@ Retrieve or update one organization-owned configured capability. Minimum key sco
 ```typescript
 await client.configuredCapabilities.retrieve({
   configured_capability_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
+  include_input_contract: true,
 });
 ```
 
@@ -2423,8 +2425,8 @@ await client.connections.list({
   environment: ['production'],
   id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
   include_archived: true,
-  limit: 6,
-  offset: 2,
+  limit: 4,
+  offset: 8,
   ordering: ['-created_at'],
   provider: ['autotask'],
   search: 'search',
@@ -3193,7 +3195,7 @@ Create an independent organization draft after binding validation. Minimum key s
 ```typescript
 await client.recipes.create({
   recipe_key: 'recipe_key',
-  version: 1,
+  version: 9,
 });
 ```
 
@@ -3259,7 +3261,7 @@ Validate the selected version and every organization-owned binding. Minimum key 
 ```typescript
 await client.recipes.prepareCreate({
   recipe_key: 'recipe_key',
-  version: 6,
+  version: 9,
 });
 ```
 
@@ -3325,7 +3327,7 @@ Resolve dependencies using the same scoped choices as preparation. Minimum key s
 ```typescript
 await client.recipes.slotOptionsCreate({
   recipe_key: 'recipe_key',
-  version: 5,
+  version: 1,
   slot: 'slot',
 });
 ```
@@ -3793,8 +3795,8 @@ Use each returned run ID to retrieve its current status, analysis, or actions. M
 ```typescript
 await client.runGroups.rowsList({
   group_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
-  limit: 2,
-  offset: 4,
+  limit: 123,
+  offset: 6,
 });
 ```
 
@@ -3844,7 +3846,7 @@ await client.runGroups.rowsList({
 <dl>
 <dd>
 
-List redacted Strategy runs for the current organization. Minimum key scope is **Read**.
+Return the organization's automation runs. The communication_run field identifies the linked run in Tremi when available. Minimum key scope is **Read**.
 
 </dd>
 </dl>
@@ -3913,7 +3915,7 @@ await client.runs.list({
 <dl>
 <dd>
 
-Retrieve a workflow's evidence with optional business-value reveal. Minimum key scope is **Read**.
+Check the run's progress and outcome. Use its id for Automation API requests and its communication_run identifier to open the linked run in Tremi when available. Minimum key scope is **Read**.
 
 </dd>
 </dl>
@@ -3996,7 +3998,7 @@ Release the displayed follow-up actions. If a previously acknowledged stage was 
 ```typescript
 await client.runs.acknowledgeCreate({
   run_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
-  acknowledgment_revision: 3,
+  acknowledgment_revision: 6,
 });
 ```
 
@@ -4062,8 +4064,8 @@ View the status and available controls for manual and completion actions in a ru
 ```typescript
 await client.runs.actionsList({
   run_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
-  limit: 7,
-  offset: 123,
+  limit: 3,
+  offset: 9,
 });
 ```
 
@@ -4325,7 +4327,7 @@ Return outreach steps in execution order. Scheduled and paused steps appear befo
 await client.runs.dispatchesList({
   run_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
   limit: 4,
-  offset: 2,
+  offset: 3,
 });
 ```
 
@@ -4464,8 +4466,8 @@ Resume the displayed gate without retrying earlier actions. Minimum key scope is
 ```typescript
 await client.runs.resumeReviewCreate({
   run_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
-  acknowledgment_revision: 3,
-  analysis_revision: 10,
+  acknowledgment_revision: 4,
+  analysis_revision: 6,
   review_action_id: 'e05bf396-c1fa-4c58-a867-bf9857f16171',
 });
 ```

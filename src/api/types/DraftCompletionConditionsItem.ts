@@ -6,12 +6,6 @@ import {
   strategyCallAnsweredConditionSchemaResponse,
 } from './StrategyCallAnsweredConditionSchema';
 import {
-  StrategySmsReplyReceivedConditionSchema as _StrategySmsReplyReceivedConditionSchema,
-  strategySmsReplyReceivedConditionSchema,
-  strategySmsReplyReceivedConditionSchemaRequest,
-  strategySmsReplyReceivedConditionSchemaResponse,
-} from './StrategySmsReplyReceivedConditionSchema';
-import {
   StrategyReachedVoicemailConditionSchema as _StrategyReachedVoicemailConditionSchema,
   strategyReachedVoicemailConditionSchema,
   strategyReachedVoicemailConditionSchemaRequest,
@@ -29,18 +23,6 @@ import {
   strategyUserRespondedConditionSchemaRequest,
   strategyUserRespondedConditionSchemaResponse,
 } from './StrategyUserRespondedConditionSchema';
-import {
-  StrategyIncomingChatReceivedConditionSchema as _StrategyIncomingChatReceivedConditionSchema,
-  strategyIncomingChatReceivedConditionSchema,
-  strategyIncomingChatReceivedConditionSchemaRequest,
-  strategyIncomingChatReceivedConditionSchemaResponse,
-} from './StrategyIncomingChatReceivedConditionSchema';
-import {
-  StrategyIncomingCallReceivedConditionSchema as _StrategyIncomingCallReceivedConditionSchema,
-  strategyIncomingCallReceivedConditionSchema,
-  strategyIncomingCallReceivedConditionSchemaRequest,
-  strategyIncomingCallReceivedConditionSchemaResponse,
-} from './StrategyIncomingCallReceivedConditionSchema';
 import {
   StrategyAnalysisParameterConditionSchema as _StrategyAnalysisParameterConditionSchema,
   strategyAnalysisParameterConditionSchema,
@@ -62,21 +44,15 @@ export const draftCompletionConditionsItem = core.cast.identity<DraftCompletionC
 
 export type DraftCompletionConditionsItem =
   | DraftCompletionConditionsItem.CallAnswered
-  | DraftCompletionConditionsItem.SmsReplyReceived
   | DraftCompletionConditionsItem.ReachedVoicemail
   | DraftCompletionConditionsItem.ChatEnded
   | DraftCompletionConditionsItem.UserResponded
-  | DraftCompletionConditionsItem.IncomingChatReceived
-  | DraftCompletionConditionsItem.IncomingCallReceived
   | DraftCompletionConditionsItem.AnalysisParameter
   | DraftCompletionConditionsItem.ExternalEvent;
 
 export namespace DraftCompletionConditionsItem {
   export interface CallAnswered extends _StrategyCallAnsweredConditionSchema {
     type: 'call_answered';
-  }
-  export interface SmsReplyReceived extends _StrategySmsReplyReceivedConditionSchema {
-    type: 'sms_reply_received';
   }
   export interface ReachedVoicemail extends _StrategyReachedVoicemailConditionSchema {
     type: 'reached_voicemail';
@@ -86,12 +62,6 @@ export namespace DraftCompletionConditionsItem {
   }
   export interface UserResponded extends _StrategyUserRespondedConditionSchema {
     type: 'user_responded';
-  }
-  export interface IncomingChatReceived extends _StrategyIncomingChatReceivedConditionSchema {
-    type: 'incoming_chat_received';
-  }
-  export interface IncomingCallReceived extends _StrategyIncomingCallReceivedConditionSchema {
-    type: 'incoming_call_received';
   }
   export interface AnalysisParameter extends _StrategyAnalysisParameterConditionSchema {
     type: 'analysis_parameter';

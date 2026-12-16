@@ -4,6 +4,7 @@ export * from './resources/automations/types';
 export * from './resources/automations/client/requests';
 export * from './resources/capabilities/types';
 export * from './resources/capabilities/client/requests';
+export * from './resources/communicationRecords/types';
 export * from './resources/communicationRecords/client/requests';
 export * from './resources/configuredCapabilities/types';
 export * from './resources/configuredCapabilities/client/requests';

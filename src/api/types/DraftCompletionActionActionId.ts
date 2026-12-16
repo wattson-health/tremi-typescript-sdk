@@ -13,7 +13,7 @@ import {
 export const draftCompletionActionActionId = core.cast.identity<DraftCompletionActionActionId>();
 
 /**
- * UUID of the specific follow-up action execution.
+ * UUID of the saved configured capability to use. Required when type is capability.
  */
 export type DraftCompletionActionActionId = string | DraftResourceReference;
 

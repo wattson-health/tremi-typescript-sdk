@@ -11,17 +11,25 @@ import {
   strategyDraftSetupSchemaRequest,
   strategyDraftSetupSchemaResponse,
 } from './StrategyDraftSetupSchema';
+import {
+  StrategyValidationWarning,
+  strategyValidationWarning,
+  strategyValidationWarningRequest,
+  strategyValidationWarningResponse,
+} from './StrategyValidationWarning';
 
 /**
  * Successful normalized Strategy-config validation response.
  */
 export interface StrategyValidationResponse {
-  /** Whether the submitted values passed the documented validation checks. */
+  /** True when the normalized configuration can be saved as a draft. Review warnings to determine publication readiness. */
   valid?: boolean;
   /** A complete authoring definition with explicit pending resource references. */
   config: StrategyDraftConfigSchema;
   /** Setup resources and bindings that still need to be reviewed for this draft. */
   draft_setup?: StrategyDraftSetupSchema | null;
+  /** Findings that may need attention before publication. Existing blockers have blocks_publication set to true. Warnings do not prevent saving. */
+  warnings?: StrategyValidationWarning[];
 }
 
 /**
@@ -39,7 +47,7 @@ export const strategyValidationResponseResponse = core.cast.object(
     if (raw === null || raw === undefined) {
       return raw;
     }
-    const __declaredKeys = new Set<string>(['valid', 'config', 'draft_setup']);
+    const __declaredKeys = new Set<string>(['valid', 'config', 'draft_setup', 'warnings']);
     const __extras: { [key: string]: unknown } = {};
     for (const __key of globalThis.Object.keys(raw as object)) {
       if (!__declaredKeys.has(__key)) {
@@ -57,6 +65,11 @@ export const strategyValidationResponseResponse = core.cast.object(
         raw['draft_setup'] == null
           ? raw['draft_setup']
           : strategyDraftSetupSchemaResponse.parse(raw['draft_setup']),
+      warnings: Array.isArray(raw['warnings'])
+        ? (raw['warnings'] as any[]).map((v: any) =>
+            v == null ? v : strategyValidationWarningResponse.parse(v),
+          )
+        : (raw['warnings'] as any),
     };
   },
   ['config'],
@@ -81,6 +94,11 @@ export const strategyValidationResponseRequest = core.cast.object(
         raw['draft_setup'] == null
           ? raw['draft_setup']
           : strategyDraftSetupSchemaRequest.parse(raw['draft_setup']),
+      warnings: Array.isArray(raw['warnings'])
+        ? (raw['warnings'] as any[]).map((v: any) =>
+            v == null ? v : strategyValidationWarningRequest.parse(v),
+          )
+        : (raw['warnings'] as any),
     };
   },
   ['config'],

@@ -17,24 +17,12 @@ import {
   recipeSourceRequest,
   recipeSourceResponse,
 } from '../../../types/RecipeSource';
+import { PublicAutomationCreateRequest } from '../client/requests/PublicAutomationCreateRequest';
 
 /**
  * Describe the authored fields accepted when creating an automation draft.
  */
-export interface PublicAutomationCreateRequest {
-  /** Organization-visible name for this Strategy blueprint. */
-  name: string;
-  /** Optional explanation of the objective and intended use. */
-  description?: string;
-  /** A complete authoring definition with explicit pending resource references. */
-  config: StrategyDraftConfigSchema;
-  /** Setup resources and bindings that still need to be reviewed for this draft. */
-  draft_setup?: StrategyDraftSetupSchema | null;
-  /** Identify an already prepared recipe when saving a local edited workflow. */
-  recipe_source?: RecipeSource;
-  /** Caller-generated UUID used to retry creation of the same draft without creating duplicates. */
-  creation_key?: string;
-}
+export type { PublicAutomationCreateRequest };
 
 /**
  * Cast schema for the PublicAutomationCreateRequest model — a bare identity (see cast.ts): this
