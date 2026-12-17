@@ -12,7 +12,7 @@ The key can be chosen before any run exists. Each run supplies its own value.
 export interface StrategyRunMetadataSourceSchema {
   /** Select caller-supplied run metadata for a contact fallback or automation badge. */
   type: 'run_metadata';
-  /** Exact, case-sensitive key in the run's metadata object. Choose any nonblank key without NUL. A missing or blank value is skipped. */
+  /** Exact, case-sensitive top-level key in this run's metadata. Choose a nonblank key without NUL. Missing, blank and non-string values are skipped. */
   metadata_key: string;
 }
 

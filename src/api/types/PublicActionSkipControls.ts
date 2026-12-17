@@ -1,14 +1,14 @@
 import * as core from '../../core';
 
 /**
- * Describe skip eligibility and the required optimistic token.
+ * Show whether the action can be skipped and which version to review.
  */
 export interface PublicActionSkipControls {
   /** Whether this particular action is eligible to be skipped with the displayed evidence. */
   can_skip: boolean;
-  /** Reason options or captured values could not be loaded. */
+  /** Why the action cannot be skipped, or blank if no reason is available. */
   unavailable_reason: string;
-  /** Version of the execution evidence reviewed by the caller. Use it to guard action changes. */
+  /** Current action version. Copy it into observed_action_version when requesting a skip. */
   action_version: string;
 }
 

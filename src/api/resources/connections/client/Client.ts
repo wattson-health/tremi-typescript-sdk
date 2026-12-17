@@ -113,7 +113,7 @@ export class ConnectionsClient extends BaseService {
   }
 
   /**
- * List named provider connections or create safe metadata.
+ * List this organization's provider accounts and their current connection states.
 Minimum key scope is **Read/Run/Create**.
  * @param {TremiApi.ConnectionsListRequest} request
  * @param {ConnectionsClient.RequestOptions} [requestOptions] - Request-specific configuration.
@@ -280,7 +280,7 @@ Minimum key scope is **Read/Run/Create**.
   }
 
   /**
- * Retrieve or update one organization-owned connection.
+ * Read the provider, account identity, current validation state and any available webhook URL for this connection. Credentials are write-only.
 Minimum key scope is **Read/Run/Create**.
  * @param {TremiApi.ConnectionsRetrieveRequest} request
  * @param {ConnectionsClient.RequestOptions} [requestOptions] - Request-specific configuration.

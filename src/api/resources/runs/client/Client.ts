@@ -199,7 +199,7 @@ export class RunsClient extends BaseService {
   }
 
   /**
- * Return the organization's automation runs. The communication_run field identifies the linked run in Tremi when available.
+ * Return the organization's automation runs, newest first by default. Search by an exact run UUID, the current automation name or description, or a communication recipient. Matching applies before paging, including to runs in batches. Other filters further narrow the results. The communication_run field identifies the linked run in Tremi when available.
 Minimum key scope is **Read**.
  * @param {TremiApi.RunsListRequest} request
  * @param {RunsClient.RequestOptions} [requestOptions] - Request-specific configuration.
@@ -280,6 +280,10 @@ Minimum key scope is **Read**.
         key: 'ordering',
         value: request.ordering,
         explode: false,
+      })
+      .addQueryParam({
+        key: 'search',
+        value: request.search,
       })
       .addQueryParam({
         key: 'status',
@@ -723,7 +727,7 @@ Minimum key scope is **Read/Run**.
   }
 
   /**
- * Return outreach steps in execution order. Scheduled and paused steps appear before execution with a null dispatch ID and no attempts. Cancelled plans that never materialized and runs without outreach return an empty list. Once steps materialize, the list includes every recorded attempt, ordered by attempt number.
+ * Return outreach steps in execution order. Scheduled and paused steps appear before execution with a null dispatch ID and no attempts. Plans cancelled before dispatch and runs without outreach return an empty list. When dispatches are created, each step includes its recorded attempts in attempt order.
 Minimum key scope is **Read**.
  * @param {TremiApi.RunsDispatchesListRequest} request
  * @param {RunsClient.RequestOptions} [requestOptions] - Request-specific configuration.

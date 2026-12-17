@@ -11,6 +11,8 @@ export interface PublicAutomationSummary {
   name?: string;
   /** Optional explanation of the objective and intended use. */
   description?: string;
+  /** Current caller-owned values shared with workspace readers, independent of publication. */
+  metadata?: Record<string, unknown>;
   /** Report the runnable version when a publication exists. */
   version?: number;
   /** * `draft` - Draft
@@ -36,7 +38,14 @@ export const publicAutomationSummaryResponse = core.cast.object(
     if (raw === null || raw === undefined) {
       return raw;
     }
-    const __declaredKeys = new Set<string>(['id', 'name', 'description', 'version', 'status']);
+    const __declaredKeys = new Set<string>([
+      'id',
+      'name',
+      'description',
+      'metadata',
+      'version',
+      'status',
+    ]);
     const __extras: { [key: string]: unknown } = {};
     for (const __key of globalThis.Object.keys(raw as object)) {
       if (!__declaredKeys.has(__key)) {
@@ -48,6 +57,7 @@ export const publicAutomationSummaryResponse = core.cast.object(
       id: raw['id'],
       name: raw['name'],
       description: raw['description'],
+      metadata: raw['metadata'],
       version: raw['version'],
       status: raw['status'],
     };
@@ -68,6 +78,7 @@ export const publicAutomationSummaryRequest = core.cast.object(
       id: raw['id'],
       name: raw['name'],
       description: raw['description'],
+      metadata: raw['metadata'],
       version: raw['version'],
       status: raw['status'],
     };

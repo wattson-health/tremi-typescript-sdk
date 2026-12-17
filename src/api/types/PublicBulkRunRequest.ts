@@ -13,13 +13,13 @@ import { BulkRunRow, bulkRunRow, bulkRunRowRequest, bulkRunRowResponse } from '.
 export interface PublicBulkRunRequest {
   /** Optional workflow group name; blank uses the workflow name and import time. */
   group_name?: string;
-  /** Optional caller-chosen keys and JSON values attached to the entire accepted batch. */
+  /** Caller-owned JSON values stored on the batch as a whole. Each row can supply its own metadata. */
   metadata?: Record<string, unknown>;
   /** IANA timezone used to interpret local dates and times. */
   timezone: string;
   /** One-time scheduling controls, interpreted before workflow input defaults. */
   spacing: BulkRunSpacing;
-  /** Ordered batch entries with each row's selection and scheduling information. */
+  /** Each row_id and each position must be unique across the batch, including unselected rows. Only selected rows can produce runs. */
   rows: BulkRunRow[];
   /** Numbered, published automation configuration to execute or inspect. */
   automation_version: number;

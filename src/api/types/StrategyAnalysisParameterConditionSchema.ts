@@ -17,7 +17,7 @@ Truthiness operators do not take a comparison value.
 export interface StrategyAnalysisParameterConditionSchema {
   /** One Call or Chat step key. Use inbound_conversation for the conversation that started this run. */
   step_key: string;
-  /** Configured identifier of the analysis field to read. */
+  /** Exact key of a caller-defined scalar analysis finding from the selected Call or Chat step. To verify human participation, choose an explicit finding such as human_participated. Missing evidence matches neither positive nor negative conditions. */
   parameter_key: string;
   operator?: StrategyAnalysisParameterConditionSchemaOperatorEnum;
   value?: unknown;

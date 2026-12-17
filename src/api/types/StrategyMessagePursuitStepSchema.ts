@@ -16,11 +16,7 @@ Fields:
 export interface StrategyMessagePursuitStepSchema {
   /** Stable identifier referenced by conditions and execution records. */
   key: string;
-  /** Reuse Communication's delay contract under a Strategy schema identity.
-
-A distinct class name prevents OpenAPI component-name collisions between
-Communication's DRF-generated serializer and Strategy's full Pydantic schema
-while preserving the exact validated field shape. */
+  /** Delay an outreach step relative to the previous attempt by the specified duration. */
   delay_from_previous_attempt?: StrategyPursuitDelaySchema;
   /** Text body delivered or prepared for this message. */
   body: string;

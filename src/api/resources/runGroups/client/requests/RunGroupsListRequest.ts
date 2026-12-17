@@ -29,7 +29,7 @@ export interface RunGroupsListRequest {
    * * `-status` - Status (descending)
    */
   ordering?: RunGroupsListRequestOrderingItem | RunGroupsListRequestOrderingItem[];
-  /** Search text used to match the relevant automation, group, or app names. */
+  /** Exact batch UUID, or a case-insensitive substring of the batch name, its automation's current name or description, a recipient's email address, or a saved recipient contact's first or last name. Recipient phone numbers match digits with or without punctuation. Recipients come from scheduled or dispatched communication. A Read key can find a recipient even if the source input is masked in responses. */
   search?: string;
   /**
    * Rolled-up lifecycle status of the group's communication runs.

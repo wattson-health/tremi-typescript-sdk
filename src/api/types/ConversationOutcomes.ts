@@ -4,9 +4,9 @@ import * as core from '../../core';
  * Per-attempt outcomes computed by the same rules as automation execution.
  */
 export interface ConversationOutcomes {
-  /** Whether Tremi classified this terminal call as answered. Voicemail can also be true. This result does not establish human participation. */
+  /** Whether Tremi classified the terminal call as answered using its disconnection reason. The same call can also reach voicemail. Confirm human participation separately, for example with an explicit analysis finding. */
   call_answered?: boolean;
-  /** The terminal call had a voicemail disconnection or explicit provider voicemail observation. */
+  /** Whether the terminal call had a voicemail disconnection reason or an explicit provider voicemail observation. This can be true on an answered call. A false value alone does not establish human participation. */
   reached_voicemail?: boolean;
   /** The chat reached a terminal event and status. Human participation is a separate outcome. */
   chat_ended?: boolean;

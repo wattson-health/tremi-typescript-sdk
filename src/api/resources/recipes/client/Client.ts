@@ -170,7 +170,7 @@ Minimum key scope is **Read**.
   }
 
   /**
- * Never reveal historical or staff-only draft content.
+ * Read the current published version of a recipe available to your organization. The response includes its key, version, name, category and a `document` with the automation template, setup slots and provenance. Use the key and version when finding compatible resources, previewing bindings or creating a draft.
 Minimum key scope is **Read**.
  * @param {TremiApi.StrategyRecipeRetrieveRequest} request
  * @param {RecipesClient.RequestOptions} [requestOptions] - Request-specific configuration.

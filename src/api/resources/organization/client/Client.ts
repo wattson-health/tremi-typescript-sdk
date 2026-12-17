@@ -42,7 +42,7 @@ export class OrganizationClient extends BaseService {
   }
 
   /**
- * Read the organization selected by the supplied API key and confirm the key's scope and expiration. Use the canonical frontend URL to link to resources in this deployment. Call this endpoint when you need organization details, including after an `organization` event. Opening or reconnecting the event stream uses the API key alone.
+ * Read the organization selected by the supplied API key and confirm the key's scope and expiration. Use `environment.app_url` as the base for Tremi dashboard links. Call this endpoint when you need organization details, including after an `organization` event. Opening or reconnecting the event stream uses the API key alone.
 Minimum key scope is **Read**.
  * @param {OrganizationClient.RequestOptions} [requestOptions] - Request-specific configuration.
  * @returns {HttpResponsePromise<TremiApi.PublicOrganization>} - 

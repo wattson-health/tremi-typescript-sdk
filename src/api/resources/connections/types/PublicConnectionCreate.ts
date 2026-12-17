@@ -26,9 +26,9 @@ export interface PublicConnectionCreate {
   /** * `production` - Production
    * `test` - Test */
   environment?: EnvironmentEnum;
-  /** Provider account identity. For Twilio, supply the Account SID. For Autotask, supply the API username. Retell, SendGrid, and HTTP can generate a local connection identity when this field is omitted. */
+  /** Supply the Account SID for Twilio or the API username for Autotask. Retell, SendGrid and HTTP can generate a local account identity when omitted. */
   external_account_id?: string;
-  /** For Autotask, the API user's integration tracking identifier. Set the API user's secret separately using the connection credential endpoint. */
+  /** For Autotask, supply the API user's integration tracking identifier. Set the secret through the connection credential endpoint. */
   external_app_key?: string;
   /** The provider determines which non-secret settings apply. */
   config?: NativeConnectionConfig;

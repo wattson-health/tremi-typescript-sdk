@@ -72,7 +72,7 @@ export interface DraftCompletionActionStep {
   action_id?: DraftCompletionActionStepActionId | null;
   /** Identifier of the authorized sender used for the selected channel. */
   sender_id?: DraftCompletionActionStepSenderId | null;
-  /** UUID of the automation launched by this follow-up action. */
+  /** Target automation UUID for a run_workflow action. You can save a draft target, but it must be enabled when the action runs. Map destination names to its published input contract. */
   target_strategy_id?: DraftCompletionActionStepTargetStrategyId | null;
   /** Map from automation inputs to the values read from the source event or run. */
   input_mapping?: Record<string, DraftCompletionActionStepInputMappingValue>;
@@ -84,7 +84,7 @@ export interface DraftCompletionActionStep {
   run_on_workflow_failure?: boolean;
   /** Whether the action runs exclusively after an unsuccessful workflow. */
   run_only_on_workflow_failure?: boolean;
-  /** Workflow outcome or timing condition that makes the action eligible. */
+  /** Optional value condition evaluated for this action, such as a consent input. The action must also satisfy outcome, approval and prior-action checks. */
   run_when?: DraftCompletionActionStepRunWhen | null;
   /** Instructions for starting a follow-up run or continuing work after this action. */
   follow_up?: StrategyActionFollowUpSchema | null;

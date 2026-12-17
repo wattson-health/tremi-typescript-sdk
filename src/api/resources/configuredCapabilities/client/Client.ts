@@ -123,7 +123,7 @@ export class ConfiguredCapabilitiesClient extends BaseService {
   }
 
   /**
- * List reusable capabilities or create an undeployed draft.
+ * List reusable actions and triggers configured for this organization.
 Minimum key scope is **Read/Run/Create**.
  * @param {TremiApi.ConfiguredCapabilitiesListRequest} request
  * @param {ConfiguredCapabilitiesClient.RequestOptions} [requestOptions] - Request-specific configuration.
@@ -244,7 +244,7 @@ Minimum key scope is **Read/Run/Create**.
   }
 
   /**
- * List reusable capabilities or create an undeployed draft.
+ * Save a new draft using the selected provider component, version, connection and property values. Deploy it when the settings are ready to be used by an automation.
 Minimum key scope is **Read/Run/Create**.
  * @param {TremiApi.PublicConfiguredCapabilityRequest} request
  * @param {ConfiguredCapabilitiesClient.RequestOptions} [requestOptions] - Request-specific configuration.
@@ -391,7 +391,7 @@ Minimum key scope is **Read/Run/Create**.
   }
 
   /**
- * Retrieve or update one organization-owned configured capability.
+ * Save changes to this configured action or trigger's draft settings.
 Minimum key scope is **Read/Run/Create**.
  * @param {TremiApi.PatchedPublicConfiguredCapabilityRequest} request
  * @param {ConfiguredCapabilitiesClient.RequestOptions} [requestOptions] - Request-specific configuration.

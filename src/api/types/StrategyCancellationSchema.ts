@@ -10,7 +10,7 @@ import {
  * Opt-in alternatives for stopping the entire workflow, including its actions.
  */
 export interface StrategyCancellationSchema {
-  /** Rules evaluated together according to the enclosing completion or pursuit policy. */
+  /** Rules for canceling the whole workflow and future actions on an eligible incoming Call or Chat. An SMS sender can identify the organization number, but an incoming SMS does not trigger cancellation. */
   conditions?: StrategyCancellationConditionSchema[];
 }
 

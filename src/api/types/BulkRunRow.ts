@@ -4,9 +4,9 @@ import * as core from '../../core';
  * Mapped cells and stable source position, independent of table sorting.
  */
 export interface BulkRunRow {
-  /** Caller-provided row identifier used to map the input row back to its run. */
+  /** Caller-provided identifier unique within the batch. Map this value to the run ID in the receipt. */
   row_id: string;
-  /** Zero-based position of this row in the original source order. */
+  /** Unique source position within this batch. Tremi sorts rows by this value before planning the schedule. Positions need not be consecutive. */
   position: number;
   /** Whether to include this row in validation and batch acceptance. */
   selected?: boolean;
@@ -14,7 +14,7 @@ export interface BulkRunRow {
   inputs: Record<string, unknown>;
   /** Caller-chosen keys and JSON values to store on the run created for this selected row. Use these to associate the run with an external record. */
   metadata?: Record<string, unknown>;
-  /** Caller-requested start time, before adjustments for configured hours. */
+  /** Optional requested start time. Null, blank and omission leave the row without an explicit time. Use an explicit UTC offset on a local time skipped or repeated during a daylight saving transition. */
   scheduled_at?: string | null;
 }
 

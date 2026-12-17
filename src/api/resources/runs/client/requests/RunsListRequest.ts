@@ -27,6 +27,8 @@ export interface RunsListRequest {
    * * `-updated_at` - Updated at (descending)
    */
   ordering?: RunsListRequestOrderingItem | RunsListRequestOrderingItem[];
+  /** Exact run UUID, or a case-insensitive substring of the automation's current name or description, a recipient's email address, or a saved recipient contact's first or last name. Recipient phone numbers match digits with or without punctuation. Recipients come from scheduled or dispatched communication. A Read key can find a recipient even if the source input is masked in responses. */
+  search?: string;
   /**
    * Overall objective lifecycle independent from pursuit delivery.
    *

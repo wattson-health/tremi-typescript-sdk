@@ -12,4 +12,5 @@ export type { ConfigurationPublicationRequest } from './ConfigurationPublication
 export type { AutomationsConfigurationVersionsRetrieveRequest } from './AutomationsConfigurationVersionsRetrieveRequest';
 export type { AutomationsDisableCreateRequest } from './AutomationsDisableCreateRequest';
 export type { StrategyActivationRequest } from './StrategyActivationRequest';
+export type { AutomationsMetadataPartialUpdateRequest } from './AutomationsMetadataPartialUpdateRequest';
 export type { PublicAutomationRunRequest } from './PublicAutomationRunRequest';

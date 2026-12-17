@@ -17,9 +17,9 @@ import { DraftCompletionConditions } from './DraftCompletionConditions';
  * Preserve completion conditions and their existing timeout rules.
  */
 export interface DraftCompletion {
-  /** Any one supported condition completes the objective. Required evidence depends on the selected rule. SMS replies and incoming receipts belong in pursuit stop. */
+  /** Any one supported condition completes the objective. With no completion conditions, completion follows the pursuit outcome. Tremi checks completion before pursuit stop. SMS replies and incoming receipts belong in pursuit stop. */
   conditions?: DraftCompletionConditionsItem[];
-  /** Maximum time the workflow will wait for its completion condition. */
+  /** Optional time limit for reaching the objective. Without an explicit completion rule, the pursuit outcome determines completion. Native conditions can remain unsatisfied at exhaustion. Configured external events can arrive after outreach ends. */
   timeout?: StrategyCompletionTimeoutSchema | null;
 }
 

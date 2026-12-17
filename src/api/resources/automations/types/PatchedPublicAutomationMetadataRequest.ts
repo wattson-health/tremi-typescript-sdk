@@ -2,7 +2,7 @@ import * as core from '../../../../core';
 import { PatchedPublicAutomationMetadataRequest } from '../client/requests/PatchedPublicAutomationMetadataRequest';
 
 /**
- * Describe the writable metadata of an existing automation.
+ * Describe the name and description an integration can edit on an automation.
  */
 export type { PatchedPublicAutomationMetadataRequest };
 
