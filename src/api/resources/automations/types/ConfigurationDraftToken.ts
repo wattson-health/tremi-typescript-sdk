@@ -2,7 +2,7 @@ import * as core from '../../../../core';
 import { ConfigurationDraftToken } from '../client/requests/ConfigurationDraftToken';
 
 /**
- * Optimistic identity token required for every authoring mutation.
+ * Revision of the draft you reviewed. Read the current configuration to obtain it.
  */
 export type { ConfigurationDraftToken };
 

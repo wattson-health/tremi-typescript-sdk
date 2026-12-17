@@ -1,6 +1,7 @@
-export type { PublicAutomationCreateRequest } from './PublicAutomationCreateRequest';
+export { AutomationsListRequestOrderingItem } from './AutomationsListRequestOrderingItem';
 export type { DraftSetupOptions } from './DraftSetupOptions';
 export type { StrategyValidationRequest } from './StrategyValidationRequest';
+export type { AutomationsListBadRequestResponse } from './AutomationsListBadRequestResponse';
 export type { AutomationsListForbiddenResponse } from './AutomationsListForbiddenResponse';
 export type { AutomationsCreateBadRequestResponse } from './AutomationsCreateBadRequestResponse';
 export type { AutomationsCreateForbiddenResponse } from './AutomationsCreateForbiddenResponse';
@@ -24,6 +25,8 @@ export type { AutomationsDisableCreateBadRequestResponse } from './AutomationsDi
 export type { AutomationsDisableCreateForbiddenResponse } from './AutomationsDisableCreateForbiddenResponse';
 export type { AutomationsEnableCreateBadRequestResponse } from './AutomationsEnableCreateBadRequestResponse';
 export type { AutomationsEnableCreateForbiddenResponse } from './AutomationsEnableCreateForbiddenResponse';
+export type { AutomationsMetadataPartialUpdateBadRequestResponse } from './AutomationsMetadataPartialUpdateBadRequestResponse';
+export type { AutomationsMetadataPartialUpdateForbiddenResponse } from './AutomationsMetadataPartialUpdateForbiddenResponse';
 export type { AutomationsRunsCreateBadRequestResponse } from './AutomationsRunsCreateBadRequestResponse';
 export type { AutomationsRunsCreateForbiddenResponse } from './AutomationsRunsCreateForbiddenResponse';
 export type { AutomationsSetupOptionsCreateBadRequestResponse } from './AutomationsSetupOptionsCreateBadRequestResponse';

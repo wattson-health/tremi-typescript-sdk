@@ -11,7 +11,7 @@ import { TimeUnitEnum, timeUnitEnum } from './TimeUnitEnum';
 export interface StrategyCompletionTimeoutSchema {
   /** Display name used to identify the selected resource to a person. */
   name?: StrategyCompletionTimeoutSchemaName;
-  /** Maximum duration before the run times out, expressed in the supplied unit. */
+  /** Maximum duration before the run times out, in the supplied unit. Counts from acceptance or from the effective first dispatch time if the run is scheduled. */
   value: number;
   unit?: TimeUnitEnum;
 }

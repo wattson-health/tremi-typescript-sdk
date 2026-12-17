@@ -1,13 +1,13 @@
 import * as core from '../../core';
 
 /**
- * Match when an applicable two-way Retell chat reaches its terminal event.
+ * Match when a two-way chat becomes terminal, regardless of human participation.
 
-``step_keys`` follows the same filtering semantics as call-answer conditions,
-but every referenced step must use the ``chat`` channel.
+Filter by Chat step keys or explicitly include ``inbound_conversation`` to
+use this run's own incoming Chat. An empty list retains unfiltered matching.
  */
 export interface StrategyChatEndedConditionSchema {
-  /** Configured outreach steps to which this condition applies. */
+  /** Optional Chat step keys. Include inbound_conversation to use this run's incoming Chat. */
   step_keys?: string[];
 }
 

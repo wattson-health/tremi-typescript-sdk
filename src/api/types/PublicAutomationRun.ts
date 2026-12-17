@@ -22,8 +22,12 @@ export interface PublicAutomationRun {
   id?: string;
   /** UUID of the automation that owns this resource or configuration. */
   automation_id?: string;
+  /** Current name of the automation in the run's organization. Null if the automation is unavailable. */
+  automation_name?: string | null;
   /** Numbered, published automation configuration to execute or inspect. */
   automation_version?: number;
+  /** Identifier of the linked run in hosted Tremi. Null when no communication run is linked. */
+  communication_run?: string | null;
   /** UUID of the containing batch, or null for a run outside a batch. */
   group_id?: string | null;
   /** Current caller-supplied metadata on this run. Keys map to JSON values. Batch metadata is stored separately on the group. */
@@ -93,7 +97,9 @@ export const publicAutomationRunResponse = core.cast.object(
     const __declaredKeys = new Set<string>([
       'id',
       'automation_id',
+      'automation_name',
       'automation_version',
+      'communication_run',
       'group_id',
       'metadata',
       'status',
@@ -123,7 +129,9 @@ export const publicAutomationRunResponse = core.cast.object(
       ...__extras,
       id: raw['id'],
       automation_id: raw['automation_id'],
+      automation_name: raw['automation_name'],
       automation_version: raw['automation_version'],
+      communication_run: raw['communication_run'],
       group_id: raw['group_id'],
       metadata: raw['metadata'],
       status: raw['status'],
@@ -165,7 +173,9 @@ export const publicAutomationRunRequest1 = core.cast.object(
     return {
       id: raw['id'],
       automation_id: raw['automation_id'],
+      automation_name: raw['automation_name'],
       automation_version: raw['automation_version'],
+      communication_run: raw['communication_run'],
       group_id: raw['group_id'],
       metadata: raw['metadata'],
       status: raw['status'],

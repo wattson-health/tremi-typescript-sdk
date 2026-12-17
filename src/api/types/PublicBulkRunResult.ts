@@ -10,11 +10,11 @@ import {
  * Return the group and its frozen acceptance receipt for exact retries.
  */
 export interface PublicBulkRunResult {
-  /** UUID of the batch acceptance receipt. Use group_id for current batch progress. */
+  /** UUID of the stable acceptance receipt. Use group_id for current batch progress. */
   batch_id: string;
-  /** Ordered batch entries with each row's selection and scheduling information. */
+  /** Accepted rows mapped from each caller-provided row_id to its run_id, with requested and effective schedules. Replays return the original mapping. */
   rows: PublicBulkRunResultRow[];
-  /** UUID of the batch associated with these runs. */
+  /** UUID of the accepted run group, or null if the receipt has no linked group. Each accepted row still has its own run_id. */
   group_id: string | null;
 }
 

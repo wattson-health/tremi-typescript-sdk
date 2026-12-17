@@ -17,6 +17,8 @@ export interface PublicAutomationDetail {
   name?: string;
   /** Optional explanation of the objective and intended use. */
   description?: string;
+  /** Current caller-owned values shared with workspace readers, independent of publication. */
+  metadata?: Record<string, unknown>;
   /** Report the runnable version when a publication exists. */
   version?: number;
   /** * `draft` - Draft
@@ -50,6 +52,7 @@ export const publicAutomationDetailResponse = core.cast.object(
       'id',
       'name',
       'description',
+      'metadata',
       'version',
       'status',
       'published_version',
@@ -66,6 +69,7 @@ export const publicAutomationDetailResponse = core.cast.object(
       id: raw['id'],
       name: raw['name'],
       description: raw['description'],
+      metadata: raw['metadata'],
       version: raw['version'],
       status: raw['status'],
       published_version: raw['published_version'],
@@ -92,6 +96,7 @@ export const publicAutomationDetailRequest = core.cast.object(
       id: raw['id'],
       name: raw['name'],
       description: raw['description'],
+      metadata: raw['metadata'],
       version: raw['version'],
       status: raw['status'],
       published_version: raw['published_version'],

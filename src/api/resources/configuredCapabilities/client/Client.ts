@@ -37,6 +37,11 @@ import {
 } from '../../../types/PublicConfiguredCapability';
 import { ConfiguredCapabilitiesCreateBadRequestResponse } from '../types/ConfiguredCapabilitiesCreateBadRequestResponse';
 import { ConfiguredCapabilitiesCreateForbiddenResponse } from '../types/ConfiguredCapabilitiesCreateForbiddenResponse';
+import {
+  PublicConfiguredCapabilityDetail,
+  publicConfiguredCapabilityDetailResponse,
+} from '../../../types/PublicConfiguredCapabilityDetail';
+import { ConfiguredCapabilitiesRetrieveBadRequestResponse } from '../types/ConfiguredCapabilitiesRetrieveBadRequestResponse';
 import { ConfiguredCapabilitiesRetrieveForbiddenResponse } from '../types/ConfiguredCapabilitiesRetrieveForbiddenResponse';
 import { patchedPublicConfiguredCapabilityRequestRequest } from '../types/PatchedPublicConfiguredCapabilityRequest';
 import { ConfiguredCapabilitiesPartialUpdateBadRequestResponse } from '../types/ConfiguredCapabilitiesPartialUpdateBadRequestResponse';
@@ -118,7 +123,7 @@ export class ConfiguredCapabilitiesClient extends BaseService {
   }
 
   /**
- * List reusable capabilities or create an undeployed draft.
+ * List reusable actions and triggers configured for this organization.
 Minimum key scope is **Read/Run/Create**.
  * @param {TremiApi.ConfiguredCapabilitiesListRequest} request
  * @param {ConfiguredCapabilitiesClient.RequestOptions} [requestOptions] - Request-specific configuration.
@@ -239,7 +244,7 @@ Minimum key scope is **Read/Run/Create**.
   }
 
   /**
- * List reusable capabilities or create an undeployed draft.
+ * Save a new draft using the selected provider component, version, connection and property values. Deploy it when the settings are ready to be used by an automation.
 Minimum key scope is **Read/Run/Create**.
  * @param {TremiApi.PublicConfiguredCapabilityRequest} request
  * @param {ConfiguredCapabilitiesClient.RequestOptions} [requestOptions] - Request-specific configuration.
@@ -313,17 +318,19 @@ Minimum key scope is **Read/Run/Create**.
   }
 
   /**
- * Retrieve or update one organization-owned configured capability.
+ * Read a saved component selection. Request include_input_contract to discover the exact input fields, including dynamic fields for the saved account and configured selectors. Use the returned keys as mapping destinations and match each field's value type.
 Minimum key scope is **Read/Run/Create**.
  * @param {TremiApi.ConfiguredCapabilitiesRetrieveRequest} request
  * @param {ConfiguredCapabilitiesClient.RequestOptions} [requestOptions] - Request-specific configuration.
- * @returns {HttpResponsePromise<TremiApi.PublicConfiguredCapability>} - 
+ * @returns {HttpResponsePromise<TremiApi.PublicConfiguredCapabilityDetail>} - 
  *
+ * @throws {@link TremiApi.BadRequestError}
  * @throws {@link TremiApi.UnauthorizedError}
  * @throws {@link TremiApi.ForbiddenError}
  * @throws {@link TremiApi.NotFoundError}
  * @throws {@link TremiApi.NotAcceptableError}
  * @throws {@link TremiApi.TooManyRequestsError}
+ * @throws {@link TremiApi.ServiceUnavailableError}
  * @throws {@link errors.TremiApiError}
  * @throws {@link errors.TremiApiTimeoutError}
  *
@@ -335,13 +342,13 @@ Minimum key scope is **Read/Run/Create**.
   retrieve(
     request: TremiApi.ConfiguredCapabilitiesRetrieveRequest,
     requestOptions?: ConfiguredCapabilitiesClient.RequestOptions,
-  ): HttpResponsePromise<TremiApi.PublicConfiguredCapability> {
+  ): HttpResponsePromise<TremiApi.PublicConfiguredCapabilityDetail> {
     return HttpResponsePromise.fromPromise(this.__retrieve(request, requestOptions));
   }
   private async __retrieve(
     request: TremiApi.ConfiguredCapabilitiesRetrieveRequest,
     requestOptions?: ConfiguredCapabilitiesClient.RequestOptions,
-  ): Promise<WithRawResponse<TremiApi.PublicConfiguredCapability>> {
+  ): Promise<WithRawResponse<TremiApi.PublicConfiguredCapabilityDetail>> {
     const resolvedConfig = this.getResolvedConfig(this.retrieveConfig, requestOptions);
     const resolvedBaseUrl = await Supplier.get(
       resolvedConfig.baseUrl ?? resolvedConfig.environment,
@@ -366,21 +373,25 @@ Minimum key scope is **Read/Run/Create**.
       )
       .setRequestContentType(ContentType.Json)
       .addResponse({
-        schema: publicConfiguredCapabilityResponse,
+        schema: publicConfiguredCapabilityDetailResponse,
         contentType: ContentType.Json,
         status: 200,
       })
-      .setDeclaredErrorStatuses([401, 403, 404, 406, 429])
+      .setDeclaredErrorStatuses([400, 401, 403, 404, 406, 429, 503])
       .addPathParam({
         key: 'configured_capability_id',
         value: request.configured_capability_id,
       })
+      .addQueryParam({
+        key: 'include_input_contract',
+        value: request.include_input_contract,
+      })
       .build();
-    return this.client.callWithRawResponse<TremiApi.PublicConfiguredCapability>(_request);
+    return this.client.callWithRawResponse<TremiApi.PublicConfiguredCapabilityDetail>(_request);
   }
 
   /**
- * Retrieve or update one organization-owned configured capability.
+ * Save changes to this configured action or trigger's draft settings.
 Minimum key scope is **Read/Run/Create**.
  * @param {TremiApi.PatchedPublicConfiguredCapabilityRequest} request
  * @param {ConfiguredCapabilitiesClient.RequestOptions} [requestOptions] - Request-specific configuration.

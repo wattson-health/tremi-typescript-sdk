@@ -146,7 +146,7 @@ export class RunGroupsClient extends BaseService {
   }
 
   /**
- * List paginated Strategy import groups.
+ * Return batches in the organization, newest first by default. A recipient can match any member of a batch. Each matching batch still reports counts for all its members.
 Minimum key scope is **Read**.
  * @param {TremiApi.RunGroupsListRequest} request
  * @param {RunGroupsClient.RequestOptions} [requestOptions] - Request-specific configuration.
@@ -241,7 +241,7 @@ Minimum key scope is **Read**.
   }
 
   /**
- * Retrieve one group's summary; members use the existing workflows API.
+ * Read current group status, member counts, metadata and available controls.
 Minimum key scope is **Read**.
  * @param {TremiApi.RunGroupsRetrieveRequest} request
  * @param {RunGroupsClient.RequestOptions} [requestOptions] - Request-specific configuration.
@@ -308,7 +308,7 @@ Minimum key scope is **Read**.
   }
 
   /**
- * Cancel remaining workflows through their owning producer.
+ * Request cancellation of eligible runs. Finished and otherwise ineligible runs remain unchanged.
 Minimum key scope is **Read/Run**.
  * @param {TremiApi.RunGroupsCancelCreateRequest} request
  * @param {RunGroupsClient.RequestOptions} [requestOptions] - Request-specific configuration.
@@ -587,7 +587,7 @@ Minimum key scope is **Read/Run**.
   }
 
   /**
- * Use each returned run ID to retrieve its current status, analysis, or actions.
+ * List accepted rows in batch order. Each entry maps the caller's row_id to a run_id. Use the run ID to retrieve current status, analysis or actions.
 Minimum key scope is **Read**.
  * @param {TremiApi.RunGroupsRowsListRequest} request
  * @param {RunGroupsClient.RequestOptions} [requestOptions] - Request-specific configuration.

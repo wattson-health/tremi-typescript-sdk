@@ -6,6 +6,7 @@ export type { ConfiguredCapabilitiesListBadRequestResponse } from './ConfiguredC
 export type { ConfiguredCapabilitiesListForbiddenResponse } from './ConfiguredCapabilitiesListForbiddenResponse';
 export type { ConfiguredCapabilitiesCreateBadRequestResponse } from './ConfiguredCapabilitiesCreateBadRequestResponse';
 export type { ConfiguredCapabilitiesCreateForbiddenResponse } from './ConfiguredCapabilitiesCreateForbiddenResponse';
+export type { ConfiguredCapabilitiesRetrieveBadRequestResponse } from './ConfiguredCapabilitiesRetrieveBadRequestResponse';
 export type { ConfiguredCapabilitiesRetrieveForbiddenResponse } from './ConfiguredCapabilitiesRetrieveForbiddenResponse';
 export type { ConfiguredCapabilitiesPartialUpdateBadRequestResponse } from './ConfiguredCapabilitiesPartialUpdateBadRequestResponse';
 export type { ConfiguredCapabilitiesPartialUpdateForbiddenResponse } from './ConfiguredCapabilitiesPartialUpdateForbiddenResponse';

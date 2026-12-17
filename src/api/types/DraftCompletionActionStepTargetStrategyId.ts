@@ -14,7 +14,7 @@ export const draftCompletionActionStepTargetStrategyId =
   core.cast.identity<DraftCompletionActionStepTargetStrategyId>();
 
 /**
- * UUID of the automation launched by this follow-up action.
+ * Target automation UUID for a run_workflow action. You can save a draft target, but it must be enabled when the action runs. Map destination names to its published input contract.
  */
 export type DraftCompletionActionStepTargetStrategyId = string | DraftResourceReference;
 

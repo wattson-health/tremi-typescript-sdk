@@ -1,12 +1,12 @@
 import * as core from '../../core';
 
 /**
- * Compare a terminal chat's explicit human-response flag, scoped by steps.
+ * Compare a terminal Chat's explicit human-response flag. Unknown matches neither choice.
 
 Missing flags are unknown and never match either boolean choice.
  */
 export interface StrategyUserRespondedConditionSchema {
-  /** Configured outreach steps to which this condition applies. */
+  /** Optional Chat step keys. Include inbound_conversation to use this run's incoming Chat. */
   step_keys?: string[];
   /** Value supplied for this field, interpreted according to its declared type. */
   value: boolean;

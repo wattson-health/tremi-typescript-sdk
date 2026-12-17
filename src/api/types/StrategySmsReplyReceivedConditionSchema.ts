@@ -1,7 +1,9 @@
 import * as core from '../../core';
 
 /**
- * Stop outreach when Tremi observes a reply to an applicable outbound SMS.
+ * Stop pursuit after a correlated reply to successful earlier SMS outreach.
+
+Use this in pursuit stop. The sender account and number pair must match.
  */
 export interface StrategySmsReplyReceivedConditionSchema {
   /** Configured outreach steps to which this condition applies. */

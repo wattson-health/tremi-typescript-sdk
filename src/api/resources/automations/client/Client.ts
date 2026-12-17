@@ -18,6 +18,7 @@ import {
   PaginatedPublicAutomationSummaryList,
   paginatedPublicAutomationSummaryListResponse,
 } from '../../../types/PaginatedPublicAutomationSummaryList';
+import { AutomationsListBadRequestResponse } from '../types/AutomationsListBadRequestResponse';
 import { ApiErrorDetail } from '../../../types/ApiErrorDetail';
 import { AutomationsListForbiddenResponse } from '../types/AutomationsListForbiddenResponse';
 import {
@@ -28,18 +29,17 @@ import {
   AutomationsConfigurationVersionsRetrieveRequest,
   AutomationsDisableCreateRequest,
   AutomationsListRequest,
+  AutomationsMetadataPartialUpdateRequest,
   AutomationsRetrieveRequest,
   ConfigurationDraftToken,
   ConfigurationPublicationRequest,
   PatchedPublicAutomationMetadataRequest,
+  PublicAutomationCreateRequest,
   PublicAutomationRunRequest,
   StrategyActivationRequest,
   StrategyConfigurationSaveRequest,
 } from './requests';
-import {
-  PublicAutomationCreateRequest,
-  publicAutomationCreateRequestRequest,
-} from '../types/PublicAutomationCreateRequest';
+import { publicAutomationCreateRequestRequest } from '../types/PublicAutomationCreateRequest';
 import {
   PublicAutomationSummary,
   publicAutomationSummaryResponse,
@@ -108,6 +108,13 @@ import { AutomationsDisableCreateForbiddenResponse } from '../types/AutomationsD
 import { strategyActivationRequestRequest } from '../types/StrategyActivationRequest';
 import { AutomationsEnableCreateBadRequestResponse } from '../types/AutomationsEnableCreateBadRequestResponse';
 import { AutomationsEnableCreateForbiddenResponse } from '../types/AutomationsEnableCreateForbiddenResponse';
+import {
+  PatchedRunMetadataPatch,
+  patchedRunMetadataPatchRequest,
+} from '../../../types/PatchedRunMetadataPatch';
+import { RunMetadataPatch, runMetadataPatchResponse } from '../../../types/RunMetadataPatch';
+import { AutomationsMetadataPartialUpdateBadRequestResponse } from '../types/AutomationsMetadataPartialUpdateBadRequestResponse';
+import { AutomationsMetadataPartialUpdateForbiddenResponse } from '../types/AutomationsMetadataPartialUpdateForbiddenResponse';
 import { publicAutomationRunRequestRequest } from '../types/PublicAutomationRunRequest';
 import {
   PublicAutomationRunReceipt,
@@ -116,7 +123,10 @@ import {
 import { AutomationsRunsCreateBadRequestResponse } from '../types/AutomationsRunsCreateBadRequestResponse';
 import { AutomationsRunsCreateForbiddenResponse } from '../types/AutomationsRunsCreateForbiddenResponse';
 import { DraftSetupOptions, draftSetupOptionsRequest } from '../types/DraftSetupOptions';
-import { RecipeSlotOption, recipeSlotOptionResponse } from '../../../types/RecipeSlotOption';
+import {
+  PublicDraftSetupOption,
+  publicDraftSetupOptionResponse,
+} from '../../../types/PublicDraftSetupOption';
 import { AutomationsSetupOptionsCreateBadRequestResponse } from '../types/AutomationsSetupOptionsCreateBadRequestResponse';
 import { AutomationsSetupOptionsCreateForbiddenResponse } from '../types/AutomationsSetupOptionsCreateForbiddenResponse';
 import {
@@ -168,6 +178,8 @@ export class AutomationsClient extends BaseService {
   protected disableCreateConfig?: Partial<BaseClientOptions>;
 
   protected enableCreateConfig?: Partial<BaseClientOptions>;
+
+  protected metadataPartialUpdateConfig?: Partial<BaseClientOptions>;
 
   protected runsCreateConfig?: Partial<BaseClientOptions>;
 
@@ -316,6 +328,16 @@ export class AutomationsClient extends BaseService {
   }
 
   /**
+   * Sets method-level configuration for metadataPartialUpdate.
+   * @param config - Partial configuration to override service-level defaults
+   * @returns This service instance for method chaining
+   */
+  protected setMetadataPartialUpdateConfig(config: Partial<BaseClientOptions>): this {
+    this.metadataPartialUpdateConfig = config;
+    return this;
+  }
+
+  /**
    * Sets method-level configuration for runsCreate.
    * @param config - Partial configuration to override service-level defaults
    * @returns This service instance for method chaining
@@ -346,12 +368,13 @@ export class AutomationsClient extends BaseService {
   }
 
   /**
- * List automations in the key's organization across all lifecycle statuses.
+ * List automations and their current metadata in the key's organization across all lifecycle statuses. An optional metadata filter narrows the candidates before paging and selecting application history. With valid application context, list currently enabled automations recently run there. When none qualify, list eligible recent drafts and enabled automations created there. Both contextual selections look back 90 days and stay within the key's workspace. Use ordering with created_at or updated_at to sort the selected automations, and prefix either field with a minus sign for descending order. When omitted, ordinary lists sort by name and contextual lists rank by recent use or creation.
 Minimum key scope is **Read**.
  * @param {TremiApi.AutomationsListRequest} request
  * @param {AutomationsClient.RequestOptions} [requestOptions] - Request-specific configuration.
  * @returns {HttpResponsePromise<TremiApi.PaginatedPublicAutomationSummaryList>} - Paginated automation summaries.
  *
+ * @throws {@link TremiApi.BadRequestError}
  * @throws {@link TremiApi.UnauthorizedError}
  * @throws {@link TremiApi.ForbiddenError}
  * @throws {@link TremiApi.NotFoundError}
@@ -401,21 +424,34 @@ Minimum key scope is **Read**.
         contentType: ContentType.Json,
         status: 200,
       })
-      .setDeclaredErrorStatuses([401, 403, 404, 406, 429])
+      .setDeclaredErrorStatuses([400, 401, 403, 404, 406, 429])
       .addQueryParam({
         key: 'limit',
         value: request.limit,
       })
       .addQueryParam({
+        key: 'metadata',
+        value: request.metadata,
+      })
+      .addQueryParam({
         key: 'offset',
         value: request.offset,
+      })
+      .addQueryParam({
+        key: 'ordering',
+        value: request.ordering,
+        explode: false,
+      })
+      .addHeaderParam({
+        key: 'X-Tremi-Application',
+        value: request['X-Tremi-Application'],
       })
       .build();
     return this.client.callWithRawResponse<TremiApi.PaginatedPublicAutomationSummaryList>(_request);
   }
 
   /**
- * Create a draft from an automation configuration supplied as JSON.
+ * Create a draft from a JSON automation configuration. Incomplete choices and stale communication references can be saved. Validate the configuration to see which findings must be resolved before publication.
 Minimum key scope is **Read/Run/Create**.
  * @param {TremiApi.PublicAutomationCreateRequest} request
  * @param {AutomationsClient.RequestOptions} [requestOptions] - Request-specific configuration.
@@ -489,14 +525,25 @@ Minimum key scope is **Read/Run/Create**.
         contentType: ContentType.Json,
         status: 201,
       })
+      .addHeaderParam({
+        key: 'X-Tremi-Application',
+        value: request['X-Tremi-Application'],
+      })
       .addHeaderParam({ key: 'Content-Type', value: 'application/json' })
-      .addBody(request)
+      .addBody({
+        name: request.name,
+        description: request.description,
+        config: request.config,
+        draft_setup: request.draft_setup,
+        recipe_source: request.recipe_source,
+        creation_key: request.creation_key,
+      })
       .build();
     return this.client.callWithRawResponse<TremiApi.PublicAutomationSummary>(_request);
   }
 
   /**
- * Retrieve or update one organization-owned Strategy.
+ * Read the published version and its input keys, types, required status, and any choices. Use these keys when starting a run or mapping the inputs of a Run Workflow action. An unpublished automation has no published input contract. Metadata reports the current workspace annotations regardless of the publication.
 Minimum key scope is **Read**.
  * @param {TremiApi.AutomationsRetrieveRequest} request
  * @param {AutomationsClient.RequestOptions} [requestOptions] - Request-specific configuration.
@@ -563,7 +610,7 @@ Minimum key scope is **Read**.
   }
 
   /**
- * Retrieve or update one organization-owned Strategy.
+ * Change the name or description of an automation. Omitted fields retain their current values. To change caller-owned JSON instead, [update automation metadata](https://app.tremi.ai/api/public/v1/#tag/automations/operation/automations_metadata_partial_update).
 Minimum key scope is **Read/Run/Create**.
  * @param {TremiApi.PatchedPublicAutomationMetadataRequest} request
  * @param {AutomationsClient.RequestOptions} [requestOptions] - Request-specific configuration.
@@ -634,7 +681,7 @@ Minimum key scope is **Read/Run/Create**.
   }
 
   /**
- * Scope the workflow before calculating its activation confirmation.
+ * Inspect the published version for issues that must be resolved before enabling it. Supply expected_draft_revision to review a draft candidate for publication and activation together. Advisory warnings stay separate from activation issues.
 Minimum key scope is **Read/Run/Create**.
  * @param {TremiApi.AutomationsActivationPreflightRetrieveRequest} request
  * @param {AutomationsClient.RequestOptions} [requestOptions] - Request-specific configuration.
@@ -711,8 +758,8 @@ Minimum key scope is **Read/Run/Create**.
   }
 
   /**
- * Accept all selected rows together for one version of an enabled automation. Use the returned group ID and row-to-run mapping to inspect results. Top-level metadata belongs to the batch. Each row can save independent run metadata.
-Keep the same `Idempotency-Key` and batch data when retrying a submission. A newly accepted batch returns HTTP 201 with `Idempotent-Replay: false`. An exact retry returns the original group ID and row-to-run mapping with HTTP 200 and `Idempotent-Replay: true`. Reusing the key for a different batch returns HTTP 409.
+ * Accept all selected rows together for one version of an enabled automation. [Validate the batch](https://app.tremi.ai/api/public/v1/#tag/automations/operation/automations_bulk_runs_validate_create) before submitting the reviewed version, time zone, spacing and rows. Tremi revalidates before accepting the whole batch. Use an explicit offset for local times skipped or repeated by daylight saving. Use `group_id`, when present, to [read current group progress](https://app.tremi.ai/api/public/v1/#tag/run-groups/operation/run_groups_retrieve). Top-level metadata belongs to the batch. Each row can save independent run metadata.
+Keep the same `Idempotency-Key` and batch data when retrying a submission. A newly accepted batch returns HTTP 201 with `Idempotent-Replay: false`. An exact retry returns the original group ID and row-to-run mapping with HTTP 200 and `Idempotent-Replay: true`. Reusing the idempotency key for a different batch in the same scope returns HTTP 409. The scope is specific to the automation and the organization API key's identity. Rotating the existing key's secret preserves that identity. A different API key, even for the same organization, can submit a duplicate batch.
 
 Minimum key scope is **Read/Run**.
  * @param {TremiApi.AutomationsBulkRunsCreateRequest} request
@@ -800,6 +847,10 @@ Minimum key scope is **Read/Run**.
         key: 'Idempotency-Key',
         value: request['Idempotency-Key'],
       })
+      .addHeaderParam({
+        key: 'X-Tremi-Application',
+        value: request['X-Tremi-Application'],
+      })
       .addHeaderParam({ key: 'Content-Type', value: 'application/json' })
       .addBody(request.body)
       .build();
@@ -807,7 +858,7 @@ Minimum key scope is **Read/Run**.
   }
 
   /**
- * Preview selected rows, row errors, and effective schedules before submission.
+ * Preview selected rows and effective schedules without creating runs. Provide an IANA time zone and an explicit offset for local times skipped or repeated by a daylight saving transition. HTTP 200 can contain `valid: false`. Review the top-level and per-row errors before you [submit the same batch](https://app.tremi.ai/api/public/v1/#tag/automations/operation/automations_bulk_runs_create).
 Minimum key scope is **Read/Run**.
  * @param {TremiApi.AutomationsBulkRunsValidateCreateRequest} request
  * @param {AutomationsClient.RequestOptions} [requestOptions] - Request-specific configuration.
@@ -893,7 +944,7 @@ Minimum key scope is **Read/Run**.
   }
 
   /**
- * Read published and draft views; secrets remain write-only.
+ * Read the published configuration and any saved draft. If no draft exists, `draft` is null. Copy the current `draft_revision` into `expected_draft_revision` when you save or publish an edit. Provider credentials are write-only.
 Minimum key scope is **Read/Run/Create**.
  * @param {TremiApi.AutomationsConfigurationRetrieveRequest} request
  * @param {AutomationsClient.RequestOptions} [requestOptions] - Request-specific configuration.
@@ -960,7 +1011,7 @@ Minimum key scope is **Read/Run/Create**.
   }
 
   /**
- * Save a shared draft after checking its optimistic authoring token.
+ * [Read the automation configuration](https://app.tremi.ai/api/public/v1/#tag/automations/operation/automations_configuration_retrieve) and copy its `draft_revision` into `expected_draft_revision`. Submit the reviewed draft under `configuration`. The published version stays available to live runs. If HTTP 409 reports that the draft changed, read it again and review the intervening edits before saving with the new revision.
 Minimum key scope is **Read/Run/Create**.
  * @param {TremiApi.StrategyConfigurationSaveRequest} request
  * @param {AutomationsClient.RequestOptions} [requestOptions] - Request-specific configuration.
@@ -1051,7 +1102,7 @@ Minimum key scope is **Read/Run/Create**.
   }
 
   /**
- * Return named publication blockers for the draft the user reviewed.
+ * Inspect the exact draft revision before publishing. Blocking warnings also appear in blockers. You can publish with advisory warnings when can_publish is true.
 Minimum key scope is **Read/Run/Create**.
  * @param {TremiApi.ConfigurationDraftToken} request
  * @param {AutomationsClient.RequestOptions} [requestOptions] - Request-specific configuration.
@@ -1288,7 +1339,7 @@ Minimum key scope is **Read/Run/Create**.
   }
 
   /**
- * Apply a transition and return the updated safe Strategy view.
+ * Stop the automation from accepting new runs and return its updated state. Its published configuration remains available to read.
 Minimum key scope is **Read/Run/Create**.
  * @param {TremiApi.AutomationsDisableCreateRequest} request
  * @param {AutomationsClient.RequestOptions} [requestOptions] - Request-specific configuration.
@@ -1356,7 +1407,7 @@ Minimum key scope is **Read/Run/Create**.
   }
 
   /**
- * Activate only the saved workflow version the user reviewed.
+ * Enable the reviewed published version so it can accept new runs. Resolve activation issues and confirm the expected version before submitting.
 Minimum key scope is **Read/Run/Create**.
  * @param {TremiApi.StrategyActivationRequest} request
  * @param {AutomationsClient.RequestOptions} [requestOptions] - Request-specific configuration.
@@ -1430,8 +1481,85 @@ Minimum key scope is **Read/Run/Create**.
   }
 
   /**
- * Start or schedule a run of an enabled automation. Supply inputs as a JSON object keyed by the automation's input names. Optional metadata stores caller-chosen keys and JSON values for matching in later reads.
-Keep the same `Idempotency-Key`, inputs, scheduled time, and metadata when retrying a submission. A newly accepted run returns HTTP 201 with `Idempotent-Replay: false`. An exact retry returns the original run receipt with HTTP 200 and `Idempotent-Replay: true`. Reusing the key for a different run request returns HTTP 409.
+ * Set caller-chosen metadata keys on this automation in any lifecycle state without changing the draft or published version. Each supplied value replaces its previous value in full. Omitted keys keep their values, and JSON null is stored as a value. Omitting metadata or sending an empty object returns the current metadata without changes.
+Minimum key scope is **Read/Run/Create**.
+ * @param {TremiApi.AutomationsMetadataPartialUpdateRequest} request
+ * @param {AutomationsClient.RequestOptions} [requestOptions] - Request-specific configuration.
+ * @returns {HttpResponsePromise<TremiApi.RunMetadataPatch>} - 
+ *
+ * @throws {@link TremiApi.BadRequestError}
+ * @throws {@link TremiApi.UnauthorizedError}
+ * @throws {@link TremiApi.ForbiddenError}
+ * @throws {@link TremiApi.NotFoundError}
+ * @throws {@link TremiApi.NotAcceptableError}
+ * @throws {@link TremiApi.UnsupportedMediaTypeError}
+ * @throws {@link TremiApi.TooManyRequestsError}
+ * @throws {@link errors.TremiApiError}
+ * @throws {@link errors.TremiApiTimeoutError}
+ *
+ * @example
+ *     await client.automations.metadataPartialUpdate({
+ *         automation_id: "automation_id",
+ *         body: {}
+ *     })
+ */
+  metadataPartialUpdate(
+    request: TremiApi.AutomationsMetadataPartialUpdateRequest,
+    requestOptions?: AutomationsClient.RequestOptions,
+  ): HttpResponsePromise<TremiApi.RunMetadataPatch> {
+    return HttpResponsePromise.fromPromise(this.__metadataPartialUpdate(request, requestOptions));
+  }
+  private async __metadataPartialUpdate(
+    request: TremiApi.AutomationsMetadataPartialUpdateRequest,
+    requestOptions?: AutomationsClient.RequestOptions,
+  ): Promise<WithRawResponse<TremiApi.RunMetadataPatch>> {
+    const resolvedConfig = this.getResolvedConfig(this.metadataPartialUpdateConfig, requestOptions);
+    const resolvedBaseUrl = await Supplier.get(
+      resolvedConfig.baseUrl ?? resolvedConfig.environment,
+    );
+    const resolvedHeaders = await resolveHeaders(resolvedConfig.headers);
+    const _request = await (async () => {
+      let _requestBuilder = new RequestBuilder()
+        .setConfig({ ...resolvedConfig, headers: resolvedHeaders })
+        .setBaseUrl(resolvedBaseUrl)
+        .setMethod('PATCH')
+        .setPath('/api/public/v1/automations/{automation_id}/metadata/')
+        .setRequestSchema(patchedRunMetadataPatchRequest)
+        .addAuthHeaders(
+          await resolveAuthHeaders(
+            resolvedConfig,
+            async () =>
+              requireCredential(
+                await Supplier.get(resolvedConfig?.token),
+                "Please provide 'token' when initializing the client",
+              ),
+            'Bearer',
+          ),
+        )
+        .setRequestContentType(ContentType.Json)
+        .addResponse({
+          schema: runMetadataPatchResponse,
+          contentType: ContentType.Json,
+          status: 200,
+        })
+        .setDeclaredErrorStatuses([400, 401, 403, 404, 406, 415, 429])
+        .addPathParam({
+          key: 'automation_id',
+          value: request.automation_id,
+        });
+      if (request.body !== undefined) {
+        _requestBuilder = _requestBuilder
+          .addHeaderParam({ key: 'Content-Type', value: 'application/json' })
+          .addBody(request.body);
+      }
+      return _requestBuilder.build();
+    })();
+    return this.client.callWithRawResponse<TremiApi.RunMetadataPatch>(_request);
+  }
+
+  /**
+ * Start or schedule a run of an enabled automation. [Get the enabled automation](https://app.tremi.ai/api/public/v1/#tag/automations/operation/automations_retrieve) for its published input names, types and required values. Send those values in `inputs`. Optional metadata stores caller-chosen keys and JSON values for matching in later reads.
+Keep the same `Idempotency-Key`, inputs, scheduled time, and metadata when retrying a submission. A newly accepted run returns HTTP 201 with `Idempotent-Replay: false`. An exact retry returns the original run receipt with HTTP 200 and `Idempotent-Replay: true`. Reusing the idempotency key for a different run request in the same scope returns HTTP 409. The scope is specific to the automation and the organization API key's identity. Rotating the existing key's secret preserves that identity. A different API key, even for the same organization, can start a duplicate run.
 
 Minimum key scope is **Read/Run**.
  * @param {TremiApi.PublicAutomationRunRequest} request
@@ -1510,6 +1638,10 @@ Minimum key scope is **Read/Run**.
         key: 'Idempotency-Key',
         value: request['Idempotency-Key'],
       })
+      .addHeaderParam({
+        key: 'X-Tremi-Application',
+        value: request['X-Tremi-Application'],
+      })
       .addHeaderParam({ key: 'Content-Type', value: 'application/json' })
       .addBody({
         inputs: request.inputs,
@@ -1521,11 +1653,11 @@ Minimum key scope is **Read/Run**.
   }
 
   /**
- * Use the same scoped choices as recipe preparation for copied definitions.
+ * Find eligible organization resources for a draft. To discover incoming analysis fields, choose a phone_number slot with channel call or chat. Use a returned field's name as parameter_key and inbound_conversation as the condition's step_key.
 Minimum key scope is **Read/Run/Create**.
  * @param {TremiApi.DraftSetupOptions} request
  * @param {AutomationsClient.RequestOptions} [requestOptions] - Request-specific configuration.
- * @returns {HttpResponsePromise<TremiApi.RecipeSlotOption[]>} - 
+ * @returns {HttpResponsePromise<TremiApi.PublicDraftSetupOption[]>} - 
  *
  * @throws {@link TremiApi.BadRequestError}
  * @throws {@link TremiApi.UnauthorizedError}
@@ -1550,13 +1682,13 @@ Minimum key scope is **Read/Run/Create**.
   setupOptionsCreate(
     request: TremiApi.DraftSetupOptions,
     requestOptions?: AutomationsClient.RequestOptions,
-  ): HttpResponsePromise<TremiApi.RecipeSlotOption[]> {
+  ): HttpResponsePromise<TremiApi.PublicDraftSetupOption[]> {
     return HttpResponsePromise.fromPromise(this.__setupOptionsCreate(request, requestOptions));
   }
   private async __setupOptionsCreate(
     request: TremiApi.DraftSetupOptions,
     requestOptions?: AutomationsClient.RequestOptions,
-  ): Promise<WithRawResponse<TremiApi.RecipeSlotOption[]>> {
+  ): Promise<WithRawResponse<TremiApi.PublicDraftSetupOption[]>> {
     const resolvedConfig = this.getResolvedConfig(this.setupOptionsCreateConfig, requestOptions);
     const resolvedBaseUrl = await Supplier.get(
       resolvedConfig.baseUrl ?? resolvedConfig.environment,
@@ -1581,7 +1713,7 @@ Minimum key scope is **Read/Run/Create**.
       )
       .setRequestContentType(ContentType.Json)
       .addResponse({
-        schema: core.cast.list(recipeSlotOptionResponse),
+        schema: core.cast.list(publicDraftSetupOptionResponse),
         contentType: ContentType.Json,
         status: 200,
       })
@@ -1589,11 +1721,11 @@ Minimum key scope is **Read/Run/Create**.
       .addHeaderParam({ key: 'Content-Type', value: 'application/json' })
       .addBody(request)
       .build();
-    return this.client.callWithRawResponse<TremiApi.RecipeSlotOption[]>(_request);
+    return this.client.callWithRawResponse<TremiApi.PublicDraftSetupOption[]>(_request);
   }
 
   /**
- * Return canonical config or a structured HTTP 400 validation response.
+ * Check and normalize a proposed automation without saving it. To configure analysis from an incoming Call or Chat, use `inbound_conversation` as the step key and choose a finding from `incoming_analysis_fields` returned by setup options. Use a typed analysis finding to establish human participation or confirmation. A Call can be answered and reach voicemail. A valid result means the draft can be saved. Review warnings using their dot-separated field paths. Resolve each warning with blocks_publication set to true before publishing or enabling. Independent checks can report additional findings while setup is still pending. For configured actions, validation can read provider input fields using the saved capability settings without executing the action. Invalid mappings or unavailable provider metadata can produce advisory warnings, which do not prevent either operation. Repair structural errors using the returned field path, then review the normalized draft and obtain user approval.
 Minimum key scope is **Read/Run/Create**.
  * @param {TremiApi.StrategyValidationRequest} request
  * @param {AutomationsClient.RequestOptions} [requestOptions] - Request-specific configuration.

@@ -1,14 +1,19 @@
 import * as core from '../../core';
 
 /**
- * Match when a recipient answers an applicable phone pursuit step.
+ * Match a terminal call classified as answered. Voicemail can also be true. Use analysis to establish human participation.
+
+User hangup, agent hangup, transfer, inactivity and maximum duration count
+as answered. Use explicit analysis evidence to establish human participation.
 
 Fields:
   type: Condition discriminator; always ``call_answered``.
-  step_keys: Optional phone-step filter. Empty means any phone step.
+  step_keys: Filter by the authored Call steps or explicitly include
+    ``inbound_conversation`` for this run's own incoming Call. Empty follows
+    the unfiltered Call rule, including eligible correlated activity for earlier runs.
  */
 export interface StrategyCallAnsweredConditionSchema {
-  /** Configured outreach steps to which this condition applies. */
+  /** Optional Call step keys. Include inbound_conversation to use this run's incoming Call. */
   step_keys?: string[];
 }
 

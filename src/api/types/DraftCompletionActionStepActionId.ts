@@ -14,7 +14,7 @@ export const draftCompletionActionStepActionId =
   core.cast.identity<DraftCompletionActionStepActionId>();
 
 /**
- * UUID of the specific follow-up action execution.
+ * UUID of the saved configured capability to use. Required when type is capability.
  */
 export type DraftCompletionActionStepActionId = string | DraftResourceReference;
 

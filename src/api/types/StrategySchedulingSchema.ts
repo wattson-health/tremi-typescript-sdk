@@ -13,9 +13,9 @@ Fields:
     business and contact hours; defaults to respecting those restrictions.
  */
 export interface StrategySchedulingSchema {
-  /** Name of the automation input that can set the first outreach time. */
+  /** Declare which datetime input supplies the first outreach time. Omit to allow direct scheduling through the run request. */
   scheduled_at_input?: string | null;
-  /** Whether the specific action is permitted to start outside normal business hours. */
+  /** Allow the first explicitly scheduled outreach to start outside business and contact hours. Later outreach follows its normal hours. Defaults to false. */
   override_business_hours?: boolean;
 }
 

@@ -6,6 +6,12 @@ import {
   configurationBlockerResponse,
 } from './ConfigurationBlocker';
 import {
+  StrategyValidationWarning,
+  strategyValidationWarning,
+  strategyValidationWarningRequest,
+  strategyValidationWarningResponse,
+} from './StrategyValidationWarning';
+import {
   ConfigurationDependency,
   configurationDependency,
   configurationDependencyRequest,
@@ -22,6 +28,8 @@ export interface ConfigurationPreflight {
   draft_revision: number;
   /** Issues to resolve before publishing. Each entry identifies the affected automation when available and explains the change it needs. */
   blockers: ConfigurationBlocker[];
+  /** Local workflow findings. Blocking warnings also appear in blockers. */
+  warnings: StrategyValidationWarning[];
   /** Configured capabilities considered during publication. Use each ID and version to build the dependency_versions map for the publish request. */
   dependencies: ConfigurationDependency[];
 }
@@ -45,6 +53,7 @@ export const configurationPreflightResponse = core.cast.object(
       'can_publish',
       'draft_revision',
       'blockers',
+      'warnings',
       'dependencies',
     ]);
     const __extras: { [key: string]: unknown } = {};
@@ -62,6 +71,11 @@ export const configurationPreflightResponse = core.cast.object(
             v == null ? v : configurationBlockerResponse.parse(v),
           )
         : (raw['blockers'] as any),
+      warnings: Array.isArray(raw['warnings'])
+        ? (raw['warnings'] as any[]).map((v: any) =>
+            v == null ? v : strategyValidationWarningResponse.parse(v),
+          )
+        : (raw['warnings'] as any),
       dependencies: Array.isArray(raw['dependencies'])
         ? (raw['dependencies'] as any[]).map((v: any) =>
             v == null ? v : configurationDependencyResponse.parse(v),
@@ -69,7 +83,7 @@ export const configurationPreflightResponse = core.cast.object(
         : (raw['dependencies'] as any),
     };
   },
-  ['can_publish', 'draft_revision', 'blockers', 'dependencies'],
+  ['can_publish', 'draft_revision', 'blockers', 'warnings', 'dependencies'],
 );
 
 /**
@@ -89,6 +103,11 @@ export const configurationPreflightRequest = core.cast.object(
             v == null ? v : configurationBlockerRequest.parse(v),
           )
         : (raw['blockers'] as any),
+      warnings: Array.isArray(raw['warnings'])
+        ? (raw['warnings'] as any[]).map((v: any) =>
+            v == null ? v : strategyValidationWarningRequest.parse(v),
+          )
+        : (raw['warnings'] as any),
       dependencies: Array.isArray(raw['dependencies'])
         ? (raw['dependencies'] as any[]).map((v: any) =>
             v == null ? v : configurationDependencyRequest.parse(v),
@@ -96,5 +115,5 @@ export const configurationPreflightRequest = core.cast.object(
         : (raw['dependencies'] as any),
     };
   },
-  ['can_publish', 'draft_revision', 'blockers', 'dependencies'],
+  ['can_publish', 'draft_revision', 'blockers', 'warnings', 'dependencies'],
 );

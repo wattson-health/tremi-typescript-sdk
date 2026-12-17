@@ -2,7 +2,7 @@ import * as core from '../../../../core';
 import { PublicAutomationRunRequest } from '../client/requests/PublicAutomationRunRequest';
 
 /**
- * Document the object shape produced by the shared run input validation.
+ * Accept input values for an enabled automation.
  */
 export type { PublicAutomationRunRequest };
 

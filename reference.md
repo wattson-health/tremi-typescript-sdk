@@ -345,7 +345,7 @@ await client.actions.skipCreate({
 <dl>
 <dd>
 
-List automations in the key's organization across all lifecycle statuses. Minimum key scope is **Read**.
+List automations and their current metadata in the key's organization across all lifecycle statuses. An optional metadata filter narrows the candidates before paging and selecting application history. With valid application context, list currently enabled automations recently run there. When none qualify, list eligible recent drafts and enabled automations created there. Both contextual selections look back 90 days and stay within the key's workspace. Use ordering with created_at or updated_at to sort the selected automations, and prefix either field with a minus sign for descending order. When omitted, ordinary lists sort by name and contextual lists rank by recent use or creation. Minimum key scope is **Read**.
 
 </dd>
 </dl>
@@ -362,8 +362,12 @@ List automations in the key's organization across all lifecycle statuses. Minimu
 
 ```typescript
 await client.automations.list({
-  limit: 9,
-  offset: 6,
+  "limit": 9,
+  "offset": 6,
+  "metadata": "{\"external_system\": {\"name\": \"crm\"}}",
+  "ordering": [
+    "-updated_at"
+  ]
 });
 ```
 
@@ -411,7 +415,7 @@ await client.automations.list({
 <dl>
 <dd>
 
-Create a draft from an automation configuration supplied as JSON. Minimum key scope is **Read/Run/Create**.
+Create a draft from a JSON automation configuration. Incomplete choices and stale communication references can be saved. Validate the configuration to see which findings must be resolved before publication. Minimum key scope is **Read/Run/Create**.
 
 </dd>
 </dl>
@@ -503,7 +507,7 @@ await client.automations.create({
 <dl>
 <dd>
 
-Retrieve or update one organization-owned Strategy. Minimum key scope is **Read**.
+Read the published version and its input keys, types, required status, and any choices. Use these keys when starting a run or mapping the inputs of a Run Workflow action. An unpublished automation has no published input contract. Metadata reports the current workspace annotations regardless of the publication. Minimum key scope is **Read**.
 
 </dd>
 </dl>
@@ -568,7 +572,7 @@ await client.automations.retrieve({
 <dl>
 <dd>
 
-Retrieve or update one organization-owned Strategy. Minimum key scope is **Read/Run/Create**.
+Change the name or description of an automation. Omitted fields retain their current values. To change caller-owned JSON instead, [update automation metadata](https://app.tremi.ai/api/public/v1/#tag/automations/operation/automations_metadata_partial_update). Minimum key scope is **Read/Run/Create**.
 
 </dd>
 </dl>
@@ -634,7 +638,7 @@ await client.automations.partialUpdate({
 <dl>
 <dd>
 
-Scope the workflow before calculating its activation confirmation. Minimum key scope is **Read/Run/Create**.
+Inspect the published version for issues that must be resolved before enabling it. Supply expected_draft_revision to review a draft candidate for publication and activation together. Advisory warnings stay separate from activation issues. Minimum key scope is **Read/Run/Create**.
 
 </dd>
 </dl>
@@ -652,7 +656,7 @@ Scope the workflow before calculating its activation confirmation. Minimum key s
 ```typescript
 await client.automations.activationPreflightRetrieve({
   automation_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
-  expected_draft_revision: 7,
+  expected_draft_revision: 1,
 });
 ```
 
@@ -700,7 +704,7 @@ await client.automations.activationPreflightRetrieve({
 <dl>
 <dd>
 
-Accept all selected rows together for one version of an enabled automation. Use the returned group ID and row-to-run mapping to inspect results. Top-level metadata belongs to the batch. Each row can save independent run metadata. Keep the same `Idempotency-Key` and batch data when retrying a submission. A newly accepted batch returns HTTP 201 with `Idempotent-Replay: false`. An exact retry returns the original group ID and row-to-run mapping with HTTP 200 and `Idempotent-Replay: true`. Reusing the key for a different batch returns HTTP 409. Minimum key scope is **Read/Run**.
+Accept all selected rows together for one version of an enabled automation. [Validate the batch](https://app.tremi.ai/api/public/v1/#tag/automations/operation/automations_bulk_runs_validate_create) before submitting the reviewed version, time zone, spacing and rows. Tremi revalidates before accepting the whole batch. Use an explicit offset for local times skipped or repeated by daylight saving. Use `group_id`, when present, to [read current group progress](https://app.tremi.ai/api/public/v1/#tag/run-groups/operation/run_groups_retrieve). Top-level metadata belongs to the batch. Each row can save independent run metadata. Keep the same `Idempotency-Key` and batch data when retrying a submission. A newly accepted batch returns HTTP 201 with `Idempotent-Replay: false`. An exact retry returns the original group ID and row-to-run mapping with HTTP 200 and `Idempotent-Replay: true`. Reusing the idempotency key for a different batch in the same scope returns HTTP 409. The scope is specific to the automation and the organization API key's identity. Rotating the existing key's secret preserves that identity. A different API key, even for the same organization, can submit a duplicate batch. Minimum key scope is **Read/Run**.
 
 </dd>
 </dl>
@@ -782,7 +786,7 @@ await client.automations.bulkRunsCreate({
 <dl>
 <dd>
 
-Preview selected rows, row errors, and effective schedules before submission. Minimum key scope is **Read/Run**.
+Preview selected rows and effective schedules without creating runs. Provide an IANA time zone and an explicit offset for local times skipped or repeated by a daylight saving transition. HTTP 200 can contain `valid: false`. Review the top-level and per-row errors before you [submit the same batch](https://app.tremi.ai/api/public/v1/#tag/automations/operation/automations_bulk_runs_create). Minimum key scope is **Read/Run**.
 
 </dd>
 </dl>
@@ -863,7 +867,7 @@ await client.automations.bulkRunsValidateCreate({
 <dl>
 <dd>
 
-Read published and draft views; secrets remain write-only. Minimum key scope is **Read/Run/Create**.
+Read the published configuration and any saved draft. If no draft exists, `draft` is null. Copy the current `draft_revision` into `expected_draft_revision` when you save or publish an edit. Provider credentials are write-only. Minimum key scope is **Read/Run/Create**.
 
 </dd>
 </dl>
@@ -928,7 +932,7 @@ await client.automations.configurationRetrieve({
 <dl>
 <dd>
 
-Save a shared draft after checking its optimistic authoring token. Minimum key scope is **Read/Run/Create**.
+[Read the automation configuration](https://app.tremi.ai/api/public/v1/#tag/automations/operation/automations_configuration_retrieve) and copy its `draft_revision` into `expected_draft_revision`. Submit the reviewed draft under `configuration`. The published version stays available to live runs. If HTTP 409 reports that the draft changed, read it again and review the intervening edits before saving with the new revision. Minimum key scope is **Read/Run/Create**.
 
 </dd>
 </dl>
@@ -1023,7 +1027,7 @@ await client.automations.configurationUpdate({
 <dl>
 <dd>
 
-Return named publication blockers for the draft the user reviewed. Minimum key scope is **Read/Run/Create**.
+Inspect the exact draft revision before publishing. Blocking warnings also appear in blockers. You can publish with advisory warnings when can_publish is true. Minimum key scope is **Read/Run/Create**.
 
 </dd>
 </dl>
@@ -1107,7 +1111,7 @@ Publish the reviewed draft and optionally enable the automation. Minimum key sco
 ```typescript
 await client.automations.configurationPublishCreate({
   automation_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
-  expected_draft_revision: 6,
+  expected_draft_revision: 2,
   idempotency_key: '47efaba0-5dde-418e-956d-7a03bb715aa6',
 });
 ```
@@ -1174,7 +1178,7 @@ Retrieve the exact published configuration of this automation in your organizati
 ```typescript
 await client.automations.configurationVersionsRetrieve({
   automation_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
-  version: 6,
+  version: 9,
 });
 ```
 
@@ -1222,7 +1226,7 @@ await client.automations.configurationVersionsRetrieve({
 <dl>
 <dd>
 
-Apply a transition and return the updated safe Strategy view. Minimum key scope is **Read/Run/Create**.
+Stop the automation from accepting new runs and return its updated state. Its published configuration remains available to read. Minimum key scope is **Read/Run/Create**.
 
 </dd>
 </dl>
@@ -1287,7 +1291,7 @@ await client.automations.disableCreate({
 <dl>
 <dd>
 
-Activate only the saved workflow version the user reviewed. Minimum key scope is **Read/Run/Create**.
+Enable the reviewed published version so it can accept new runs. Resolve activation issues and confirm the expected version before submitting. Minimum key scope is **Read/Run/Create**.
 
 </dd>
 </dl>
@@ -1340,6 +1344,79 @@ await client.automations.enableCreate({
 </dl>
 </details>
 
+<details><summary><code>client.automations.<a href="/src/api/resources/automations/client/Client.ts">metadataPartialUpdate</a>({ ...params }) -> TremiApi.RunMetadataPatch</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Set caller-chosen metadata keys on this automation in any lifecycle state without changing the draft or published version. Each supplied value replaces its previous value in full. Omitted keys keep their values, and JSON null is stored as a value. Omitting metadata or sending an empty object returns the current metadata without changes. Minimum key scope is **Read/Run/Create**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.automations.metadataPartialUpdate({
+  "automation_id": "9e87fed6-5634-4f62-b06c-f71f2c14463f",
+  "body": {
+    "metadata": {
+      "external_system": {
+        "name": "crm"
+      },
+      "reviewed": true
+    }
+  }
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.AutomationsMetadataPartialUpdateRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `AutomationsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.automations.<a href="/src/api/resources/automations/client/Client.ts">runsCreate</a>({ ...params }) -> TremiApi.PublicAutomationRunReceipt</code></summary>
 <dl>
 <dd>
@@ -1352,7 +1429,7 @@ await client.automations.enableCreate({
 <dl>
 <dd>
 
-Start or schedule a run of an enabled automation. Supply inputs as a JSON object keyed by the automation's input names. Optional metadata stores caller-chosen keys and JSON values for matching in later reads. Keep the same `Idempotency-Key`, inputs, scheduled time, and metadata when retrying a submission. A newly accepted run returns HTTP 201 with `Idempotent-Replay: false`. An exact retry returns the original run receipt with HTTP 200 and `Idempotent-Replay: true`. Reusing the key for a different run request returns HTTP 409. Minimum key scope is **Read/Run**.
+Start or schedule a run of an enabled automation. [Get the enabled automation](https://app.tremi.ai/api/public/v1/#tag/automations/operation/automations_retrieve) for its published input names, types and required values. Send those values in `inputs`. Optional metadata stores caller-chosen keys and JSON values for matching in later reads. Keep the same `Idempotency-Key`, inputs, scheduled time, and metadata when retrying a submission. A newly accepted run returns HTTP 201 with `Idempotent-Replay: false`. An exact retry returns the original run receipt with HTTP 200 and `Idempotent-Replay: true`. Reusing the idempotency key for a different run request in the same scope returns HTTP 409. The scope is specific to the automation and the organization API key's identity. Rotating the existing key's secret preserves that identity. A different API key, even for the same organization, can start a duplicate run. Minimum key scope is **Read/Run**.
 
 </dd>
 </dl>
@@ -1409,7 +1486,7 @@ await client.automations.runsCreate({
 </dl>
 </details>
 
-<details><summary><code>client.automations.<a href="/src/api/resources/automations/client/Client.ts">setupOptionsCreate</a>({ ...params }) -> TremiApi.RecipeSlotOption[]</code></summary>
+<details><summary><code>client.automations.<a href="/src/api/resources/automations/client/Client.ts">setupOptionsCreate</a>({ ...params }) -> TremiApi.PublicDraftSetupOption[]</code></summary>
 <dl>
 <dd>
 
@@ -1421,7 +1498,7 @@ await client.automations.runsCreate({
 <dl>
 <dd>
 
-Use the same scoped choices as recipe preparation for copied definitions. Minimum key scope is **Read/Run/Create**.
+Find eligible organization resources for a draft. To discover incoming analysis fields, choose a phone_number slot with channel call or chat. Use a returned field's name as parameter_key and inbound_conversation as the condition's step_key. Minimum key scope is **Read/Run/Create**.
 
 </dd>
 </dl>
@@ -1490,7 +1567,7 @@ await client.automations.setupOptionsCreate({
 <dl>
 <dd>
 
-Return canonical config or a structured HTTP 400 validation response. Minimum key scope is **Read/Run/Create**.
+Check and normalize a proposed automation without saving it. To configure analysis from an incoming Call or Chat, use `inbound_conversation` as the step key and choose a finding from `incoming_analysis_fields` returned by setup options. Use a typed analysis finding to establish human participation or confirmation. A Call can be answered and reach voicemail. A valid result means the draft can be saved. Review warnings using their dot-separated field paths. Resolve each warning with blocks_publication set to true before publishing or enabling. Independent checks can report additional findings while setup is still pending. For configured actions, validation can read provider input fields using the saved capability settings without executing the action. Invalid mappings or unavailable provider metadata can produce advisory warnings, which do not prevent either operation. Repair structural errors using the returned field path, then review the normalized draft and obtain user approval. Minimum key scope is **Read/Run/Create**.
 
 </dd>
 </dl>
@@ -1603,7 +1680,7 @@ await client.capabilities.appsRetrieve({
   provider: 'provider',
   connection: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
   cursor: 'cursor',
-  limit: 5,
+  limit: 7,
   search: 'search',
 });
 ```
@@ -1988,7 +2065,7 @@ await client.capabilities.providersRetrieve();
 <dl>
 <dd>
 
-Read one exact attempt, including earlier retries and standalone inbound communications. The channel determines whether content contains a call or chat transcript, SMS body, or email subject and bodies. Content is null until capture is available. Minimum key scope is **Read**.
+Read one exact attempt, including an earlier retry or standalone inbound communication. Review provider observations and Tremi outcomes alongside captured dialogue, SMS text or email content. Set include_recording=true on this detail read to request the stored call recording. A link may expire or point to media removed by retention settings. Repeating this read does not refresh it. Keep the link private and send no Tremi credential to its host. A disclosed link can remain usable after key revocation. Evidence availability depends on what was captured and what provider storage permits. These reads do not follow hosted display preferences. Run analysis applies its own field masking and can reflect corrections made after rules ran. Minimum key scope is **Read**.
 
 </dd>
 </dl>
@@ -2005,7 +2082,8 @@ Read one exact attempt, including earlier retries and standalone inbound communi
 
 ```typescript
 await client.communicationRecords.retrieve({
-  communication_record_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
+  "communication_record_id": "d90b909c-3c08-4c61-ad30-980f30ef7f4d",
+  "include_recording": true
 });
 ```
 
@@ -2055,7 +2133,7 @@ await client.communicationRecords.retrieve({
 <dl>
 <dd>
 
-List reusable capabilities or create an undeployed draft. Minimum key scope is **Read/Run/Create**.
+List reusable actions and triggers configured for this organization. Minimum key scope is **Read/Run/Create**.
 
 </dd>
 </dl>
@@ -2078,8 +2156,8 @@ await client.configuredCapabilities.list({
   id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
   include_archived: true,
   kind: ['action'],
-  limit: 7,
-  offset: 7,
+  limit: 9,
+  offset: 6,
   ordering: ['-created_at'],
   provider: 'provider',
   search: 'search',
@@ -2133,7 +2211,7 @@ await client.configuredCapabilities.list({
 <dl>
 <dd>
 
-List reusable capabilities or create an undeployed draft. Minimum key scope is **Read/Run/Create**.
+Save a new draft using the selected provider component, version, connection and property values. Deploy it when the settings are ready to be used by an automation. Minimum key scope is **Read/Run/Create**.
 
 </dd>
 </dl>
@@ -2193,7 +2271,7 @@ await client.configuredCapabilities.create({
 </dl>
 </details>
 
-<details><summary><code>client.configuredCapabilities.<a href="/src/api/resources/configuredCapabilities/client/Client.ts">retrieve</a>({ ...params }) -> TremiApi.PublicConfiguredCapability</code></summary>
+<details><summary><code>client.configuredCapabilities.<a href="/src/api/resources/configuredCapabilities/client/Client.ts">retrieve</a>({ ...params }) -> TremiApi.PublicConfiguredCapabilityDetail</code></summary>
 <dl>
 <dd>
 
@@ -2205,7 +2283,7 @@ await client.configuredCapabilities.create({
 <dl>
 <dd>
 
-Retrieve or update one organization-owned configured capability. Minimum key scope is **Read/Run/Create**.
+Read a saved component selection. Request include_input_contract to discover the exact input fields, including dynamic fields for the saved account and configured selectors. Use the returned keys as mapping destinations and match each field's value type. Minimum key scope is **Read/Run/Create**.
 
 </dd>
 </dl>
@@ -2223,6 +2301,7 @@ Retrieve or update one organization-owned configured capability. Minimum key sco
 ```typescript
 await client.configuredCapabilities.retrieve({
   configured_capability_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
+  include_input_contract: true,
 });
 ```
 
@@ -2270,7 +2349,7 @@ await client.configuredCapabilities.retrieve({
 <dl>
 <dd>
 
-Retrieve or update one organization-owned configured capability. Minimum key scope is **Read/Run/Create**.
+Save changes to this configured action or trigger's draft settings. Minimum key scope is **Read/Run/Create**.
 
 </dd>
 </dl>
@@ -2403,7 +2482,7 @@ await client.configuredCapabilities.deployCreate({
 <dl>
 <dd>
 
-List named provider connections or create safe metadata. Minimum key scope is **Read/Run/Create**.
+List this organization's provider accounts and their current connection states. Minimum key scope is **Read/Run/Create**.
 
 </dd>
 </dl>
@@ -2423,8 +2502,8 @@ await client.connections.list({
   environment: ['production'],
   id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
   include_archived: true,
-  limit: 6,
-  offset: 2,
+  limit: 1,
+  offset: 6,
   ordering: ['-created_at'],
   provider: ['autotask'],
   search: 'search',
@@ -2548,7 +2627,7 @@ await client.connections.create({
 <dl>
 <dd>
 
-Retrieve or update one organization-owned connection. Minimum key scope is **Read/Run/Create**.
+Read the provider, account identity, current validation state and any available webhook URL for this connection. Credentials are write-only. Minimum key scope is **Read/Run/Create**.
 
 </dd>
 </dl>
@@ -2746,7 +2825,7 @@ await client.connections.validateCreate({
 <dl>
 <dd>
 
-Read the organization selected by the supplied API key and confirm the key's scope and expiration. Use the canonical frontend URL to link to resources in this deployment. Call this endpoint when you need organization details, including after an `organization` event. Opening or reconnecting the event stream uses the API key alone. Minimum key scope is **Read**.
+Read the organization selected by the supplied API key and confirm the key's scope and expiration. Use `environment.app_url` as the base for Tremi dashboard links. Call this endpoint when you need organization details, including after an `organization` event. Opening or reconnecting the event stream uses the API key alone. Minimum key scope is **Read**.
 
 </dd>
 </dl>
@@ -3110,7 +3189,7 @@ await client.recipes.strategyRecipeList();
 <dl>
 <dd>
 
-Never reveal historical or staff-only draft content. Minimum key scope is **Read**.
+Read the current published version of a recipe available to your organization. The response includes its key, version, name, category and a `document` with the automation template, setup slots and provenance. Use the key and version when finding compatible resources, previewing bindings or creating a draft. Minimum key scope is **Read**.
 
 </dd>
 </dl>
@@ -3193,7 +3272,7 @@ Create an independent organization draft after binding validation. Minimum key s
 ```typescript
 await client.recipes.create({
   recipe_key: 'recipe_key',
-  version: 1,
+  version: 2,
 });
 ```
 
@@ -3259,7 +3338,7 @@ Validate the selected version and every organization-owned binding. Minimum key 
 ```typescript
 await client.recipes.prepareCreate({
   recipe_key: 'recipe_key',
-  version: 6,
+  version: 3,
 });
 ```
 
@@ -3325,7 +3404,7 @@ Resolve dependencies using the same scoped choices as preparation. Minimum key s
 ```typescript
 await client.recipes.slotOptionsCreate({
   recipe_key: 'recipe_key',
-  version: 5,
+  version: 6,
   slot: 'slot',
 });
 ```
@@ -3376,7 +3455,7 @@ await client.recipes.slotOptionsCreate({
 <dl>
 <dd>
 
-List paginated Strategy import groups. Minimum key scope is **Read**.
+Return batches in the organization, newest first by default. A recipient can match any member of a batch. Each matching batch still reports counts for all its members. Minimum key scope is **Read**.
 
 </dd>
 </dl>
@@ -3394,6 +3473,7 @@ List paginated Strategy import groups. Minimum key scope is **Read**.
 ```typescript
 await client.runGroups.list({
   "limit": 25,
+  "search": "contact@example.test",
   "metadata": "{\"source\": {\"system\": \"crm\"}, \"reviewed\": false}"
 });
 ```
@@ -3442,7 +3522,7 @@ await client.runGroups.list({
 <dl>
 <dd>
 
-Retrieve one group's summary; members use the existing workflows API. Minimum key scope is **Read**.
+Read current group status, member counts, metadata and available controls. Minimum key scope is **Read**.
 
 </dd>
 </dl>
@@ -3507,7 +3587,7 @@ await client.runGroups.retrieve({
 <dl>
 <dd>
 
-Cancel remaining workflows through their owning producer. Minimum key scope is **Read/Run**.
+Request cancellation of eligible runs. Finished and otherwise ineligible runs remain unchanged. Minimum key scope is **Read/Run**.
 
 </dd>
 </dl>
@@ -3775,7 +3855,7 @@ await client.runGroups.resumeCreate({
 <dl>
 <dd>
 
-Use each returned run ID to retrieve its current status, analysis, or actions. Minimum key scope is **Read**.
+List accepted rows in batch order. Each entry maps the caller's row_id to a run_id. Use the run ID to retrieve current status, analysis or actions. Minimum key scope is **Read**.
 
 </dd>
 </dl>
@@ -3793,8 +3873,8 @@ Use each returned run ID to retrieve its current status, analysis, or actions. M
 ```typescript
 await client.runGroups.rowsList({
   group_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
-  limit: 2,
-  offset: 4,
+  limit: 8,
+  offset: 9,
 });
 ```
 
@@ -3844,7 +3924,7 @@ await client.runGroups.rowsList({
 <dl>
 <dd>
 
-List redacted Strategy runs for the current organization. Minimum key scope is **Read**.
+Return the organization's automation runs, newest first by default. Search by an exact run UUID, the current automation name or description, or a communication recipient. Matching applies before paging, including to runs in batches. Other filters further narrow the results. The communication_run field identifies the linked run in Tremi when available. Minimum key scope is **Read**.
 
 </dd>
 </dl>
@@ -3862,6 +3942,7 @@ List redacted Strategy runs for the current organization. Minimum key scope is *
 ```typescript
 await client.runs.list({
   "limit": 25,
+  "search": "contact@example.test",
   "metadata": "{\"source\": {\"record_id\": \"run-001\"}}",
   "ordering": [
     "-created_at"
@@ -3913,7 +3994,7 @@ await client.runs.list({
 <dl>
 <dd>
 
-Retrieve a workflow's evidence with optional business-value reveal. Minimum key scope is **Read**.
+Check the run's progress and outcome. Use its id for Automation API requests and its communication_run identifier to open the linked run in Tremi when available. Minimum key scope is **Read**.
 
 </dd>
 </dl>
@@ -3996,7 +4077,7 @@ Release the displayed follow-up actions. If a previously acknowledged stage was 
 ```typescript
 await client.runs.acknowledgeCreate({
   run_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
-  acknowledgment_revision: 3,
+  acknowledgment_revision: 6,
 });
 ```
 
@@ -4062,8 +4143,8 @@ View the status and available controls for manual and completion actions in a ru
 ```typescript
 await client.runs.actionsList({
   run_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
-  limit: 7,
-  offset: 123,
+  limit: 8,
+  offset: 6,
 });
 ```
 
@@ -4306,7 +4387,7 @@ await client.runs.cancelCreate({
 <dl>
 <dd>
 
-Return outreach steps in execution order. Scheduled and paused steps appear before execution with a null dispatch ID and no attempts. Cancelled plans that never materialized and runs without outreach return an empty list. Once steps materialize, the list includes every recorded attempt, ordered by attempt number. Minimum key scope is **Read**.
+Return outreach steps in execution order. Scheduled and paused steps appear before execution with a null dispatch ID and no attempts. Plans cancelled before dispatch and runs without outreach return an empty list. When dispatches are created, each step includes its recorded attempts in attempt order. Minimum key scope is **Read**.
 
 </dd>
 </dl>
@@ -4324,8 +4405,8 @@ Return outreach steps in execution order. Scheduled and paused steps appear befo
 ```typescript
 await client.runs.dispatchesList({
   run_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
-  limit: 4,
-  offset: 2,
+  limit: 9,
+  offset: 8,
 });
 ```
 
@@ -4464,8 +4545,8 @@ Resume the displayed gate without retrying earlier actions. Minimum key scope is
 ```typescript
 await client.runs.resumeReviewCreate({
   run_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
-  acknowledgment_revision: 3,
-  analysis_revision: 10,
+  acknowledgment_revision: 7,
+  analysis_revision: 7,
   review_action_id: 'e05bf396-c1fa-4c58-a867-bf9857f16171',
 });
 ```

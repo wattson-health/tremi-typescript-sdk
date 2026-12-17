@@ -60,9 +60,9 @@ Fields:
   destinations: StrategyPursuitDestinationsSchema;
   /** Allow unfinished sender selections without falling back to another account. */
   senders?: DraftSenders;
-  /** Ordered outbound attempts across Communication channels. */
+  /** Ordered outreach attempts by channel. Use an empty list for an incoming-only automation and omit the outbound objective. */
   steps: DraftPursuitStepsItem[];
-  /** Rules that can stop the remaining outreach steps. */
+  /** Any matching rule can stop remaining pursuit after completion is checked. Already-started attempts can finish. Independent actions and completion retain their own rules. */
   stop_conditions?: DraftPursuitStopConditionsItem[];
 }
 

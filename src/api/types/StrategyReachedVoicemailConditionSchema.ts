@@ -1,10 +1,13 @@
 import * as core from '../../core';
 
 /**
- * Match a terminal phone attempt with an explicit voicemail report.
+ * Match a voicemail disconnection or an explicit voicemail observation on a terminal call.
+
+A false result leaves human participation uncertain. This condition can be
+true on the same attempt as call_answered.
  */
 export interface StrategyReachedVoicemailConditionSchema {
-  /** Configured outreach steps to which this condition applies. */
+  /** Optional Call step keys. Include inbound_conversation to use this run's incoming Call. */
   step_keys?: string[];
 }
 

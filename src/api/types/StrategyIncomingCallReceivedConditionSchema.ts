@@ -1,14 +1,14 @@
 import * as core from '../../core';
 
 /**
- * Stop all remaining outreach when a correlated incoming call starts.
+ * Stop pursuit on a correlated incoming Call after eligible Call, Chat or SMS outreach.
 
 Only pursuit stop rules may use this condition. Optional ``step_keys`` select
-earlier Call or Chat attempts that establish the customer, receiving number
-and Retell account. They do not restrict which remaining channels are stopped.
+earlier Call, Chat or message steps that establish the matching number pair.
+All remaining outreach channels then stop independently of the selected filter.
  */
 export interface StrategyIncomingCallReceivedConditionSchema {
-  /** Configured outreach steps to which this condition applies. */
+  /** Optional earlier Call, Chat or message step keys that establish prior outreach on the matching number pair. */
   step_keys?: string[];
 }
 

@@ -1,6 +1,6 @@
 import { DraftPursuitStopConditionsItem } from './DraftPursuitStopConditionsItem';
 
 /**
- * Rules that can stop the remaining outreach steps.
+ * Any matching rule can stop remaining pursuit after completion is checked. Already-started attempts can finish. Independent actions and completion retain their own rules.
  */
 export type DraftPursuitStopConditions = DraftPursuitStopConditionsItem[];

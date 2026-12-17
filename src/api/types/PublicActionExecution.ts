@@ -47,7 +47,7 @@ export interface PublicActionExecution {
   result_payload?: unknown;
   /** Stable non-secret code for the latest execution error. */
   error_code?: string;
-  /** Describe skip eligibility and the required optimistic token. */
+  /** Show whether the action can be skipped and which version to review. */
   skip_controls: PublicActionSkipControls;
   /** Expose actual replay dependencies for accurate operator guidance. */
   rerun_uses_analysis?: boolean;

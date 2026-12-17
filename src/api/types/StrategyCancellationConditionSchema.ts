@@ -11,8 +11,10 @@ import {
 /**
  * Interrupt an earlier workflow when a correlated incoming conversation arrives.
 
-The receipt's default Strategy may differ from this workflow's Strategy.
-Pause mode waits for admission; receipt mode cancels even if admission fails.
+Match the organization and customer phone number pair on an eligible Call,
+Chat or SMS sender or this run's incoming number. Receipt mode needs no prior
+outreach or default incoming automation. Pause mode waits for admission of
+an assigned incoming workflow before canceling.
  */
 export interface StrategyCancellationConditionSchema {
   type?: StrategyCancellationConditionSchemaTypeEnum;

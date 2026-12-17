@@ -18,6 +18,7 @@ import {
   PublicCommunicationRecord,
   publicCommunicationRecordResponse,
 } from '../../../types/PublicCommunicationRecord';
+import { CommunicationRecordsRetrieveBadRequestResponse } from '../types/CommunicationRecordsRetrieveBadRequestResponse';
 import { ApiErrorDetail } from '../../../types/ApiErrorDetail';
 import { PublicApiSuspensionError } from '../../../types/PublicApiSuspensionError';
 import { CommunicationRecordsRetrieveRequest } from './requests';
@@ -46,12 +47,13 @@ export class CommunicationRecordsClient extends BaseService {
   }
 
   /**
- * Read one exact attempt, including earlier retries and standalone inbound communications. The channel determines whether content contains a call or chat transcript, SMS body, or email subject and bodies. Content is null until capture is available.
+ * Read one exact attempt, including an earlier retry or standalone inbound communication. Review provider observations and Tremi outcomes alongside captured dialogue, SMS text or email content. Set include_recording=true on this detail read to request the stored call recording. A link may expire or point to media removed by retention settings. Repeating this read does not refresh it. Keep the link private and send no Tremi credential to its host. A disclosed link can remain usable after key revocation. Evidence availability depends on what was captured and what provider storage permits. These reads do not follow hosted display preferences. Run analysis applies its own field masking and can reflect corrections made after rules ran.
 Minimum key scope is **Read**.
  * @param {TremiApi.CommunicationRecordsRetrieveRequest} request
  * @param {CommunicationRecordsClient.RequestOptions} [requestOptions] - Request-specific configuration.
  * @returns {HttpResponsePromise<TremiApi.PublicCommunicationRecord>} - 
  *
+ * @throws {@link TremiApi.BadRequestError}
  * @throws {@link TremiApi.UnauthorizedError}
  * @throws {@link TremiApi.ForbiddenError}
  * @throws {@link TremiApi.NotFoundError}
@@ -103,10 +105,14 @@ Minimum key scope is **Read**.
         contentType: ContentType.Json,
         status: 200,
       })
-      .setDeclaredErrorStatuses([401, 403, 404, 406, 429])
+      .setDeclaredErrorStatuses([400, 401, 403, 404, 406, 429])
       .addPathParam({
         key: 'communication_record_id',
         value: request.communication_record_id,
+      })
+      .addQueryParam({
+        key: 'include_recording',
+        value: request.include_recording,
       })
       .build();
     return this.client.callWithRawResponse<TremiApi.PublicCommunicationRecord>(_request);
