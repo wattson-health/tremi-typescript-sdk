@@ -11,7 +11,7 @@ Use the typed TypeScript client to build automations, start runs, and track resu
 
 **[Download TypeScript tarball (v0.1.0)](https://github.com/wattson-health/tremi-typescript-sdk/releases/download/v0.1.0/wattson-health-tremi-sdk-0.1.0.tgz)** · [All releases](https://github.com/wattson-health/tremi-typescript-sdk/releases)
 
-Requires Node.js 22 or later. While this repository is private, sign in to GitHub with repository access to download the tarball.
+Requires Node.js 22 or later.
 
 [Automation API](https://app.tremi.ai/api/public/v1/) · [SDK method reference](reference.md)
 
@@ -61,4 +61,4 @@ To read the run's status, pass the returned ID as `run_id` to `tremi.runs.retrie
 
 The SDK source includes [resource event streams](reference.md#resource-events). These streams are unreleased. With v0.1.0, read run status and other resource changes through the REST methods.
 
-[Apache 2.0 license](LICENSE) · [Maintainer build notes](MAINTAINERS.md)
+[Apache 2.0 license](LICENSE)
