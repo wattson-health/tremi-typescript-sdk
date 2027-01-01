@@ -1,5 +1,7 @@
 export * from './resources/actions/types';
 export * from './resources/actions/client/requests';
+export * from './resources/ai/types';
+export * from './resources/ai/client/requests';
 export * from './resources/automations/types';
 export * from './resources/automations/client/requests';
 export * from './resources/capabilities/types';
@@ -19,6 +21,7 @@ export * from './resources/runGroups/client/requests';
 export * from './resources/runs/types';
 export * from './resources/runs/client/requests';
 export * as actions from './resources/actions/api';
+export * as ai from './resources/ai/api';
 export * as automations from './resources/automations/api';
 export * as capabilities from './resources/capabilities/api';
 export * as communicationRecords from './resources/communicationRecords/api';
@@ -37,7 +40,10 @@ export {
   NotFoundError,
   NotAcceptableError,
   ConflictError,
+  ContentTooLargeError,
   UnsupportedMediaTypeError,
+  UnprocessableEntityError,
   TooManyRequestsError,
   ServiceUnavailableError,
+  GatewayTimeoutError,
 } from './errors';

@@ -9,7 +9,7 @@ import {
 export interface ServiceUnavailableErrorBody {
   /** Explanation of the request failure in a form suitable for display or logging. */
   detail: string;
-  /** Expose the canonical masked result and controls for an action execution. */
+  /** Expose the canonical result and controls for an action execution. */
   execution: PublicActionExecution;
 }
 

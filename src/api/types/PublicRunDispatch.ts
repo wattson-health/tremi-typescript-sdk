@@ -1,9 +1,6 @@
 import * as core from '../../core';
 import { CommunicationChannelEnum, communicationChannelEnum } from './CommunicationChannelEnum';
-import {
-  PublicRunDispatchStatusEnum,
-  publicRunDispatchStatusEnum,
-} from './PublicRunDispatchStatusEnum';
+import { Status670Enum, status670Enum } from './Status670Enum';
 import {
   CommunicationAttempt,
   communicationAttempt,
@@ -34,7 +31,7 @@ export interface PublicRunDispatch {
    * `failed` - Failed
    * `cancelled` - Cancelled
    * `skipped` - Skipped */
-  status: PublicRunDispatchStatusEnum;
+  status: Status670Enum;
   /** Recorded communication attempts for this step in attempt-number order. An empty list means the step has no recorded attempts. */
   attempts: CommunicationAttempt[];
 }

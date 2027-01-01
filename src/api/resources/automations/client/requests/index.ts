@@ -1,5 +1,4 @@
 export type { AutomationsListRequest } from './AutomationsListRequest';
-export type { PublicAutomationCreateRequest } from './PublicAutomationCreateRequest';
 export type { AutomationsRetrieveRequest } from './AutomationsRetrieveRequest';
 export type { PatchedPublicAutomationMetadataRequest } from './PatchedPublicAutomationMetadataRequest';
 export type { AutomationsActivationPreflightRetrieveRequest } from './AutomationsActivationPreflightRetrieveRequest';
@@ -14,3 +13,5 @@ export type { AutomationsDisableCreateRequest } from './AutomationsDisableCreate
 export type { StrategyActivationRequest } from './StrategyActivationRequest';
 export type { AutomationsMetadataPartialUpdateRequest } from './AutomationsMetadataPartialUpdateRequest';
 export type { PublicAutomationRunRequest } from './PublicAutomationRunRequest';
+export type { StrategyTestDispatch } from './StrategyTestDispatch';
+export type { StrategyTestPreview } from './StrategyTestPreview';

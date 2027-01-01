@@ -14,7 +14,7 @@
 <dl>
 <dd>
 
-Retrieve one redacted manual or completion-action execution. Minimum key scope is **Read**.
+Retrieve one manual or completion-action execution. Minimum key scope is **Read**.
 
 </dd>
 </dl>
@@ -331,6 +331,1230 @@ await client.actions.skipCreate({
 </dl>
 </details>
 
+## Ai
+
+<details><summary><code>client.ai.<a href="/src/api/resources/ai/client/Client.ts">cancel</a>({ ...params }) -> TremiApi.AiCancellation</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Cancel the caller's own running request. An in-flight provider call may still be metered. If already finished, return its terminal outcome. Repeat safely. Minimum key scope is **Read/Run**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.ai.cancel({
+  "request_id": "a5b134b0-8d75-40ce-87d6-000000000013"
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.AiCancelRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `AiClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.ai.<a href="/src/api/resources/ai/client/Client.ts">operationActionDesign</a>({ ...params }) -> TremiApi.ActionDesignOperationResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Propose one completion action for the supplied working draft or saved target. Omit action_key when adding. Refinement or replacement requires a selected action key. Submit the case with `trigger` set to `explicit` for a deliberate user action or `automatic` for a background action. Review the result before making any change. No workspace writes, deliveries or page edits occur. Use a new UUID for each operation, including a clarification follow-up. For transport retries reuse the original request ID and body. A duplicate never starts new inference. Results are not stored or replayed. Omit unknown evidence and optional fields. Supply only authorized observations. Send JSON or one gzip member using Content-Encoding: gzip. The effective deployment limit applies independently to the transmitted and decoded body (default 2 MiB, absolute maximum 4 MiB). Include at most 20 pages. Total page evidence defaults to 16,384 nodes and 1 MiB of compact UTF-8 JSON, with absolute maxima of 32,768 nodes and 2 MiB. The configuration response supplies any deployment overrides in page_capture. The server accepts either encoding within the effective limits. Minimum key scope is **Read/Run/Create**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.ai.operationActionDesign({
+  "request_id": "a5b134b0-8d75-40ce-87d6-000000000007",
+  "case": {
+    "trigger": "explicit",
+    "automation_context": {
+      "working_draft": {
+        "name": "Send a follow-up email",
+        "config": {
+          "schema_version": 1,
+          "inputs": [
+            {
+              "key": "email",
+              "label": "Email address",
+              "type": "email"
+            }
+          ],
+          "trigger": {
+            "type": "manual"
+          },
+          "completion": {},
+          "pursuit": {
+            "destinations": {
+              "email_input": "email"
+            },
+            "steps": [
+              {
+                "key": "follow_up",
+                "channel": "email",
+                "subject": "Follow-up",
+                "body": "Thanks for your time."
+              }
+            ]
+          }
+        },
+        "description": "Send a customer follow-up."
+      }
+    },
+    "user_intent": {
+      "action_kind": "flag_for_review",
+      "edit": "add",
+      "goal": "Flag completed follow-ups for staff review."
+    }
+  }
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.ActionDesignOperationRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `AiClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.ai.<a href="/src/api/resources/ai/client/Client.ts">operationAnalysis</a>({ ...params }) -> TremiApi.AnalysisOperationResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Ask a question about one saved automation in the workspace. Omit run_ids to consider relevant authorized runs. An empty list selects no runs. Attempt-only restrictions are unsupported. The answer cites inspected runs and communication attempts. Submit the case with `trigger` set to `explicit` for a deliberate user action or `automatic` for a background action. Review the result before making any change. No workspace writes, deliveries or page edits occur. Use a new UUID for each operation, including a clarification follow-up. For transport retries reuse the original request ID and body. A duplicate never starts new inference. Results are not stored or replayed. Omit unknown evidence and optional fields. Supply only authorized observations. Send JSON or one gzip member using Content-Encoding: gzip. The effective deployment limit applies independently to the transmitted and decoded body (default 2 MiB, absolute maximum 4 MiB). Include at most 20 pages. Total page evidence defaults to 16,384 nodes and 1 MiB of compact UTF-8 JSON, with absolute maxima of 32,768 nodes and 2 MiB. The configuration response supplies any deployment overrides in page_capture. The server accepts either encoding within the effective limits. Minimum key scope is **Read/Run**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.ai.operationAnalysis({
+  "request_id": "a5b134b0-8d75-40ce-87d6-000000000008",
+  "case": {
+    "trigger": "explicit",
+    "automation_context": {
+      "automation_id": "a703d384-0b82-46b3-868e-5cc179f05a17"
+    },
+    "user_intent": {
+      "goal": "Which follow-ups received a reply? Cite the supporting evidence."
+    }
+  }
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.AnalysisOperationRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `AiClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.ai.<a href="/src/api/resources/ai/client/Client.ts">operationAuthor</a>({ ...params }) -> TremiApi.AuthorOperationResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Propose a complete automation from user_intent.goal. Supply the current working_draft for refinement. For saved automations include the target automation ID, version and draft revision to detect stale work. Omit interaction_context until the user shares observations or answers. Submit the case with `trigger` set to `explicit` for a deliberate user action or `automatic` for a background action. Review the result before making any change. No workspace writes, deliveries or page edits occur. Use a new UUID for each operation, including a clarification follow-up. For transport retries reuse the original request ID and body. A duplicate never starts new inference. Results are not stored or replayed. Omit unknown evidence and optional fields. Supply only authorized observations. Send JSON or one gzip member using Content-Encoding: gzip. The effective deployment limit applies independently to the transmitted and decoded body (default 2 MiB, absolute maximum 4 MiB). Include at most 20 pages. Total page evidence defaults to 16,384 nodes and 1 MiB of compact UTF-8 JSON, with absolute maxima of 32,768 nodes and 2 MiB. The configuration response supplies any deployment overrides in page_capture. The server accepts either encoding within the effective limits. Minimum key scope is **Read/Run/Create**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.ai.operationAuthor({
+  "request_id": "a5b134b0-8d75-40ce-87d6-000000000004",
+  "case": {
+    "trigger": "explicit",
+    "user_intent": {
+      "goal": "Draft a manual email reminder using the customer\u2019s email address and estimate number."
+    }
+  }
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.AuthorOperationRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `AiClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.ai.<a href="/src/api/resources/ai/client/Client.ts">operationCommunicationDesign</a>({ ...params }) -> TremiApi.CommunicationDesignOperationResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Propose an email, SMS, call or AI chat. Add a new step without a step key. Refinement and replacement require a selected step key and a working draft or saved target. Omit edit to infer the scope from the step selection. Submit the case with `trigger` set to `explicit` for a deliberate user action or `automatic` for a background action. Review the result before making any change. No workspace writes, deliveries or page edits occur. Use a new UUID for each operation, including a clarification follow-up. For transport retries reuse the original request ID and body. A duplicate never starts new inference. Results are not stored or replayed. Omit unknown evidence and optional fields. Supply only authorized observations. Send JSON or one gzip member using Content-Encoding: gzip. The effective deployment limit applies independently to the transmitted and decoded body (default 2 MiB, absolute maximum 4 MiB). Include at most 20 pages. Total page evidence defaults to 16,384 nodes and 1 MiB of compact UTF-8 JSON, with absolute maxima of 32,768 nodes and 2 MiB. The configuration response supplies any deployment overrides in page_capture. The server accepts either encoding within the effective limits. Minimum key scope is **Read/Run/Create**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.ai.operationCommunicationDesign({
+  "request_id": "a5b134b0-8d75-40ce-87d6-000000000005",
+  "case": {
+    "trigger": "explicit",
+    "user_intent": {
+      "channel": "email",
+      "goal": "Draft an email requesting a delivery date.",
+      "edit": "add"
+    }
+  }
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.CommunicationDesignOperationRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `AiClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.ai.<a href="/src/api/resources/ai/client/Client.ts">operationsConfiguration</a>() -> TremiApi.OperationConfiguration</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Check support for business contract two, available operations, local features and optional deployment capture and transport limits. Omitted limits use the built-in defaults. Check the required scope separately for each operation. Minimum key scope is **Read**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.ai.operationsConfiguration();
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**requestOptions:** `AiClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.ai.<a href="/src/api/resources/ai/client/Client.ts">operationDiscover</a>({ ...params }) -> TremiApi.DiscoverOperationSuccess</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Find published automations and suggest reusable ideas. Supply a goal, page evidence or relevant facts where available. An optional automation_ids list restricts the whole eligible catalog. Submit the case with `trigger` set to `explicit` for a deliberate user action or `automatic` for a background action. Review the result before making any change. No workspace writes, deliveries or page edits occur. Use a new UUID for each operation, including a clarification follow-up. For transport retries reuse the original request ID and body. A duplicate never starts new inference. Results are not stored or replayed. Omit unknown evidence and optional fields. Supply only authorized observations. Send JSON or one gzip member using Content-Encoding: gzip. The effective deployment limit applies independently to the transmitted and decoded body (default 2 MiB, absolute maximum 4 MiB). Include at most 20 pages. Total page evidence defaults to 16,384 nodes and 1 MiB of compact UTF-8 JSON, with absolute maxima of 32,768 nodes and 2 MiB. The configuration response supplies any deployment overrides in page_capture. The server accepts either encoding within the effective limits. Minimum key scope is **Read/Run**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.ai.operationDiscover({
+  "request_id": "a5b134b0-8d75-40ce-87d6-000000000002",
+  "case": {
+    "trigger": "explicit",
+    "user_intent": {
+      "goal": "Find a published automation for sending estimate reminders."
+    }
+  }
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.DiscoverOperationRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `AiClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.ai.<a href="/src/api/resources/ai/client/Client.ts">operationDiscoverRecords</a>({ ...params }) -> TremiApi.DiscoverRecordsOperationSuccess</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Use an explicit Add from page action with a Read/Run key. Supply authorized graph observations in reading order and keep captured values local. Each returned binding joins one collection source to an exact observed node for the given record. Resolve values locally and review them before use. Missing fields have no binding. Only shareable sources are eligible for remote input matching. A successful empty result means no collections were found. Submit the case with `trigger` set to `explicit` for a deliberate user action or `automatic` for a background action. Review the result before making any change. No workspace writes, deliveries or page edits occur. Use a new UUID for each operation, including a clarification follow-up. For transport retries reuse the original request ID and body. A duplicate never starts new inference. Results are not stored or replayed. Omit unknown evidence and optional fields. Supply only authorized observations. Send JSON or one gzip member using Content-Encoding: gzip. The effective deployment limit applies independently to the transmitted and decoded body (default 2 MiB, absolute maximum 4 MiB). Include at most 20 pages. Total page evidence defaults to 16,384 nodes and 1 MiB of compact UTF-8 JSON, with absolute maxima of 32,768 nodes and 2 MiB. The configuration response supplies any deployment overrides in page_capture. The server accepts either encoding within the effective limits. Minimum key scope is **Read/Run**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.ai.operationDiscoverRecords({
+  "request_id": "6d35ad91-ee9c-46d2-b745-2d30dd24b777",
+  "case": {
+    "trigger": "explicit",
+    "page_context": {
+      "active_page_ref": "contacts",
+      "pages": [
+        {
+          "ref": "contacts",
+          "origin": "https://example.test",
+          "complete": true,
+          "nodes": [
+            {
+              "ref": "table",
+              "kind": "table",
+              "label": "contacts"
+            },
+            {
+              "ref": "row-a",
+              "kind": "row",
+              "parent": "table"
+            },
+            {
+              "ref": "a-name",
+              "kind": "cell",
+              "parent": "row-a",
+              "label": "name",
+              "label_ref": "label-name"
+            },
+            {
+              "ref": "a-mobile",
+              "kind": "cell",
+              "parent": "row-a",
+              "label": "mobile",
+              "label_ref": "label-mobile"
+            },
+            {
+              "ref": "a-email",
+              "kind": "cell",
+              "parent": "row-a",
+              "label": "email",
+              "label_ref": "label-email"
+            },
+            {
+              "ref": "row-b",
+              "kind": "row",
+              "parent": "table"
+            },
+            {
+              "ref": "b-name",
+              "kind": "cell",
+              "parent": "row-b",
+              "label_ref": "label-name"
+            },
+            {
+              "ref": "b-mobile",
+              "kind": "cell",
+              "parent": "row-b",
+              "label_ref": "label-mobile"
+            }
+          ]
+        }
+      ]
+    }
+  }
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.DiscoverRecordsOperationRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `AiClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.ai.<a href="/src/api/resources/ai/client/Client.ts">operationFindings</a>({ ...params }) -> TremiApi.FindingsOperationSuccess</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Suggest additional phone or chat findings. Include previously reviewed definitions in existing and declined keys or labels in excluded_findings. If selecting an existing step, provide the working draft or saved target that owns it. Submit the case with `trigger` set to `explicit` for a deliberate user action or `automatic` for a background action. Review the result before making any change. No workspace writes, deliveries or page edits occur. Use a new UUID for each operation, including a clarification follow-up. For transport retries reuse the original request ID and body. A duplicate never starts new inference. Results are not stored or replayed. Omit unknown evidence and optional fields. Supply only authorized observations. Send JSON or one gzip member using Content-Encoding: gzip. The effective deployment limit applies independently to the transmitted and decoded body (default 2 MiB, absolute maximum 4 MiB). Include at most 20 pages. Total page evidence defaults to 16,384 nodes and 1 MiB of compact UTF-8 JSON, with absolute maxima of 32,768 nodes and 2 MiB. The configuration response supplies any deployment overrides in page_capture. The server accepts either encoding within the effective limits. Minimum key scope is **Read/Run/Create**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.ai.operationFindings({
+  "request_id": "a5b134b0-8d75-40ce-87d6-000000000006",
+  "case": {
+    "trigger": "explicit",
+    "user_intent": {
+      "channel": "call",
+      "goal": "Capture the preferred collection date when the customer confirms it."
+    },
+    "interaction_context": {
+      "excluded_findings": [
+        "customer_phone"
+      ]
+    }
+  }
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.FindingsOperationRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `AiClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.ai.<a href="/src/api/resources/ai/client/Client.ts">operationMatch</a>({ ...params }) -> TremiApi.MatchOperationSuccess</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Supply either automation_context.fields for an unsaved form or automation_id, published_version and ordered input_keys together for a published form. Use page evidence, authorized facts or an explicit source_descriptors offer. A descriptor offer excludes supplied facts, can accompany the page that qualifies its references, and limits eligible sources even if other nodes are present. An empty offer permits no sources. Omit hints unless explicitly shared. Submit the case with `trigger` set to `explicit` for a deliberate user action or `automatic` for a background action. Review the result before making any change. No workspace writes, deliveries or page edits occur. Use a new UUID for each operation, including a clarification follow-up. For transport retries reuse the original request ID and body. A duplicate never starts new inference. Results are not stored or replayed. Omit unknown evidence and optional fields. Supply only authorized observations. Send JSON or one gzip member using Content-Encoding: gzip. The effective deployment limit applies independently to the transmitted and decoded body (default 2 MiB, absolute maximum 4 MiB). Include at most 20 pages. Total page evidence defaults to 16,384 nodes and 1 MiB of compact UTF-8 JSON, with absolute maxima of 32,768 nodes and 2 MiB. The configuration response supplies any deployment overrides in page_capture. The server accepts either encoding within the effective limits. Minimum key scope is **Read/Run**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.ai.operationMatch({
+  "request_id": "a5b134b0-8d75-40ce-87d6-000000000003",
+  "case": {
+    "trigger": "explicit",
+    "automation_context": {
+      "fields": [
+        {
+          "key": "approval_status",
+          "label": "Prior authorization",
+          "type": "string"
+        }
+      ]
+    },
+    "page_context": {
+      "active_page_ref": "estimate-17",
+      "pages": [
+        {
+          "ref": "estimate-17",
+          "origin": "https://example.test",
+          "complete": true,
+          "nodes": [
+            {
+              "ref": "approval",
+              "kind": "text",
+              "label": "Prior authorization",
+              "text": "Pending"
+            }
+          ]
+        }
+      ]
+    },
+    "user_intent": {
+      "goal": "Read the prior authorization status on the active estimate."
+    },
+    "interaction_context": {
+      "source_descriptors": [
+        {
+          "source": {
+            "type": "field",
+            "page_ref": "estimate-17",
+            "ref": "approval"
+          },
+          "label": "Prior authorization",
+          "input_keys": [
+            "approval_status"
+          ]
+        }
+      ]
+    }
+  }
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.MatchOperationRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `AiClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.ai.<a href="/src/api/resources/ai/client/Client.ts">operationOutputMappings</a>({ ...params }) -> TremiApi.OutputMappingsOperationSuccess</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Provide approved finding descriptors without result values. Where a finding key repeats, qualify each descriptor with a distinct origin. Include the active page for destination suggestions. Automatic requests reuse only confirmed associations. Submit the case with `trigger` set to `explicit` for a deliberate user action or `automatic` for a background action. Review the result before making any change. No workspace writes, deliveries or page edits occur. Use a new UUID for each operation, including a clarification follow-up. For transport retries reuse the original request ID and body. A duplicate never starts new inference. Results are not stored or replayed. Omit unknown evidence and optional fields. Supply only authorized observations. Send JSON or one gzip member using Content-Encoding: gzip. The effective deployment limit applies independently to the transmitted and decoded body (default 2 MiB, absolute maximum 4 MiB). Include at most 20 pages. Total page evidence defaults to 16,384 nodes and 1 MiB of compact UTF-8 JSON, with absolute maxima of 32,768 nodes and 2 MiB. The configuration response supplies any deployment overrides in page_capture. The server accepts either encoding within the effective limits. Minimum key scope is **Read/Run**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.ai.operationOutputMappings({
+  "request_id": "a5b134b0-8d75-40ce-87d6-000000000010",
+  "case": {
+    "trigger": "explicit",
+    "page_context": {
+      "active_page_ref": "estimate-17",
+      "pages": [
+        {
+          "ref": "estimate-17",
+          "origin": "https://example.test",
+          "complete": true,
+          "nodes": [
+            {
+              "ref": "notes",
+              "kind": "control",
+              "control_type": "textarea",
+              "label": "Internal notes",
+              "editable": true
+            }
+          ]
+        }
+      ]
+    },
+    "interaction_context": {
+      "findings": [
+        {
+          "ref": "approval-status",
+          "key": "approval_status",
+          "label": "Prior authorization",
+          "type": "string"
+        }
+      ]
+    }
+  }
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.OutputMappingsOperationRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `AiClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.ai.<a href="/src/api/resources/ai/client/Client.ts">operationPopulate</a>({ ...params }) -> TremiApi.PopulateOperationSuccess</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Supply a pinned published form or unsaved input definitions, then choose either form rows or a collection scope. Empty sources exclude all sources. Keep captured values local and send descriptors and compatibility only. An explicit user action may request a fill or a suggestion. Submit the case with `trigger` set to `explicit` for a deliberate user action or `automatic` for a background action. Review the result before making any change. No workspace writes, deliveries or page edits occur. Use a new UUID for each operation, including a clarification follow-up. For transport retries reuse the original request ID and body. A duplicate never starts new inference. Results are not stored or replayed. Omit unknown evidence and optional fields. Supply only authorized observations. Send JSON or one gzip member using Content-Encoding: gzip. The effective deployment limit applies independently to the transmitted and decoded body (default 2 MiB, absolute maximum 4 MiB). Include at most 20 pages. Total page evidence defaults to 16,384 nodes and 1 MiB of compact UTF-8 JSON, with absolute maxima of 32,768 nodes and 2 MiB. The configuration response supplies any deployment overrides in page_capture. The server accepts either encoding within the effective limits. Minimum key scope is **Read/Run**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.ai.operationPopulate({
+  "request_id": "a5b134b0-8d75-40ce-87d6-000000000011",
+  "case": {
+    "trigger": "explicit",
+    "automation_context": {
+      "fields": [
+        {
+          "key": "approval_status",
+          "label": "Prior authorization",
+          "type": "string"
+        }
+      ]
+    },
+    "page_context": {
+      "active_page_ref": "estimate-17",
+      "pages": [
+        {
+          "ref": "estimate-17",
+          "origin": "https://example.test",
+          "complete": true,
+          "nodes": [
+            {
+              "ref": "approval",
+              "kind": "text",
+              "label": "Prior authorization"
+            }
+          ]
+        }
+      ]
+    },
+    "user_intent": {
+      "population_action": "suggest"
+    },
+    "interaction_context": {
+      "rows": [
+        {
+          "row_ref": "estimate-form",
+          "record": null,
+          "page_ref": "estimate-17",
+          "input_keys": [
+            "approval_status"
+          ],
+          "states": [
+            {
+              "key": "approval_status",
+              "state": "blank"
+            }
+          ],
+          "sources": [
+            {
+              "type": "field",
+              "page_ref": "estimate-17",
+              "ref": "approval"
+            }
+          ],
+          "compatibility": [
+            {
+              "key": "approval_status",
+              "source": {
+                "type": "field",
+                "page_ref": "estimate-17",
+                "ref": "approval"
+              },
+              "state": "compatible"
+            }
+          ]
+        }
+      ]
+    }
+  }
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.PopulateOperationRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `AiClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.ai.<a href="/src/api/resources/ai/client/Client.ts">operationPrepare</a>({ ...params }) -> TremiApi.PrepareOperationResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Prepare text using the first supplied evidence in this order: output_text, selected_text, run_id. Blank text deliberately withholds evidence and prevents fallback to a run. Omit page_context for manual placement. Submit the case with `trigger` set to `explicit` for a deliberate user action or `automatic` for a background action. Review the result before making any change. No workspace writes, deliveries or page edits occur. Use a new UUID for each operation, including a clarification follow-up. For transport retries reuse the original request ID and body. A duplicate never starts new inference. Results are not stored or replayed. Omit unknown evidence and optional fields. Supply only authorized observations. Send JSON or one gzip member using Content-Encoding: gzip. The effective deployment limit applies independently to the transmitted and decoded body (default 2 MiB, absolute maximum 4 MiB). Include at most 20 pages. Total page evidence defaults to 16,384 nodes and 1 MiB of compact UTF-8 JSON, with absolute maxima of 32,768 nodes and 2 MiB. The configuration response supplies any deployment overrides in page_capture. The server accepts either encoding within the effective limits. Minimum key scope is **Read/Run**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.ai.operationPrepare({
+  "request_id": "a5b134b0-8d75-40ce-87d6-000000000009",
+  "case": {
+    "trigger": "explicit",
+    "user_intent": {
+      "goal": "Draft a concise internal note for the estimate."
+    },
+    "interaction_context": {
+      "selected_text": "Prior authorization is pending."
+    }
+  }
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.PrepareOperationRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `AiClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.ai.<a href="/src/api/resources/ai/client/Client.ts">operationRecommend</a>({ ...params }) -> TremiApi.RecommendOperationSuccess</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Rank authorized published automations. Omit automation_context to use the full workspace catalog. An empty automation_ids list offers none. Page observations and confirmed relationships are optional. Submit the case with `trigger` set to `explicit` for a deliberate user action or `automatic` for a background action. Review the result before making any change. No workspace writes, deliveries or page edits occur. Use a new UUID for each operation, including a clarification follow-up. For transport retries reuse the original request ID and body. A duplicate never starts new inference. Results are not stored or replayed. Omit unknown evidence and optional fields. Supply only authorized observations. Send JSON or one gzip member using Content-Encoding: gzip. The effective deployment limit applies independently to the transmitted and decoded body (default 2 MiB, absolute maximum 4 MiB). Include at most 20 pages. Total page evidence defaults to 16,384 nodes and 1 MiB of compact UTF-8 JSON, with absolute maxima of 32,768 nodes and 2 MiB. The configuration response supplies any deployment overrides in page_capture. The server accepts either encoding within the effective limits. Minimum key scope is **Read/Run**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.ai.operationRecommend({
+  "request_id": "a5b134b0-8d75-40ce-87d6-000000000001",
+  "case": {
+    "trigger": "automatic",
+    "page_context": {
+      "active_page_ref": "estimate-17",
+      "pages": [
+        {
+          "ref": "estimate-17",
+          "origin": "https://example.test",
+          "complete": true,
+          "nodes": [
+            {
+              "ref": "heading",
+              "kind": "heading",
+              "text": "Open estimates"
+            }
+          ]
+        }
+      ]
+    }
+  }
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.RecommendOperationRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `AiClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
 ## Automations
 
 <details><summary><code>client.automations.<a href="/src/api/resources/automations/client/Client.ts">list</a>({ ...params }) -> TremiApi.PaginatedPublicAutomationSummaryList</code></summary>
@@ -345,7 +1569,7 @@ await client.actions.skipCreate({
 <dl>
 <dd>
 
-List automations and their current metadata in the key's organization across all lifecycle statuses. An optional metadata filter narrows the candidates before paging and selecting application history. With valid application context, list currently enabled automations recently run there. When none qualify, list eligible recent drafts and enabled automations created there. Both contextual selections look back 90 days and stay within the key's workspace. Use ordering with created_at or updated_at to sort the selected automations, and prefix either field with a minus sign for descending order. When omitted, ordinary lists sort by name and contextual lists rank by recent use or creation. Minimum key scope is **Read**.
+List automations and their current metadata across all lifecycle statuses in the key's organization. Each summary includes published input declarations. A null `published_version` means no publication. A numbered publication can have an empty `inputs` array. Use `metadata` to filter the results before pagination. Results are sorted by name by default. Set `ordering` to `created_at` or `updated_at` to sort by those timestamps. Prefix either field with `-` for descending order. Minimum key scope is **Read**.
 
 </dd>
 </dl>
@@ -507,7 +1731,7 @@ await client.automations.create({
 <dl>
 <dd>
 
-Read the published version and its input keys, types, required status, and any choices. Use these keys when starting a run or mapping the inputs of a Run Workflow action. An unpublished automation has no published input contract. Metadata reports the current workspace annotations regardless of the publication. Minimum key scope is **Read**.
+Read the published version and its input keys, types, required status, and any choices. Use these keys when starting a run or mapping the inputs of a Run Workflow action. When scheduled_at_input names an input, supply the future first outreach time through that input. Otherwise the run request can carry scheduled_at directly. Use published_steps with Read / Run or higher to identify one communication to test. An unpublished automation has no published input contract. Metadata reports the current workspace annotations regardless of the publication. Minimum key scope is **Read**.
 
 </dd>
 </dl>
@@ -656,7 +1880,7 @@ Inspect the published version for issues that must be resolved before enabling i
 ```typescript
 await client.automations.activationPreflightRetrieve({
   automation_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
-  expected_draft_revision: 1,
+  expected_draft_revision: 2,
 });
 ```
 
@@ -1178,7 +2402,7 @@ Retrieve the exact published configuration of this automation in your organizati
 ```typescript
 await client.automations.configurationVersionsRetrieve({
   automation_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
-  version: 9,
+  version: 3,
 });
 ```
 
@@ -1486,6 +2710,148 @@ await client.automations.runsCreate({
 </dl>
 </details>
 
+<details><summary><code>client.automations.<a href="/src/api/resources/automations/client/Client.ts">testDispatchCreate</a>({ ...params }) -> TremiApi.PublicTestDispatchReceipt</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Use the current published version and a key from published_steps for a published test. A draft requires **Read / Run / Create**, including after an exact promotion. Use the draft revision from Get configuration. For an initial saved workflow without a shared draft or publication, also send the automation version as expected_initial_version. A replaced or discarded draft and a superseded publication return HTTP 409. Send the exact reviewed source, inputs and digest. This creates a real, immediately due provider dispatch and may incur costs. Acceptance confirms work was created. Check the run and its attempts for delivery. For an uncertain outcome, retry the identical request with the same Idempotency-Key. HTTP 201 accepts new work and HTTP 200 replays an accepted request even after an edit. Reusing the same key for a different request returns HTTP 409. Minimum key scope is **Read/Run**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.automations.testDispatchCreate({
+  "automation_id": "9e87fed6-5634-4f62-b06c-f71f2c14463f",
+  "pursuit_step_key": "follow_up",
+  "expected_published_version": 1,
+  "expected_preview_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+  "Idempotency-Key": "96cc9dfc-e428-4b15-bb5f-cf552f50524f",
+  "inputs": {
+    "email": "contact@example.test"
+  }
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.StrategyTestDispatch`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `AutomationsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.automations.<a href="/src/api/resources/automations/client/Client.ts">testPreviewCreate</a>({ ...params }) -> TremiApi.PublicTestPreviewResult</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Use the current published version and a key from published_steps for a published test. A draft requires **Read / Run / Create**, including after an exact promotion. Use the draft revision from Get configuration. For an initial saved workflow without a shared draft or publication, also send the automation version as expected_initial_version. A replaced or discarded draft and a superseded publication return HTTP 409. Omit inputs to discover the selected fields. Supply inputs to resolve sender, recipient, email copies and content using delivery rules. A preview creates no work and contacts no provider. Review the result before submitting its digest to the test dispatch operation. Minimum key scope is **Read/Run**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.automations.testPreviewCreate({
+  "automation_id": "9e87fed6-5634-4f62-b06c-f71f2c14463f",
+  "pursuit_step_key": "follow_up",
+  "expected_published_version": 1,
+  "inputs": {
+    "email": "contact@example.test"
+  }
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.StrategyTestPreview`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `AutomationsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.automations.<a href="/src/api/resources/automations/client/Client.ts">setupOptionsCreate</a>({ ...params }) -> TremiApi.PublicDraftSetupOption[]</code></summary>
 <dl>
 <dd>
@@ -1680,7 +3046,7 @@ await client.capabilities.appsRetrieve({
   provider: 'provider',
   connection: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
   cursor: 'cursor',
-  limit: 7,
+  limit: 3,
   search: 'search',
 });
 ```
@@ -2065,7 +3431,7 @@ await client.capabilities.providersRetrieve();
 <dl>
 <dd>
 
-Read one exact attempt, including an earlier retry or standalone inbound communication. Review provider observations and Tremi outcomes alongside captured dialogue, SMS text or email content. Set include_recording=true on this detail read to request the stored call recording. A link may expire or point to media removed by retention settings. Repeating this read does not refresh it. Keep the link private and send no Tremi credential to its host. A disclosed link can remain usable after key revocation. Evidence availability depends on what was captured and what provider storage permits. These reads do not follow hosted display preferences. Run analysis applies its own field masking and can reflect corrections made after rules ran. Minimum key scope is **Read**.
+Read one exact attempt, including an earlier retry or standalone inbound communication. Review provider observations and Tremi outcomes alongside captured dialogue, SMS text or email content. Set include_recording=true on this detail read to request the stored call recording. A link may expire or point to media removed by retention settings. Repeating this read does not refresh it. Keep the link private and send no Tremi credential to its host. A disclosed link can remain usable after key revocation. Evidence availability depends on what was captured and what provider storage permits. Run analysis withholds credentials and can reflect corrections made after rules ran. Minimum key scope is **Read**.
 
 </dd>
 </dl>
@@ -2156,8 +3522,8 @@ await client.configuredCapabilities.list({
   id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
   include_archived: true,
   kind: ['action'],
-  limit: 9,
-  offset: 6,
+  limit: 1,
+  offset: 5,
   ordering: ['-created_at'],
   provider: 'provider',
   search: 'search',
@@ -2502,8 +3868,8 @@ await client.connections.list({
   environment: ['production'],
   id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
   include_archived: true,
-  limit: 1,
-  offset: 6,
+  limit: 10,
+  offset: 2,
   ordering: ['-created_at'],
   provider: ['autotask'],
   search: 'search',
@@ -3272,7 +4638,7 @@ Create an independent organization draft after binding validation. Minimum key s
 ```typescript
 await client.recipes.create({
   recipe_key: 'recipe_key',
-  version: 2,
+  version: 8,
 });
 ```
 
@@ -3338,7 +4704,7 @@ Validate the selected version and every organization-owned binding. Minimum key 
 ```typescript
 await client.recipes.prepareCreate({
   recipe_key: 'recipe_key',
-  version: 3,
+  version: 8,
 });
 ```
 
@@ -3404,7 +4770,7 @@ Resolve dependencies using the same scoped choices as preparation. Minimum key s
 ```typescript
 await client.recipes.slotOptionsCreate({
   recipe_key: 'recipe_key',
-  version: 6,
+  version: 9,
   slot: 'slot',
 });
 ```
@@ -3873,8 +5239,8 @@ List accepted rows in batch order. Each entry maps the caller's row_id to a run_
 ```typescript
 await client.runGroups.rowsList({
   group_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
-  limit: 8,
-  offset: 9,
+  limit: 9,
+  offset: 4,
 });
 ```
 
@@ -3924,7 +5290,7 @@ await client.runGroups.rowsList({
 <dl>
 <dd>
 
-Return the organization's automation runs, newest first by default. Search by an exact run UUID, the current automation name or description, or a communication recipient. Matching applies before paging, including to runs in batches. Other filters further narrow the results. The communication_run field identifies the linked run in Tremi when available. Minimum key scope is **Read**.
+Return the organization's automation runs, newest first by default. Search by an exact run UUID, the current automation name or description, or a communication recipient. Matching applies before paging, including to runs in batches. Other filters further narrow the results. The communication_run field identifies the linked run in Tremi when available. The recipient projection provides visible destinations, saved contact names, and an eligible configured fallback. Minimum key scope is **Read**.
 
 </dd>
 </dl>
@@ -3994,7 +5360,7 @@ await client.runs.list({
 <dl>
 <dd>
 
-Check the run's progress and outcome. Use its id for Automation API requests and its communication_run identifier to open the linked run in Tremi when available. Minimum key scope is **Read**.
+Check the run's progress and outcome. Use its id for Automation API requests and its communication_run identifier to open the linked run in Tremi when available. The same recipient projection as the run list identifies eligible contacts and destinations. Minimum key scope is **Read**.
 
 </dd>
 </dl>
@@ -4077,7 +5443,7 @@ Release the displayed follow-up actions. If a previously acknowledged stage was 
 ```typescript
 await client.runs.acknowledgeCreate({
   run_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
-  acknowledgment_revision: 6,
+  acknowledgment_revision: 3,
 });
 ```
 
@@ -4143,8 +5509,8 @@ View the status and available controls for manual and completion actions in a ru
 ```typescript
 await client.runs.actionsList({
   run_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
-  limit: 8,
-  offset: 6,
+  limit: 123,
+  offset: 8,
 });
 ```
 
@@ -4405,8 +5771,8 @@ Return outreach steps in execution order. Scheduled and paused steps appear befo
 ```typescript
 await client.runs.dispatchesList({
   run_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
-  limit: 9,
-  offset: 8,
+  limit: 3,
+  offset: 1,
 });
 ```
 
@@ -4424,6 +5790,72 @@ await client.runs.dispatchesList({
 <dd>
 
 **request:** `TremiApi.RunsDispatchesListRequest`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `RunsClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.runs.<a href="/src/api/resources/runs/client/Client.ts">dispatchesCancelCreate</a>({ ...params }) -> TremiApi.PublicDispatchCancellation</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Use a persisted dispatch_id from the run's dispatch list. Null IDs represent planned work and cannot be cancelled individually. Scheduled, queued and paused dispatches can be cancelled. Repeating cancellation returns the cancelled status. Work that has started or reached another terminal state returns HTTP 409. Refresh the dispatch list to see the actual outcome. This targets only the selected communication. Minimum key scope is **Read/Run**.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.runs.dispatchesCancelCreate({
+  "run_id": "9e87fed6-5634-4f62-b06c-f71f2c14463f",
+  "dispatch_id": "d90b909c-3c08-4c61-ad30-980f30ef7f4d"
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `TremiApi.RunsDispatchesCancelCreateRequest`
 
 </dd>
 </dl>
@@ -4545,7 +5977,7 @@ Resume the displayed gate without retrying earlier actions. Minimum key scope is
 ```typescript
 await client.runs.resumeReviewCreate({
   run_id: '9e87fed6-5634-4f62-b06c-f71f2c14463f',
-  acknowledgment_revision: 7,
+  acknowledgment_revision: 2,
   analysis_revision: 7,
   review_action_id: 'e05bf396-c1fa-4c58-a867-bf9857f16171',
 });

@@ -302,6 +302,7 @@ Minimum key scope is **Read/Run/Create**.
         contentType: ContentType.Json,
         status: 201,
       })
+      .setDeclaredErrorStatuses([400, 401, 403, 404, 406, 409, 415, 429, 503])
       .addPathParam({
         key: 'recipe_key',
         value: request.recipe_key,
@@ -382,6 +383,7 @@ Minimum key scope is **Read/Run/Create**.
         contentType: ContentType.Json,
         status: 200,
       })
+      .setDeclaredErrorStatuses([400, 401, 403, 404, 406, 409, 415, 429, 503])
       .addPathParam({
         key: 'recipe_key',
         value: request.recipe_key,
@@ -456,6 +458,7 @@ Minimum key scope is **Read/Run/Create**.
         contentType: ContentType.Json,
         status: 200,
       })
+      .setDeclaredErrorStatuses([400, 401, 403, 404, 406, 409, 415, 429, 503])
       .addPathParam({
         key: 'recipe_key',
         value: request.recipe_key,

@@ -42,8 +42,6 @@ export interface StrategyMergedAnalysisParameter {
   effective_value?: unknown | null;
   /** Ordered corrections and audit evidence retained for this captured value. */
   history?: AnalysisCorrectionHistory[];
-  /** Whether the current view hides a sensitive value. */
-  redacted?: boolean;
   /** Whether the value was explicitly entered by a reviewer. */
   manual: boolean;
   /** Where the configured or captured value comes from. */
@@ -77,7 +75,6 @@ export const strategyMergedAnalysisParameterResponse = core.cast.object(
       'effective_present',
       'effective_value',
       'history',
-      'redacted',
       'manual',
       'source',
     ]);
@@ -106,7 +103,6 @@ export const strategyMergedAnalysisParameterResponse = core.cast.object(
             v == null ? v : analysisCorrectionHistoryResponse.parse(v),
           )
         : (raw['history'] as any),
-      redacted: raw['redacted'],
       manual: raw['manual'],
       source:
         raw['source'] == null ? raw['source'] : mergedAnalysisSourceResponse.parse(raw['source']),
@@ -151,7 +147,6 @@ export const strategyMergedAnalysisParameterRequest = core.cast.object(
             v == null ? v : analysisCorrectionHistoryRequest.parse(v),
           )
         : (raw['history'] as any),
-      redacted: raw['redacted'],
       manual: raw['manual'],
       source:
         raw['source'] == null ? raw['source'] : mergedAnalysisSourceRequest.parse(raw['source']),

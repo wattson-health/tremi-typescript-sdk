@@ -1,5 +1,5 @@
 import * as core from '../../core';
-import { Type3F9Enum, type3F9Enum } from './Type3F9Enum';
+import { Kind3F9Enum, kind3F9Enum } from './Kind3F9Enum';
 import {
   DraftHttpOptions,
   draftHttpOptions,
@@ -65,7 +65,7 @@ import {
  * Retain stable action step keys and inherited backward-reference checks.
  */
 export interface DraftCompletionActionStep {
-  type?: Type3F9Enum;
+  type?: Kind3F9Enum;
   /** Connection and request settings for an HTTP action. */
   http_request?: DraftHttpOptions | null;
   /** UUID of the saved configured capability to use. Required when type is capability. */

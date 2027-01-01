@@ -11,7 +11,7 @@ import {
 } from './PublicActionSkipControls';
 
 /**
- * Expose the canonical masked result and controls for an action execution.
+ * Expose the canonical result and controls for an action execution.
  */
 export interface PublicActionExecution {
   /** Stable UUID for this Strategy resource. */

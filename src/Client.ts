@@ -11,6 +11,7 @@ import { makePassthroughRequest } from './http/utils/passthrough-request';
 import { resolveAuthHeaders } from './http/auth';
 import { RUNTIME } from './http/utils/runtime';
 import { ActionsClient } from './api/resources/actions';
+import { AiClient } from './api/resources/ai';
 import { AutomationsClient } from './api/resources/automations';
 import { CapabilitiesClient } from './api/resources/capabilities';
 import { CommunicationRecordsClient } from './api/resources/communicationRecords';
@@ -50,6 +51,8 @@ export class TremiApiClient {
 
   protected _actions: ActionsClient | undefined;
 
+  protected _ai: AiClient | undefined;
+
   protected _automations: AutomationsClient | undefined;
 
   protected _capabilities: CapabilitiesClient | undefined;
@@ -76,6 +79,10 @@ export class TremiApiClient {
 
   public get actions(): ActionsClient {
     return (this._actions ??= new ActionsClient(this._options));
+  }
+
+  public get ai(): AiClient {
+    return (this._ai ??= new AiClient(this._options));
   }
 
   public get automations(): AutomationsClient {

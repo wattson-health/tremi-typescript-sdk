@@ -26,6 +26,7 @@ import {
   RunsActionsListRequest,
   RunsAnalysisRetrieveRequest,
   RunsCancelCreateRequest,
+  RunsDispatchesCancelCreateRequest,
   RunsDispatchesListRequest,
   RunsListRequest,
   RunsMetadataPartialUpdateRequest,
@@ -56,6 +57,11 @@ import {
   PaginatedPublicRunDispatchList,
   paginatedPublicRunDispatchListResponse,
 } from '../../../types/PaginatedPublicRunDispatchList';
+import {
+  PublicDispatchCancellation,
+  publicDispatchCancellationResponse,
+} from '../../../types/PublicDispatchCancellation';
+import { RunsDispatchesCancelCreateForbiddenResponse } from '../types/RunsDispatchesCancelCreateForbiddenResponse';
 import {
   PatchedRunMetadataPatch,
   patchedRunMetadataPatchRequest,
@@ -93,6 +99,8 @@ export class RunsClient extends BaseService {
   protected cancelCreateConfig?: Partial<BaseClientOptions>;
 
   protected dispatchesListConfig?: Partial<BaseClientOptions>;
+
+  protected dispatchesCancelCreateConfig?: Partial<BaseClientOptions>;
 
   protected metadataPartialUpdateConfig?: Partial<BaseClientOptions>;
 
@@ -179,6 +187,16 @@ export class RunsClient extends BaseService {
   }
 
   /**
+   * Sets method-level configuration for dispatchesCancelCreate.
+   * @param config - Partial configuration to override service-level defaults
+   * @returns This service instance for method chaining
+   */
+  protected setDispatchesCancelCreateConfig(config: Partial<BaseClientOptions>): this {
+    this.dispatchesCancelCreateConfig = config;
+    return this;
+  }
+
+  /**
    * Sets method-level configuration for metadataPartialUpdate.
    * @param config - Partial configuration to override service-level defaults
    * @returns This service instance for method chaining
@@ -199,7 +217,7 @@ export class RunsClient extends BaseService {
   }
 
   /**
- * Return the organization's automation runs, newest first by default. Search by an exact run UUID, the current automation name or description, or a communication recipient. Matching applies before paging, including to runs in batches. Other filters further narrow the results. The communication_run field identifies the linked run in Tremi when available.
+ * Return the organization's automation runs, newest first by default. Search by an exact run UUID, the current automation name or description, or a communication recipient. Matching applies before paging, including to runs in batches. Other filters further narrow the results. The communication_run field identifies the linked run in Tremi when available. The recipient projection provides visible destinations, saved contact names, and an eligible configured fallback.
 Minimum key scope is **Read**.
  * @param {TremiApi.RunsListRequest} request
  * @param {RunsClient.RequestOptions} [requestOptions] - Request-specific configuration.
@@ -294,7 +312,7 @@ Minimum key scope is **Read**.
   }
 
   /**
- * Check the run's progress and outcome. Use its id for Automation API requests and its communication_run identifier to open the linked run in Tremi when available.
+ * Check the run's progress and outcome. Use its id for Automation API requests and its communication_run identifier to open the linked run in Tremi when available. The same recipient projection as the run list identifies eligible contacts and destinations.
 Minimum key scope is **Read**.
  * @param {TremiApi.RunsRetrieveRequest} request
  * @param {RunsClient.RequestOptions} [requestOptions] - Request-specific configuration.
@@ -799,6 +817,82 @@ Minimum key scope is **Read**.
       })
       .build();
     return this.client.callWithRawResponse<TremiApi.PaginatedPublicRunDispatchList>(_request);
+  }
+
+  /**
+ * Use a persisted dispatch_id from the run's dispatch list. Null IDs represent planned work and cannot be cancelled individually. Scheduled, queued and paused dispatches can be cancelled. Repeating cancellation returns the cancelled status. Work that has started or reached another terminal state returns HTTP 409. Refresh the dispatch list to see the actual outcome. This targets only the selected communication.
+Minimum key scope is **Read/Run**.
+ * @param {TremiApi.RunsDispatchesCancelCreateRequest} request
+ * @param {RunsClient.RequestOptions} [requestOptions] - Request-specific configuration.
+ * @returns {HttpResponsePromise<TremiApi.PublicDispatchCancellation>} - 
+ *
+ * @throws {@link TremiApi.UnauthorizedError}
+ * @throws {@link TremiApi.ForbiddenError}
+ * @throws {@link TremiApi.NotFoundError}
+ * @throws {@link TremiApi.NotAcceptableError}
+ * @throws {@link TremiApi.ConflictError}
+ * @throws {@link TremiApi.TooManyRequestsError}
+ * @throws {@link errors.TremiApiError}
+ * @throws {@link errors.TremiApiTimeoutError}
+ *
+ * @example
+ *     await client.runs.dispatchesCancelCreate({
+ *         run_id: "run_id",
+ *         dispatch_id: "dispatch_id"
+ *     })
+ */
+  dispatchesCancelCreate(
+    request: TremiApi.RunsDispatchesCancelCreateRequest,
+    requestOptions?: RunsClient.RequestOptions,
+  ): HttpResponsePromise<TremiApi.PublicDispatchCancellation> {
+    return HttpResponsePromise.fromPromise(this.__dispatchesCancelCreate(request, requestOptions));
+  }
+  private async __dispatchesCancelCreate(
+    request: TremiApi.RunsDispatchesCancelCreateRequest,
+    requestOptions?: RunsClient.RequestOptions,
+  ): Promise<WithRawResponse<TremiApi.PublicDispatchCancellation>> {
+    const resolvedConfig = this.getResolvedConfig(
+      this.dispatchesCancelCreateConfig,
+      requestOptions,
+    );
+    const resolvedBaseUrl = await Supplier.get(
+      resolvedConfig.baseUrl ?? resolvedConfig.environment,
+    );
+    const resolvedHeaders = await resolveHeaders(resolvedConfig.headers);
+    const _request = new RequestBuilder()
+      .setConfig({ ...resolvedConfig, headers: resolvedHeaders })
+      .setBaseUrl(resolvedBaseUrl)
+      .setMethod('POST')
+      .setPath('/api/public/v1/runs/{run_id}/dispatches/{dispatch_id}/cancel/')
+      .setRequestSchema(core.cast.identity<unknown>())
+      .addAuthHeaders(
+        await resolveAuthHeaders(
+          resolvedConfig,
+          async () =>
+            requireCredential(
+              await Supplier.get(resolvedConfig?.token),
+              "Please provide 'token' when initializing the client",
+            ),
+          'Bearer',
+        ),
+      )
+      .setRequestContentType(ContentType.Json)
+      .addResponse({
+        schema: publicDispatchCancellationResponse,
+        contentType: ContentType.Json,
+        status: 200,
+      })
+      .setDeclaredErrorStatuses([401, 403, 404, 406, 409, 429])
+      .addPathParam({
+        key: 'run_id',
+        value: request.run_id,
+      })
+      .addPathParam({
+        key: 'dispatch_id',
+        value: request.dispatch_id,
+      })
+      .build();
+    return this.client.callWithRawResponse<TremiApi.PublicDispatchCancellation>(_request);
   }
 
   /**

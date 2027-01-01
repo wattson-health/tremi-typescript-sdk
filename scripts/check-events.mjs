@@ -91,6 +91,12 @@ function result(marker) {
     id,
     status: "pending",
     pursuit_status: "pending",
+    recipient: {
+      contact_names: [],
+      contact_name_fallback: null,
+      phone_number: null,
+      email: null,
+    },
     metadata: { marker },
     acknowledgment: {
       can_acknowledge: false,
