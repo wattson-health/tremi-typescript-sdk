@@ -1,4 +1,10 @@
 import * as core from '../../core';
+import {
+  PublicRunRecipient,
+  publicRunRecipient,
+  publicRunRecipientRequest,
+  publicRunRecipientResponse,
+} from './PublicRunRecipient';
 import { Status572Enum, status572Enum } from './Status572Enum';
 import { PursuitStatusEnum, pursuitStatusEnum } from './PursuitStatusEnum';
 import {
@@ -15,17 +21,21 @@ import {
 } from './PublicRunReviewControls';
 
 /**
- * Expose a stable run outcome and review controls with masked values.
+ * Expose a stable run outcome and review controls.
  */
 export interface PublicAutomationRun {
   /** Stable UUID for this Strategy resource. */
   id?: string;
+  /** Bounded run identification from permitted communication destinations and selected values. */
+  recipient: PublicRunRecipient;
   /** UUID of the automation that owns this resource or configuration. */
   automation_id?: string;
   /** Current name of the automation in the run's organization. Null if the automation is unavailable. */
   automation_name?: string | null;
   /** Numbered, published automation configuration to execute or inspect. */
   automation_version?: number;
+  /** True for a real delivery test of a single saved communication. */
+  is_test?: boolean;
   /** Identifier of the linked run in hosted Tremi. Null when no communication run is linked. */
   communication_run?: string | null;
   /** UUID of the containing batch, or null for a run outside a batch. */
@@ -53,7 +63,7 @@ export interface PublicAutomationRun {
   scheduled_at?: string | null;
   /** First-outreach time after applying the frozen hours policy. */
   effective_scheduled_at?: string | null;
-  /** Recorded conclusion of the run, including the reason it stopped. */
+  /** Safe final run outcome available to APIs and downstream actions. */
   outcome?: unknown;
   /** Stable non-secret code for an unrecoverable run failure. */
   failure_code?: string;
@@ -96,9 +106,11 @@ export const publicAutomationRunResponse = core.cast.object(
     }
     const __declaredKeys = new Set<string>([
       'id',
+      'recipient',
       'automation_id',
       'automation_name',
       'automation_version',
+      'is_test',
       'communication_run',
       'group_id',
       'metadata',
@@ -128,9 +140,14 @@ export const publicAutomationRunResponse = core.cast.object(
     return {
       ...__extras,
       id: raw['id'],
+      recipient:
+        raw['recipient'] == null
+          ? raw['recipient']
+          : publicRunRecipientResponse.parse(raw['recipient']),
       automation_id: raw['automation_id'],
       automation_name: raw['automation_name'],
       automation_version: raw['automation_version'],
+      is_test: raw['is_test'],
       communication_run: raw['communication_run'],
       group_id: raw['group_id'],
       metadata: raw['metadata'],
@@ -158,7 +175,7 @@ export const publicAutomationRunResponse = core.cast.object(
           : publicRunReviewControlsResponse.parse(raw['action_controls']),
     };
   },
-  ['status', 'pursuit_status', 'acknowledgment', 'action_controls'],
+  ['recipient', 'status', 'pursuit_status', 'acknowledgment', 'action_controls'],
 );
 
 /**
@@ -172,9 +189,14 @@ export const publicAutomationRunRequest1 = core.cast.object(
     }
     return {
       id: raw['id'],
+      recipient:
+        raw['recipient'] == null
+          ? raw['recipient']
+          : publicRunRecipientRequest.parse(raw['recipient']),
       automation_id: raw['automation_id'],
       automation_name: raw['automation_name'],
       automation_version: raw['automation_version'],
+      is_test: raw['is_test'],
       communication_run: raw['communication_run'],
       group_id: raw['group_id'],
       metadata: raw['metadata'],
@@ -202,5 +224,5 @@ export const publicAutomationRunRequest1 = core.cast.object(
           : publicRunReviewControlsRequest.parse(raw['action_controls']),
     };
   },
-  ['status', 'pursuit_status', 'acknowledgment', 'action_controls'],
+  ['recipient', 'status', 'pursuit_status', 'acknowledgment', 'action_controls'],
 );

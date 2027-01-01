@@ -13,7 +13,7 @@ import {
 } from './AnalysisCorrectionHistory';
 
 /**
- * Built values with dependency-aware masking, failures and refresh provenance.
+ * Built values with failures and refresh provenance.
  */
 export interface StrategyComputedParameter {
   /** UUID of the computed field to use if submitting a correction. */
@@ -40,8 +40,6 @@ the optional JSON Schema excludes it. */
   effective_value?: unknown | null;
   /** Ordered corrections and audit evidence retained for this captured value. */
   history?: AnalysisCorrectionHistory[];
-  /** Whether the current view hides a sensitive value. */
-  redacted?: boolean;
   /** Machine-readable classification of the operation's latest error, when available. */
   error_code: string;
   /** Location of the failing token or expression in the submitted calculation. */
@@ -78,7 +76,6 @@ export const strategyComputedParameterResponse = core.cast.object(
       'effective_present',
       'effective_value',
       'history',
-      'redacted',
       'error_code',
       'error_position',
       'error_message',
@@ -109,7 +106,6 @@ export const strategyComputedParameterResponse = core.cast.object(
             v == null ? v : analysisCorrectionHistoryResponse.parse(v),
           )
         : (raw['history'] as any),
-      redacted: raw['redacted'],
       error_code: raw['error_code'],
       error_position: raw['error_position'],
       error_message: raw['error_message'],
@@ -157,7 +153,6 @@ export const strategyComputedParameterRequest = core.cast.object(
             v == null ? v : analysisCorrectionHistoryRequest.parse(v),
           )
         : (raw['history'] as any),
-      redacted: raw['redacted'],
       error_code: raw['error_code'],
       error_position: raw['error_position'],
       error_message: raw['error_message'],

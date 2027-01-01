@@ -1,8 +1,14 @@
 import * as core from '../../core';
 import { Status082Enum, status082Enum } from './Status082Enum';
+import {
+  PublicAutomationInput,
+  publicAutomationInput,
+  publicAutomationInputRequest,
+  publicAutomationInputResponse,
+} from './PublicAutomationInput';
 
 /**
- * Expose a compact automation summary across all lifecycle statuses.
+ * Expose current metadata and published inputs across all lifecycle statuses.
  */
 export interface PublicAutomationSummary {
   /** Stable UUID for this Strategy resource. */
@@ -21,6 +27,10 @@ export interface PublicAutomationSummary {
    * `activation_failed` - Activation failed
    * `archived` - Archived */
   status: Status082Enum;
+  /** Selected publication number, including when disabled. Null means no publication. */
+  published_version?: number | null;
+  /** Published run inputs in declaration order. Empty for zero inputs or no publication. */
+  inputs?: PublicAutomationInput[];
 }
 
 /**
@@ -45,6 +55,8 @@ export const publicAutomationSummaryResponse = core.cast.object(
       'metadata',
       'version',
       'status',
+      'published_version',
+      'inputs',
     ]);
     const __extras: { [key: string]: unknown } = {};
     for (const __key of globalThis.Object.keys(raw as object)) {
@@ -60,6 +72,12 @@ export const publicAutomationSummaryResponse = core.cast.object(
       metadata: raw['metadata'],
       version: raw['version'],
       status: raw['status'],
+      published_version: raw['published_version'],
+      inputs: Array.isArray(raw['inputs'])
+        ? (raw['inputs'] as any[]).map((v: any) =>
+            v == null ? v : publicAutomationInputResponse.parse(v),
+          )
+        : (raw['inputs'] as any),
     };
   },
   ['status'],
@@ -81,6 +99,12 @@ export const publicAutomationSummaryRequest = core.cast.object(
       metadata: raw['metadata'],
       version: raw['version'],
       status: raw['status'],
+      published_version: raw['published_version'],
+      inputs: Array.isArray(raw['inputs'])
+        ? (raw['inputs'] as any[]).map((v: any) =>
+            v == null ? v : publicAutomationInputRequest.parse(v),
+          )
+        : (raw['inputs'] as any),
     };
   },
   ['status'],

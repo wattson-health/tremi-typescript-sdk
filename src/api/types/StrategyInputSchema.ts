@@ -16,7 +16,6 @@ Fields:
   required: Whether every run must provide this input.
   default: Canonical fallback used only for an optional input.
   choices: Allowed values for an ``enum`` input; empty for all other types.
-  sensitive: Whether presentation and logging layers should redact the value.
   contact_field: Optional contact attribute used to prefill interactive run
     forms. This is a UI hint; execution still receives explicit typed inputs.
  */
@@ -38,8 +37,6 @@ input is exposed to prompts, outbound content, and Retell dynamic variables. */
   default?: unknown | null;
   /** Allowed values when the field or input uses a fixed set of options. */
   choices?: string[];
-  /** Whether the value is marked for masking in applicable views. */
-  sensitive?: boolean;
   /** Contact attribute used when matching or displaying the recipient. */
   contact_field?: StrategyInputSchemaContactField | null;
 }
@@ -72,7 +69,6 @@ export const strategyInputSchemaResponse = core.cast.object(
       'required',
       'default',
       'choices',
-      'sensitive',
       'contact_field',
     ]);
     const __extras: { [key: string]: unknown } = {};
@@ -90,7 +86,6 @@ export const strategyInputSchemaResponse = core.cast.object(
       required: raw['required'],
       default: raw['default'],
       choices: raw['choices'],
-      sensitive: raw['sensitive'],
       contact_field: raw['contact_field'],
     };
   },
@@ -114,7 +109,6 @@ export const strategyInputSchemaRequest = core.cast.object(
       required: raw['required'],
       default: raw['default'],
       choices: raw['choices'],
-      sensitive: raw['sensitive'],
       contact_field: raw['contact_field'],
     };
   },

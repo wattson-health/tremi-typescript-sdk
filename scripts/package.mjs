@@ -51,6 +51,65 @@ async function setSdkHeaderVersion(packageDir, version) {
   }
 }
 
+// Fern's TypeScript JSDoc uses required fields in isolation and can emit
+// cases with no valid field combination. Replace only usage blocks on the
+// package copy using the same verified samples as the reference.
+async function checkManagedExamples(packageDir, { replace = false } = {}) {
+  const reference = await readFile(resolve(packageDir, "reference.md"), "utf8");
+  const samples = new Map();
+  const references =
+    /^```typescript\n(await client\.ai\.(\w+)\([\s\S]*?)\n```$/gm;
+  for (const [, sample, method] of reference.matchAll(references)) {
+    if (samples.has(method) || sample.includes("*/"))
+      throw new Error(`Ambiguous or unsafe SDK example for ai.${method}.`);
+    samples.set(method, sample);
+  }
+  // The template also packages bootstrap and older previews.
+  if (!samples.has("operationMatch") || samples.has("match")) return;
+
+  const examples =
+    /^( *\* @example\n)( *\* {5})await client\.ai\.(\w+)\([^\n]*\n(?: *\* [^\n]*\n)*(?= *\*\/\n *(?:async )?\3\()/gm;
+  for (const file of [
+    "cjs/Client.js",
+    "cjs/Client.d.ts",
+    "esm/Client.mjs",
+    "esm/Client.d.mts",
+  ]) {
+    const [format, name] = file.split("/");
+    const path = resolve(
+      packageDir,
+      "build",
+      format,
+      "api/resources/ai/client",
+      name,
+    );
+    const text = await readFile(path, "utf8");
+    const seen = new Set();
+    const checked = text.replace(examples, (_, tag, prefix, method) => {
+      const sample = samples.get(method);
+      if (!sample || seen.has(method))
+        throw new Error(`Unexpected SDK example for ai.${method} in ${file}.`);
+      seen.add(method);
+      return (
+        tag +
+        sample
+          .split("\n")
+          .map((line) => prefix + line + "\n")
+          .join("")
+      );
+    });
+    if (seen.size !== samples.size)
+      throw new Error(
+        `Some verified managed examples were missing from ${file}.`,
+      );
+    if (replace) await writeFile(path, checked);
+    else if (checked !== text)
+      throw new Error(
+        `The installed managed examples differ from the reference in ${file}.`,
+      );
+  }
+}
+
 const [, , releaseVersion] = process.argv;
 if (
   releaseVersion !== undefined &&
@@ -117,6 +176,7 @@ try {
       eventsSchema,
     );
   await setSdkHeaderVersion(packageDir, version);
+  await checkManagedExamples(packageDir, { replace: true });
   const manifest = JSON.parse(
     await readFile(resolve(root, "package.json"), "utf8"),
   );
@@ -159,6 +219,9 @@ try {
       resolve(artifacts, tarball),
     ],
     { cwd: consumer, stdio: "inherit" },
+  );
+  await checkManagedExamples(
+    resolve(consumer, "node_modules/@wattson-health/tremi-sdk"),
   );
   execFileSync(process.execPath, [resolve(consumer, "check-installed.mjs")], {
     cwd: consumer,

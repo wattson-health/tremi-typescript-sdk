@@ -22,9 +22,12 @@ export {
   NotFoundError,
   NotAcceptableError,
   ConflictError,
+  ContentTooLargeError,
   UnsupportedMediaTypeError,
+  UnprocessableEntityError,
   TooManyRequestsError,
   ServiceUnavailableError,
+  GatewayTimeoutError,
 } from '../api/errors';
 export type { LogConfig, ILogger } from './utils/logger';
 export { LogLevel, ConsoleLogger, createLogger } from './utils/logger';

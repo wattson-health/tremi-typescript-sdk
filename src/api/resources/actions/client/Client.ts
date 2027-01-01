@@ -114,7 +114,7 @@ export class ActionsClient extends BaseService {
   }
 
   /**
- * Retrieve one redacted manual or completion-action execution.
+ * Retrieve one manual or completion-action execution.
 Minimum key scope is **Read**.
  * @param {TremiApi.ActionsRetrieveRequest} request
  * @param {ActionsClient.RequestOptions} [requestOptions] - Request-specific configuration.

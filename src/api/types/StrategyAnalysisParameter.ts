@@ -13,7 +13,7 @@ import {
 } from './AnalysisCorrectionHistory';
 
 /**
- * Typed values and history, masked using the owning workflow's input policy.
+ * Typed values and correction history.
  */
 export interface StrategyAnalysisParameter {
   /** UUID of the field observation that can be corrected using the analysis endpoint. */
@@ -36,8 +36,6 @@ export interface StrategyAnalysisParameter {
   effective_value?: unknown | null;
   /** Ordered corrections and audit evidence retained for this captured value. */
   history?: AnalysisCorrectionHistory[];
-  /** Whether the current view hides a sensitive value. */
-  redacted?: boolean;
 }
 
 /**
@@ -66,7 +64,6 @@ export const strategyAnalysisParameterResponse = core.cast.object(
       'effective_present',
       'effective_value',
       'history',
-      'redacted',
     ]);
     const __extras: { [key: string]: unknown } = {};
     for (const __key of globalThis.Object.keys(raw as object)) {
@@ -93,7 +90,6 @@ export const strategyAnalysisParameterResponse = core.cast.object(
             v == null ? v : analysisCorrectionHistoryResponse.parse(v),
           )
         : (raw['history'] as any),
-      redacted: raw['redacted'],
     };
   },
   [
@@ -134,7 +130,6 @@ export const strategyAnalysisParameterRequest = core.cast.object(
             v == null ? v : analysisCorrectionHistoryRequest.parse(v),
           )
         : (raw['history'] as any),
-      redacted: raw['redacted'],
     };
   },
   [

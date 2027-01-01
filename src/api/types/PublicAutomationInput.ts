@@ -31,8 +31,6 @@ export interface PublicAutomationInput {
   required?: boolean;
   /** Allowed values when the field or input uses a fixed set of options. */
   choices?: string[];
-  /** Whether the value is marked for masking in applicable views. */
-  sensitive?: boolean;
 }
 
 /**
@@ -57,7 +55,6 @@ export const publicAutomationInputResponse = core.cast.object(
       'type',
       'required',
       'choices',
-      'sensitive',
     ]);
     const __extras: { [key: string]: unknown } = {};
     for (const __key of globalThis.Object.keys(raw as object)) {
@@ -73,7 +70,6 @@ export const publicAutomationInputResponse = core.cast.object(
       type: raw['type'],
       required: raw['required'],
       choices: raw['choices'],
-      sensitive: raw['sensitive'],
     };
   },
   ['key', 'label', 'type'],
@@ -95,7 +91,6 @@ export const publicAutomationInputRequest = core.cast.object(
       type: raw['type'],
       required: raw['required'],
       choices: raw['choices'],
-      sensitive: raw['sensitive'],
     };
   },
   ['key', 'label', 'type'],

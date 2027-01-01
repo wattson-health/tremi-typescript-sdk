@@ -34,12 +34,16 @@ import {
   ConfigurationDraftToken,
   ConfigurationPublicationRequest,
   PatchedPublicAutomationMetadataRequest,
-  PublicAutomationCreateRequest,
   PublicAutomationRunRequest,
   StrategyActivationRequest,
   StrategyConfigurationSaveRequest,
+  StrategyTestDispatch,
+  StrategyTestPreview,
 } from './requests';
-import { publicAutomationCreateRequestRequest } from '../types/PublicAutomationCreateRequest';
+import {
+  PublicAutomationCreateRequest,
+  publicAutomationCreateRequestRequest,
+} from '../types/PublicAutomationCreateRequest';
 import {
   PublicAutomationSummary,
   publicAutomationSummaryResponse,
@@ -122,6 +126,20 @@ import {
 } from '../../../types/PublicAutomationRunReceipt';
 import { AutomationsRunsCreateBadRequestResponse } from '../types/AutomationsRunsCreateBadRequestResponse';
 import { AutomationsRunsCreateForbiddenResponse } from '../types/AutomationsRunsCreateForbiddenResponse';
+import { strategyTestDispatchRequest } from '../types/StrategyTestDispatch';
+import {
+  PublicTestDispatchReceipt,
+  publicTestDispatchReceiptResponse,
+} from '../../../types/PublicTestDispatchReceipt';
+import { AutomationsTestDispatchCreateBadRequestResponse } from '../types/AutomationsTestDispatchCreateBadRequestResponse';
+import { AutomationsTestDispatchCreateForbiddenResponse } from '../types/AutomationsTestDispatchCreateForbiddenResponse';
+import { strategyTestPreviewRequest } from '../types/StrategyTestPreview';
+import {
+  PublicTestPreviewResult,
+  publicTestPreviewResultResponse,
+} from '../../../types/PublicTestPreviewResult';
+import { AutomationsTestPreviewCreateBadRequestResponse } from '../types/AutomationsTestPreviewCreateBadRequestResponse';
+import { AutomationsTestPreviewCreateForbiddenResponse } from '../types/AutomationsTestPreviewCreateForbiddenResponse';
 import { DraftSetupOptions, draftSetupOptionsRequest } from '../types/DraftSetupOptions';
 import {
   PublicDraftSetupOption,
@@ -182,6 +200,10 @@ export class AutomationsClient extends BaseService {
   protected metadataPartialUpdateConfig?: Partial<BaseClientOptions>;
 
   protected runsCreateConfig?: Partial<BaseClientOptions>;
+
+  protected testDispatchCreateConfig?: Partial<BaseClientOptions>;
+
+  protected testPreviewCreateConfig?: Partial<BaseClientOptions>;
 
   protected setupOptionsCreateConfig?: Partial<BaseClientOptions>;
 
@@ -348,6 +370,26 @@ export class AutomationsClient extends BaseService {
   }
 
   /**
+   * Sets method-level configuration for testDispatchCreate.
+   * @param config - Partial configuration to override service-level defaults
+   * @returns This service instance for method chaining
+   */
+  protected setTestDispatchCreateConfig(config: Partial<BaseClientOptions>): this {
+    this.testDispatchCreateConfig = config;
+    return this;
+  }
+
+  /**
+   * Sets method-level configuration for testPreviewCreate.
+   * @param config - Partial configuration to override service-level defaults
+   * @returns This service instance for method chaining
+   */
+  protected setTestPreviewCreateConfig(config: Partial<BaseClientOptions>): this {
+    this.testPreviewCreateConfig = config;
+    return this;
+  }
+
+  /**
    * Sets method-level configuration for setupOptionsCreate.
    * @param config - Partial configuration to override service-level defaults
    * @returns This service instance for method chaining
@@ -368,7 +410,7 @@ export class AutomationsClient extends BaseService {
   }
 
   /**
- * List automations and their current metadata in the key's organization across all lifecycle statuses. An optional metadata filter narrows the candidates before paging and selecting application history. With valid application context, list currently enabled automations recently run there. When none qualify, list eligible recent drafts and enabled automations created there. Both contextual selections look back 90 days and stay within the key's workspace. Use ordering with created_at or updated_at to sort the selected automations, and prefix either field with a minus sign for descending order. When omitted, ordinary lists sort by name and contextual lists rank by recent use or creation.
+ * List automations and their current metadata across all lifecycle statuses in the key's organization. Each summary includes published input declarations. A null `published_version` means no publication. A numbered publication can have an empty `inputs` array. Use `metadata` to filter the results before pagination. Results are sorted by name by default. Set `ordering` to `created_at` or `updated_at` to sort by those timestamps. Prefix either field with `-` for descending order.
 Minimum key scope is **Read**.
  * @param {TremiApi.AutomationsListRequest} request
  * @param {AutomationsClient.RequestOptions} [requestOptions] - Request-specific configuration.
@@ -441,10 +483,6 @@ Minimum key scope is **Read**.
         key: 'ordering',
         value: request.ordering,
         explode: false,
-      })
-      .addHeaderParam({
-        key: 'X-Tremi-Application',
-        value: request['X-Tremi-Application'],
       })
       .build();
     return this.client.callWithRawResponse<TremiApi.PaginatedPublicAutomationSummaryList>(_request);
@@ -525,25 +563,15 @@ Minimum key scope is **Read/Run/Create**.
         contentType: ContentType.Json,
         status: 201,
       })
-      .addHeaderParam({
-        key: 'X-Tremi-Application',
-        value: request['X-Tremi-Application'],
-      })
+      .setDeclaredErrorStatuses([400, 401, 403, 404, 406, 409, 415, 429, 503])
       .addHeaderParam({ key: 'Content-Type', value: 'application/json' })
-      .addBody({
-        name: request.name,
-        description: request.description,
-        config: request.config,
-        draft_setup: request.draft_setup,
-        recipe_source: request.recipe_source,
-        creation_key: request.creation_key,
-      })
+      .addBody(request)
       .build();
     return this.client.callWithRawResponse<TremiApi.PublicAutomationSummary>(_request);
   }
 
   /**
- * Read the published version and its input keys, types, required status, and any choices. Use these keys when starting a run or mapping the inputs of a Run Workflow action. An unpublished automation has no published input contract. Metadata reports the current workspace annotations regardless of the publication.
+ * Read the published version and its input keys, types, required status, and any choices. Use these keys when starting a run or mapping the inputs of a Run Workflow action. When scheduled_at_input names an input, supply the future first outreach time through that input. Otherwise the run request can carry scheduled_at directly. Use published_steps with Read / Run or higher to identify one communication to test. An unpublished automation has no published input contract. Metadata reports the current workspace annotations regardless of the publication.
 Minimum key scope is **Read**.
  * @param {TremiApi.AutomationsRetrieveRequest} request
  * @param {AutomationsClient.RequestOptions} [requestOptions] - Request-specific configuration.
@@ -846,10 +874,6 @@ Minimum key scope is **Read/Run**.
       .addHeaderParam({
         key: 'Idempotency-Key',
         value: request['Idempotency-Key'],
-      })
-      .addHeaderParam({
-        key: 'X-Tremi-Application',
-        value: request['X-Tremi-Application'],
       })
       .addHeaderParam({ key: 'Content-Type', value: 'application/json' })
       .addBody(request.body)
@@ -1638,10 +1662,6 @@ Minimum key scope is **Read/Run**.
         key: 'Idempotency-Key',
         value: request['Idempotency-Key'],
       })
-      .addHeaderParam({
-        key: 'X-Tremi-Application',
-        value: request['X-Tremi-Application'],
-      })
       .addHeaderParam({ key: 'Content-Type', value: 'application/json' })
       .addBody({
         inputs: request.inputs,
@@ -1650,6 +1670,179 @@ Minimum key scope is **Read/Run**.
       })
       .build();
     return this.client.callWithRawResponse<TremiApi.PublicAutomationRunReceipt>(_request);
+  }
+
+  /**
+ * Use the current published version and a key from published_steps for a published test. A draft requires **Read / Run / Create**, including after an exact promotion. Use the draft revision from Get configuration. For an initial saved workflow without a shared draft or publication, also send the automation version as expected_initial_version. A replaced or discarded draft and a superseded publication return HTTP 409. Send the exact reviewed source, inputs and digest. This creates a real, immediately due provider dispatch and may incur costs. Acceptance confirms work was created. Check the run and its attempts for delivery. For an uncertain outcome, retry the identical request with the same Idempotency-Key. HTTP 201 accepts new work and HTTP 200 replays an accepted request even after an edit. Reusing the same key for a different request returns HTTP 409.
+Minimum key scope is **Read/Run**.
+ * @param {TremiApi.StrategyTestDispatch} request
+ * @param {AutomationsClient.RequestOptions} [requestOptions] - Request-specific configuration.
+ * @returns {HttpResponsePromise<TremiApi.PublicTestDispatchReceipt>} - 
+ *
+ * @throws {@link TremiApi.BadRequestError}
+ * @throws {@link TremiApi.UnauthorizedError}
+ * @throws {@link TremiApi.ForbiddenError}
+ * @throws {@link TremiApi.NotFoundError}
+ * @throws {@link TremiApi.NotAcceptableError}
+ * @throws {@link TremiApi.ConflictError}
+ * @throws {@link TremiApi.UnsupportedMediaTypeError}
+ * @throws {@link TremiApi.TooManyRequestsError}
+ * @throws {@link errors.TremiApiError}
+ * @throws {@link errors.TremiApiTimeoutError}
+ *
+ * @example
+ *     await client.automations.testDispatchCreate({
+ *         automation_id: "automation_id",
+ *         "Idempotency-Key": "Idempotency-Key",
+ *         inputs: {
+ *             inputs: {}
+ *         },
+ *         pursuit_step_key: "pursuit_step_key",
+ *         expected_preview_digest: "expected_preview_digest"
+ *     })
+ */
+  testDispatchCreate(
+    request: TremiApi.StrategyTestDispatch,
+    requestOptions?: AutomationsClient.RequestOptions,
+  ): HttpResponsePromise<TremiApi.PublicTestDispatchReceipt> {
+    return HttpResponsePromise.fromPromise(this.__testDispatchCreate(request, requestOptions));
+  }
+  private async __testDispatchCreate(
+    request: TremiApi.StrategyTestDispatch,
+    requestOptions?: AutomationsClient.RequestOptions,
+  ): Promise<WithRawResponse<TremiApi.PublicTestDispatchReceipt>> {
+    const resolvedConfig = this.getResolvedConfig(this.testDispatchCreateConfig, requestOptions);
+    const resolvedBaseUrl = await Supplier.get(
+      resolvedConfig.baseUrl ?? resolvedConfig.environment,
+    );
+    const resolvedHeaders = await resolveHeaders(resolvedConfig.headers);
+    const _request = new RequestBuilder()
+      .setConfig({ ...resolvedConfig, headers: resolvedHeaders })
+      .setBaseUrl(resolvedBaseUrl)
+      .setMethod('POST')
+      .setPath('/api/public/v1/automations/{automation_id}/test-dispatch/')
+      .setRequestSchema(strategyTestDispatchRequest)
+      .addAuthHeaders(
+        await resolveAuthHeaders(
+          resolvedConfig,
+          async () =>
+            requireCredential(
+              await Supplier.get(resolvedConfig?.token),
+              "Please provide 'token' when initializing the client",
+            ),
+          'Bearer',
+        ),
+      )
+      .setRequestContentType(ContentType.Json)
+      .addResponse({
+        schema: publicTestDispatchReceiptResponse,
+        contentType: ContentType.Json,
+        status: 200,
+      })
+      .addResponse({
+        schema: publicTestDispatchReceiptResponse,
+        contentType: ContentType.Json,
+        status: 201,
+      })
+      .setDeclaredErrorStatuses([400, 401, 403, 404, 406, 409, 415, 429])
+      .addPathParam({
+        key: 'automation_id',
+        value: request.automation_id,
+      })
+      .addHeaderParam({
+        key: 'Idempotency-Key',
+        value: request['Idempotency-Key'],
+      })
+      .addHeaderParam({ key: 'Content-Type', value: 'application/json' })
+      .addBody({
+        inputs: request.inputs,
+        pursuit_step_key: request.pursuit_step_key,
+        expected_draft_revision: request.expected_draft_revision,
+        expected_published_version: request.expected_published_version,
+        expected_initial_version: request.expected_initial_version,
+        expected_preview_digest: request.expected_preview_digest,
+      })
+      .build();
+    return this.client.callWithRawResponse<TremiApi.PublicTestDispatchReceipt>(_request);
+  }
+
+  /**
+ * Use the current published version and a key from published_steps for a published test. A draft requires **Read / Run / Create**, including after an exact promotion. Use the draft revision from Get configuration. For an initial saved workflow without a shared draft or publication, also send the automation version as expected_initial_version. A replaced or discarded draft and a superseded publication return HTTP 409. Omit inputs to discover the selected fields. Supply inputs to resolve sender, recipient, email copies and content using delivery rules. A preview creates no work and contacts no provider. Review the result before submitting its digest to the test dispatch operation.
+Minimum key scope is **Read/Run**.
+ * @param {TremiApi.StrategyTestPreview} request
+ * @param {AutomationsClient.RequestOptions} [requestOptions] - Request-specific configuration.
+ * @returns {HttpResponsePromise<TremiApi.PublicTestPreviewResult>} - 
+ *
+ * @throws {@link TremiApi.BadRequestError}
+ * @throws {@link TremiApi.UnauthorizedError}
+ * @throws {@link TremiApi.ForbiddenError}
+ * @throws {@link TremiApi.NotFoundError}
+ * @throws {@link TremiApi.NotAcceptableError}
+ * @throws {@link TremiApi.ConflictError}
+ * @throws {@link TremiApi.UnsupportedMediaTypeError}
+ * @throws {@link TremiApi.TooManyRequestsError}
+ * @throws {@link errors.TremiApiError}
+ * @throws {@link errors.TremiApiTimeoutError}
+ *
+ * @example
+ *     await client.automations.testPreviewCreate({
+ *         automation_id: "automation_id",
+ *         pursuit_step_key: "pursuit_step_key"
+ *     })
+ */
+  testPreviewCreate(
+    request: TremiApi.StrategyTestPreview,
+    requestOptions?: AutomationsClient.RequestOptions,
+  ): HttpResponsePromise<TremiApi.PublicTestPreviewResult> {
+    return HttpResponsePromise.fromPromise(this.__testPreviewCreate(request, requestOptions));
+  }
+  private async __testPreviewCreate(
+    request: TremiApi.StrategyTestPreview,
+    requestOptions?: AutomationsClient.RequestOptions,
+  ): Promise<WithRawResponse<TremiApi.PublicTestPreviewResult>> {
+    const resolvedConfig = this.getResolvedConfig(this.testPreviewCreateConfig, requestOptions);
+    const resolvedBaseUrl = await Supplier.get(
+      resolvedConfig.baseUrl ?? resolvedConfig.environment,
+    );
+    const resolvedHeaders = await resolveHeaders(resolvedConfig.headers);
+    const _request = new RequestBuilder()
+      .setConfig({ ...resolvedConfig, headers: resolvedHeaders })
+      .setBaseUrl(resolvedBaseUrl)
+      .setMethod('POST')
+      .setPath('/api/public/v1/automations/{automation_id}/test-preview/')
+      .setRequestSchema(strategyTestPreviewRequest)
+      .addAuthHeaders(
+        await resolveAuthHeaders(
+          resolvedConfig,
+          async () =>
+            requireCredential(
+              await Supplier.get(resolvedConfig?.token),
+              "Please provide 'token' when initializing the client",
+            ),
+          'Bearer',
+        ),
+      )
+      .setRequestContentType(ContentType.Json)
+      .addResponse({
+        schema: publicTestPreviewResultResponse,
+        contentType: ContentType.Json,
+        status: 200,
+      })
+      .setDeclaredErrorStatuses([400, 401, 403, 404, 406, 409, 415, 429])
+      .addPathParam({
+        key: 'automation_id',
+        value: request.automation_id,
+      })
+      .addHeaderParam({ key: 'Content-Type', value: 'application/json' })
+      .addBody({
+        inputs: request.inputs,
+        pursuit_step_key: request.pursuit_step_key,
+        expected_draft_revision: request.expected_draft_revision,
+        expected_published_version: request.expected_published_version,
+        expected_initial_version: request.expected_initial_version,
+      })
+      .build();
+    return this.client.callWithRawResponse<TremiApi.PublicTestPreviewResult>(_request);
   }
 
   /**

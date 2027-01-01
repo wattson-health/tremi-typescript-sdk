@@ -6,5 +6,6 @@ export type { RunsAnalysisRetrieveRequest } from './RunsAnalysisRetrieveRequest'
 export type { PatchedStrategyAnalysisCorrection } from './PatchedStrategyAnalysisCorrection';
 export type { RunsCancelCreateRequest } from './RunsCancelCreateRequest';
 export type { RunsDispatchesListRequest } from './RunsDispatchesListRequest';
+export type { RunsDispatchesCancelCreateRequest } from './RunsDispatchesCancelCreateRequest';
 export type { RunsMetadataPartialUpdateRequest } from './RunsMetadataPartialUpdateRequest';
 export type { StrategyRunResumeReview } from './StrategyRunResumeReview';

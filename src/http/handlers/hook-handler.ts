@@ -8,12 +8,15 @@ import { ForbiddenError } from '../../api/errors/ForbiddenError';
 import { NotFoundError } from '../../api/errors/NotFoundError';
 import { NotAcceptableError } from '../../api/errors/NotAcceptableError';
 import { ConflictError } from '../../api/errors/ConflictError';
+import { ContentTooLargeError } from '../../api/errors/ContentTooLargeError';
 import { UnsupportedMediaTypeError } from '../../api/errors/UnsupportedMediaTypeError';
+import { UnprocessableEntityError } from '../../api/errors/UnprocessableEntityError';
 import { TooManyRequestsError } from '../../api/errors/TooManyRequestsError';
 import { ServiceUnavailableError } from '../../api/errors/ServiceUnavailableError';
-import { ActionReplacementError } from '../../api/types/ActionReplacementError';
+import { GatewayTimeoutError } from '../../api/errors/GatewayTimeoutError';
 import { ApiErrorDetail } from '../../api/types/ApiErrorDetail';
 import { PublicApiSuspensionError } from '../../api/types/PublicApiSuspensionError';
+import { AiFailure } from '../../api/types/AiFailure';
 import { Hook } from '../hooks/hook';
 import { TransportHookAdapter } from '../transport/transport-hook-adapter';
 
@@ -73,7 +76,7 @@ export class HookHandler implements RequestHandler {
     ) {
       switch (statusCode) {
         case 400:
-          throw new BadRequestError(body as ActionReplacementError, response.rawResponse!);
+          throw new BadRequestError(body, response.rawResponse!);
         case 401:
           throw new UnauthorizedError(body as ApiErrorDetail, response.rawResponse!);
         case 403:
@@ -83,13 +86,19 @@ export class HookHandler implements RequestHandler {
         case 406:
           throw new NotAcceptableError(body as ApiErrorDetail, response.rawResponse!);
         case 409:
-          throw new ConflictError(body as ApiErrorDetail, response.rawResponse!);
+          throw new ConflictError(body, response.rawResponse!);
+        case 413:
+          throw new ContentTooLargeError(body as AiFailure, response.rawResponse!);
         case 415:
           throw new UnsupportedMediaTypeError(body as ApiErrorDetail, response.rawResponse!);
+        case 422:
+          throw new UnprocessableEntityError(body as AiFailure, response.rawResponse!);
         case 429:
-          throw new TooManyRequestsError(body as ApiErrorDetail, response.rawResponse!);
+          throw new TooManyRequestsError(body, response.rawResponse!);
         case 503:
           throw new ServiceUnavailableError(body, response.rawResponse!);
+        case 504:
+          throw new GatewayTimeoutError(body as AiFailure, response.rawResponse!);
       }
     }
 

@@ -6,6 +6,12 @@ import {
   publicAutomationInputRequest,
   publicAutomationInputResponse,
 } from './PublicAutomationInput';
+import {
+  PublishedStep,
+  publishedStep,
+  publishedStepRequest,
+  publishedStepResponse,
+} from './PublishedStep';
 
 /**
  * Expose published input metadata without disclosing draft configuration or values.
@@ -27,10 +33,14 @@ export interface PublicAutomationDetail {
    * `activation_failed` - Activation failed
    * `archived` - Archived */
   status: Status082Enum;
-  /** Number of the currently published configuration version. */
+  /** Selected publication number, including when disabled. Null means no publication. */
   published_version?: number | null;
-  /** Values or declarations keyed by the automation's configured input names. */
+  /** Published run inputs in declaration order. Empty for zero inputs or no publication. */
   inputs?: PublicAutomationInput[];
+  /** Ordered communication IDs for the current publication. Empty without Read / Run access or a publication. */
+  published_steps?: PublishedStep[];
+  /** Published datetime input that sets the requested first outreach time, or null when there is no designated input. If non-null, use that input instead of the run request's scheduled_at field, even when the input is optional. */
+  scheduled_at_input?: string | null;
 }
 
 /**
@@ -57,6 +67,8 @@ export const publicAutomationDetailResponse = core.cast.object(
       'status',
       'published_version',
       'inputs',
+      'published_steps',
+      'scheduled_at_input',
     ]);
     const __extras: { [key: string]: unknown } = {};
     for (const __key of globalThis.Object.keys(raw as object)) {
@@ -78,6 +90,12 @@ export const publicAutomationDetailResponse = core.cast.object(
             v == null ? v : publicAutomationInputResponse.parse(v),
           )
         : (raw['inputs'] as any),
+      published_steps: Array.isArray(raw['published_steps'])
+        ? (raw['published_steps'] as any[]).map((v: any) =>
+            v == null ? v : publishedStepResponse.parse(v),
+          )
+        : (raw['published_steps'] as any),
+      scheduled_at_input: raw['scheduled_at_input'],
     };
   },
   ['status'],
@@ -105,6 +123,12 @@ export const publicAutomationDetailRequest = core.cast.object(
             v == null ? v : publicAutomationInputRequest.parse(v),
           )
         : (raw['inputs'] as any),
+      published_steps: Array.isArray(raw['published_steps'])
+        ? (raw['published_steps'] as any[]).map((v: any) =>
+            v == null ? v : publishedStepRequest.parse(v),
+          )
+        : (raw['published_steps'] as any),
+      scheduled_at_input: raw['scheduled_at_input'],
     };
   },
   ['status'],
