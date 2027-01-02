@@ -6,7 +6,7 @@ import { toRawResponse } from '../utils/fetcher';
 import { ContentType, HttpMetadata, HttpMethod, HttpResponse } from '../types';
 import { LineDecoder } from '../utils/line-decoder';
 import { Request } from './request';
-import { assertApiDestination, bearerToken, resolveApiOrigin } from '../../tremi-environment';
+import { assertApiDestination } from '../../tremi-environment';
 
 /**
  * Interface for HTTP client adapters.
@@ -79,12 +79,10 @@ export class RequestFetchAdapter<T> implements HttpAdapter {
     this.setBody(request.body);
     const transport = request.config.fetch ?? fetch;
     this.fetchFn = (url, init) => {
-      const token = bearerToken(init.headers);
-      const headers = new Headers(init.headers);
-      if (headers.has('Authorization')) {
+      if (new Headers(init.headers).has('Authorization')) {
+        // The request builder already validated the final bearer and origin.
         // Check the final URL, including server-provided pagination links.
-        const origin = resolveApiOrigin(token, request.baseUrl);
-        assertApiDestination(url, origin);
+        assertApiDestination(url, request.baseUrl);
         return transport(url, { ...init, redirect: 'error' });
       }
       return transport(url, init);

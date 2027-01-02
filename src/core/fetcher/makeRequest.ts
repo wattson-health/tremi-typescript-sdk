@@ -10,7 +10,7 @@ export function isCacheNoStoreSupported(): boolean {
     return _cacheNoStoreSupported;
   }
   try {
-    new Request('http://localhost', { cache: 'no-store' });
+    new Request('about:blank', { cache: 'no-store' });
     _cacheNoStoreSupported = true;
   } catch {
     _cacheNoStoreSupported = false;

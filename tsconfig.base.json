@@ -1,6 +1,7 @@
 {
   "compilerOptions": {
     "strict": true,
+    "paths": { "#tremi-plain-http": ["./src/loopback-http.ts"] },
     "target": "es2018",
     "moduleResolution": "node",
     "esModuleInterop": true,
