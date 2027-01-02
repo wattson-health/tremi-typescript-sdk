@@ -5,6 +5,7 @@
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
     "strict": true,
+    "paths": { "#tremi-plain-http": ["./src/loopback-http.ts"] },
     "skipLibCheck": true,
     "outDir": "./build",
     "rootDir": "./",

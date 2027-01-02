@@ -1,13 +1,13 @@
 /** Select the Tremi API origin for one resolved credential. */
+import { permitsPlainHttp } from "#tremi-plain-http";
 import { TremiApiEnvironment } from "./http/environment";
 
-const origins = {
-  local: "http://localhost:8000",
-  staging: "https://staging.tremi.ai",
-  live: TremiApiEnvironment.Default,
-};
+const productionOrigin = TremiApiEnvironment.Default;
 
-export class TremiConfigurationError extends Error {}
+/** A rejected credential or API destination. The name is safe for callers to inspect. */
+export class TremiConfigurationError extends Error {
+  override readonly name = "TremiConfigurationError";
+}
 
 function parseAuthorization(authorization: string): string | undefined {
   // Header implementations may trim CR/LF or include the input in their error.
@@ -75,36 +75,47 @@ function normalizeOrigin(origin: string): string {
   // differently, including integer and shortened IPv4 addresses.
   const isIPv4 = /^\d+\.\d+\.\d+\.\d+$/.test(host);
   if (isIPv4 && host !== authority[1]) throw error();
-  const loopback =
-    host === "localhost" ||
-    host === "[::1]" ||
-    (isIPv4 && host.startsWith("127."));
-  if (url.protocol !== "https:" && !loopback) throw error();
+  if (url.protocol !== "https:" && !permitsPlainHttp(host, isIPv4)) {
+    throw error();
+  }
   return url.origin;
 }
 
+/** Validate the final credential and use production unless the caller chose an origin. */
 export function resolveApiOrigin(
   token?: string,
   explicitOrigin?: string,
 ): string {
-  let inferred: string | undefined;
+  let nonproduction = false;
   if (token !== undefined) {
     const credential =
       /^wk_(local|staging|live)_[0-9a-fA-F]{32}_[A-Za-z0-9_-]{43}$/.exec(token);
     if (!credential || credential[0] !== token) {
       throw new TremiConfigurationError("Invalid Tremi API key format.");
     }
-    inferred = origins[credential[1] as keyof typeof origins];
+    nonproduction = credential[1] !== "live";
   }
 
-  const origin =
-    explicitOrigin === undefined ? undefined : normalizeOrigin(explicitOrigin);
-  if (origin && inferred && inferred !== origins.local && origin !== inferred) {
+  if (explicitOrigin === undefined) {
+    if (nonproduction) {
+      throw new TremiConfigurationError(
+        "An explicit API origin is required for this Tremi key.",
+      );
+    }
+    return productionOrigin;
+  }
+
+  const origin = normalizeOrigin(explicitOrigin);
+  if (
+    nonproduction &&
+    new URL(origin).hostname.replace(/\.$/, "") ===
+      new URL(productionOrigin).hostname
+  ) {
     throw new TremiConfigurationError(
-      "The API origin does not match the Tremi key environment.",
+      "This Tremi key cannot be used with the production API origin.",
     );
   }
-  return origin ?? inferred ?? origins.live;
+  return origin;
 }
 
 /** Prevent absolute raw URLs or transport URL changes from redirecting authentication. */

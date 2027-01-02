@@ -247,19 +247,25 @@ async function checkOrganization() {
 async function checkEnvironmentReconnect() {
   let calls = 0;
   let joins = 0;
+  let failure;
+  const before = socketAttempts;
   const source = new TremiApiClient({
-    token: async () => (++calls === 1 ? keys.staging : keys.live),
+    // The production key can open the default feed. A changed key from a
+    // different deployment fails before the reconnect opens any socket.
+    token: async () => (++calls === 1 ? keys.live : keys.staging),
   });
-  expectedKey = keys.staging;
-  expectedUrl = "wss://staging.tremi.ai/ws/api/public/v1/events/";
+  expectedKey = keys.live;
+  expectedUrl = "wss://app.tremi.ai/ws/api/public/v1/events/";
   try {
-    source.events.onEvent(() => {}, { onReady: () => joins++ });
+    source.events.onEvent(() => {}, {
+      onReady: () => joins++,
+      onError: (error) => (failure = error.code),
+    });
     await waitFor(() => joins === 1);
-    expectedKey = keys.live;
-    expectedUrl = "wss://app.tremi.ai/ws/api/public/v1/events/";
     sockets.at(-1).close(1012);
-    await waitFor(() => joins === 2);
+    await waitFor(() => failure === "invalid_message");
     assert.equal(calls, 2);
+    assert.equal(socketAttempts, before + 1);
   } finally {
     source.events.close();
     expectedKey = key;
@@ -267,21 +273,50 @@ async function checkEnvironmentReconnect() {
   }
 }
 
-async function checkMalformedCredentials() {
+async function checkExplicitOrigin() {
+  const baseUrl = "https://developer.example.test";
+  expectedUrl = "wss://developer.example.test/ws/api/public/v1/events/";
+  try {
+    for (const label of ["live", "staging", "local"]) {
+      let joined = false;
+      expectedKey = keys[label];
+      const source = new TremiApiClient({ token: keys[label], baseUrl });
+      try {
+        source.events.onEvent(() => {}, { onReady: () => (joined = true) });
+        await waitFor(() => joined);
+      } finally {
+        source.events.close();
+      }
+    }
+  } finally {
+    expectedKey = key;
+    expectedUrl = "ws://127.0.0.1/ws/api/public/v1/events/";
+  }
+}
+
+async function checkRejectedCredentials() {
   const baseUrl = "https://developer.example.test";
   const before = socketAttempts;
-  for (const label of [
-    "unprefixed",
-    "opaque",
-    "leading_space",
-    "leading_nbsp",
-    "double_bearer",
+  for (const [label, origin] of [
+    ...[
+      "unprefixed",
+      "opaque",
+      "unknown",
+      "leading_space",
+      "leading_nbsp",
+      "double_bearer",
+    ].map((label) => [label, baseUrl]),
+    ["staging", undefined],
+    ["local", undefined],
+    ["local", "https://app.tremi.ai.:444"],
+    ["staging", "https://app.tremi.ai"],
+    ["live", ""],
   ]) {
     const token = keys[label];
     for (const events of [
-      new TremiApiClient({ token, baseUrl }).events,
+      new TremiApiClient({ token, baseUrl: origin }).events,
       new TremiEvents(
-        async () => baseUrl,
+        async () => origin,
         async () => token,
       ),
     ]) {
@@ -352,7 +387,8 @@ try {
   await checkReentrantListeners();
   await checkOrganization();
   await checkEnvironmentReconnect();
-  await checkMalformedCredentials();
+  await checkExplicitOrigin();
+  await checkRejectedCredentials();
 } finally {
   client.events.close();
   globalThis.WebSocket = original;

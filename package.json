@@ -7,6 +7,16 @@
   "engines": {
     "node": ">=22"
   },
+  "imports": {
+    "#tremi-plain-http": {
+      "tremi-https-only": {
+        "import": "./build/esm/https-only.mjs",
+        "require": "./build/cjs/https-only.js"
+      },
+      "import": "./build/esm/loopback-http.mjs",
+      "require": "./build/cjs/loopback-http.js"
+    }
+  },
   "exports": {
     ".": {
       "import": {

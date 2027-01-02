@@ -2,7 +2,12 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-import { TremiApiClient } from "@wattson-health/tremi-sdk";
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
+const { TremiApiClient } = process.argv.includes("--commonjs")
+  ? require("@wattson-health/tremi-sdk")
+  : await import("@wattson-health/tremi-sdk");
 
 const { keys, cases } = JSON.parse(
   readFileSync(new URL("./environment-fixtures.json", import.meta.url), "utf8"),
@@ -15,30 +20,44 @@ const record = (url, init) => {
     new URL(request.url).origin,
     request.headers.get("Authorization"),
   ]);
-  assert.equal(request.redirect, "error");
+  if (request.headers.has("Authorization"))
+    assert.equal(request.redirect, "error");
   return Promise.resolve(Response.json(page));
 };
 
-for (const [key, baseUrl, expected] of cases) {
+const httpsOnly = process.argv.includes("--https-only");
+for (const [key, baseUrl, defaultExpected] of cases) {
   const token = keys[key];
+  const expected =
+    httpsOnly && defaultExpected?.startsWith("http:") ? null : defaultExpected;
+  const authorization = token === undefined ? null : `Bearer ${token}`;
   const client = new TremiApiClient({
     token,
+    ...(token === undefined && { auth: false }),
     baseUrl: baseUrl ?? undefined,
     fetch: record,
   });
   if (expected) {
     await client.automations.list();
-    assert.deepEqual(requests.splice(0), [[expected, `Bearer ${token}`]]);
+    await client.fetch("/api/public/v1/automations/");
+    assert.deepEqual(requests.splice(0), [
+      [expected, authorization],
+      [expected, authorization],
+    ]);
   } else {
+    const sanitized = (error) =>
+      error.name === "TremiConfigurationError" &&
+      (token === undefined || !error.message.includes(token));
+    await assert.rejects(client.automations.list(), sanitized);
     await assert.rejects(
-      client.automations.list(),
-      (error) =>
-        /origin|key format|authorization header/.test(error.message) &&
-        !error.message.includes(token),
+      client.fetch("/api/public/v1/automations/"),
+      sanitized,
     );
     assert.deepEqual(requests, []);
   }
 }
+
+const customOrigin = "https://developer.example.test";
 
 // Force the second provider result to finish first. Each request keeps its own
 // destination and token, even when the resource client is already cached.
@@ -49,6 +68,7 @@ const firstPending = new Promise((resolve) => {
 let providerCalls = 0;
 const dynamic = new TremiApiClient({
   token: () => (++providerCalls === 1 ? firstPending : keys.live),
+  baseUrl: customOrigin,
   fetch: record,
 });
 const pending = dynamic.automations.list();
@@ -56,13 +76,14 @@ await dynamic.automations.list();
 allowFirst(keys.staging);
 await pending;
 assert.deepEqual(requests.splice(0), [
-  ["https://app.tremi.ai", `Bearer ${keys.live}`],
-  ["https://staging.tremi.ai", `Bearer ${keys.staging}`],
+  [customOrigin, `Bearer ${keys.live}`],
+  ["https://developer.example.test", `Bearer ${keys.staging}`],
 ]);
 assert.equal(providerCalls, 2);
 
 const override = new TremiApiClient({
   token: keys.live,
+  baseUrl: customOrigin,
   auth: async () => ({ headers: { authorization: `Bearer ${keys.staging}` } }),
   headers: { Authorization: `Bearer ${keys.live}` },
   fetch: record,
@@ -73,9 +94,9 @@ await override.fetch("/api/public/v1/automations/", {
   headers: { AUTHORIZATION: `Bearer ${keys.live}` },
 });
 assert.deepEqual(requests.splice(0), [
-  ["https://staging.tremi.ai", `Bearer ${keys.staging}`],
-  ["https://staging.tremi.ai", `Bearer ${keys.staging}`],
-  ["https://app.tremi.ai", `Bearer ${keys.live}`],
+  ["https://developer.example.test", `Bearer ${keys.staging}`],
+  ["https://developer.example.test", `Bearer ${keys.staging}`],
+  [customOrigin, `Bearer ${keys.live}`],
 ]);
 await assert.rejects(
   override.fetch("https://app.tremi.ai/api/public/v1/automations/"),
@@ -90,7 +111,7 @@ await assert.rejects(
   /outside the Tremi API origin/,
 );
 await assert.rejects(
-  override.fetch("blob:https://staging.tremi.ai/wrapped-endpoint"),
+  override.fetch("blob:https://developer.example.test/wrapped-endpoint"),
   /outside the Tremi API origin/,
 );
 assert.equal(requests.length, 0);
@@ -129,13 +150,40 @@ const explicitEnvironment = new TremiApiClient({
   environment: "https://app.tremi.ai",
   fetch: record,
 });
-await assert.rejects(explicitEnvironment.automations.list(), /does not match/);
+await assert.rejects(
+  explicitEnvironment.automations.list(),
+  /production API origin/,
+);
+const overriddenProduction = new TremiApiClient({
+  token: keys.live,
+  fetch: record,
+});
+const rejectedOverride = {
+  headers: { authorization: `Bearer ${keys.staging}` },
+};
+// Generated methods apply managed auth after caller headers. The raw fetch
+// escape hatch lets the caller's final header override that managed auth.
+await overriddenProduction.automations.list({}, rejectedOverride);
+assert.deepEqual(requests.splice(0), [
+  ["https://app.tremi.ai", `Bearer ${keys.live}`],
+]);
+const rejectedAuth = new TremiApiClient({
+  token: keys.live,
+  auth: async () => rejectedOverride,
+  fetch: record,
+});
+await assert.rejects(rejectedAuth.automations.list(), /explicit API origin/);
+await assert.rejects(
+  overriddenProduction.fetch("/api/public/v1/automations/", rejectedOverride),
+  /explicit API origin/,
+);
 assert.equal(requests.length, 0);
 
 let attempts = 0;
 let retryProviderCalls = 0;
 const retry = new TremiApiClient({
   token: () => (++retryProviderCalls === 1 ? keys.staging : keys.live),
+  baseUrl: customOrigin,
   maxRetries: 1,
   fetch: async (url, init) => {
     await record(url, init);
@@ -151,17 +199,20 @@ const retry = new TremiApiClient({
 await retry.automations.list();
 assert.equal(retryProviderCalls, 1);
 assert.deepEqual(requests, [
-  ["https://staging.tremi.ai", `Bearer ${keys.staging}`],
-  ["https://staging.tremi.ai", `Bearer ${keys.staging}`],
+  ["https://developer.example.test", `Bearer ${keys.staging}`],
+  ["https://developer.example.test", `Bearer ${keys.staging}`],
 ]);
 
 // A raw fetch keeps the validated URL even if the caller reuses its URL object
 // while the first attempt is in flight.
 requests.length = 0;
-const rawUrl = new URL("https://staging.tremi.ai/api/public/v1/automations/");
+const rawUrl = new URL(
+  "https://developer.example.test/api/public/v1/automations/",
+);
 let rawAttempts = 0;
 const raw = new TremiApiClient({
   token: keys.staging,
+  baseUrl: customOrigin,
   maxRetries: 1,
   fetch: async (url, init) => {
     await record(url, init);
@@ -177,6 +228,6 @@ const raw = new TremiApiClient({
 });
 await raw.fetch(rawUrl);
 assert.deepEqual(requests, [
-  ["https://staging.tremi.ai", `Bearer ${keys.staging}`],
-  ["https://staging.tremi.ai", `Bearer ${keys.staging}`],
+  ["https://developer.example.test", `Bearer ${keys.staging}`],
+  ["https://developer.example.test", `Bearer ${keys.staging}`],
 ]);

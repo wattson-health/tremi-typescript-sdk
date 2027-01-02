@@ -227,18 +227,20 @@ try {
     cwd: consumer,
     stdio: "inherit",
   });
-  execFileSync(
-    process.execPath,
-    [
-      "-e",
-      'if (!require("@wattson-health/tremi-sdk").TremiApiClient) process.exit(1)',
-    ],
-    { cwd: consumer, stdio: "inherit" },
-  );
-  execFileSync(process.execPath, [resolve(consumer, "check-environment.mjs")], {
-    cwd: consumer,
-    stdio: "inherit",
-  });
+  for (const condition of [[], ["--conditions=tremi-https-only"]]) {
+    for (const format of [[], ["--commonjs"]]) {
+      execFileSync(
+        process.execPath,
+        [
+          ...condition,
+          resolve(consumer, "check-environment.mjs"),
+          ...format,
+          ...(condition.length ? ["--https-only"] : []),
+        ],
+        { cwd: consumer, stdio: "inherit" },
+      );
+    }
+  }
   const moduleImport =
     'import { TremiApiClient } from "@wattson-health/tremi-sdk";';
   const sample =
